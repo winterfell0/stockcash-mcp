@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Account — stockcash</title>
+  <meta name="description" content="Plan, credits, license key and invoices for stockcash." />
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <div class="nav-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="docs.html">Docs</a>
+        <a href="account.html" class="active">Account</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-sm" href="docs.html#license">Activation</a>
+        <a class="btn btn-sm btn-primary" href="pricing.html">Upgrade</a>
+        <button class="nav-toggle" aria-label="Menu" data-menu-toggle>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="wrap mobile-menu" data-menu><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="account.html">Account</a></div>
+  </nav>
+
+  <main id="main">
+    <section class="hero" style="padding-bottom:1rem">
+      <div class="wrap">
+        <div class="account-head">
+          <div>
+            <div class="eyebrow" style="margin-bottom:0.5rem">Account preview · sample data</div>
+            <h1 style="font-size:clamp(1.9rem,4vw,2.7rem);margin-bottom:0.35rem">cedar &amp; clay</h1>
+            <p class="small dim">Switch Free / Pro to preview what each plan looks like. Nothing here is charged.</p>
+          </div>
+          <div class="billing-toggle" data-plan-toggle>
+            <button data-plan="free">Free</button>
+            <button data-plan="pro" class="active">Pro</button>
+          </div>
+        </div>
+
+        <div class="plan-single">
+          <div class="plan-main">
+            <div style="display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap">
+              <div>
+                <div class="eyebrow" style="margin:0 0 0.35rem">Current plan</div>
+                <h3 data-plan-name style="font-size:1.25rem">Pro — $19 / month</h3>
+              </div>
+              <span class="badge ok" data-plan-badge>ACTIVE</span>
+            </div>
+            <div class="meter mt-3"><i data-credit-bar style="width:78%"></i></div>
+            <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap" class="small">
+              <span data-credit-text><strong>780</strong> of 1,000 credits left</span>
+              <span class="dim" data-period>Period: Nov 8 → Dec 9, 2026</span>
+            </div>
+            <div class="grid grid-3 mt-3" style="gap:1px">
+              <div class="cell" style="padding:0.9rem"><div class="kpi" data-kpi-skus>∞</div><div class="kpi-label">SKU limit</div></div>
+              <div class="cell" style="padding:0.9rem"><div class="kpi" data-kpi-stores>∞</div><div class="kpi-label">stores</div></div>
+              <div class="cell" style="padding:0.9rem"><div class="kpi" data-kpi-features>6</div><div class="kpi-label">features</div></div>
+            </div>
+          </div>
+          <div class="plan-side">
+            <div class="eyebrow" style="margin:0 0 0.7rem">Usage this period</div>
+            <div class="kv">
+              <div class="kv-row"><span>analyze_inventory</span><strong data-usage-analyze>18 calls</strong></div>
+              <div class="kv-row"><span>weekly_digest</span><strong data-usage-digest>4 calls</strong></div>
+              <div class="kv-row"><span>snapshot</span><strong data-usage-snapshot>4 calls</strong></div>
+              <div class="kv-row"><span>Other</span><strong data-usage-other>22 calls</strong></div>
+              <div class="kv-row"><span>Credits used</span><strong data-usage-credits>220</strong></div>
+            </div>
+            <button class="btn btn-block mt-3" data-topup>Buy credits</button>
+            <p class="small dim mt-1">Top-ups expire with the current period.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="wrap">
+        <div class="grid grid-2">
+          <div class="cell" style="border:1px solid var(--line);border-radius:12px">
+            <div class="eyebrow" style="margin:0 0 0.7rem">License key</div>
+            <p class="small">Paste this into your MCP client once. It is verified offline; nothing is sent to a server.</p>
+            <div class="copy-row">
+              <input readonly data-license-value value="sc_eyJ2IjoxLCJzdWIiOiJzdWJfZGVtbyIsInBsYW4iOiJwcm8iLCJjcmVkaXRzIjoxMDAwfQ.demo-signature-not-valid" aria-label="License key" />
+              <button class="btn btn-sm" data-copy data-copy-license>Copy</button>
+            </div>
+            <div class="copy-row" style="margin-bottom:0">
+              <input readonly value='license {"action":"activate","key":"sc_..."}' aria-label="Activation command" />
+              <button class="btn btn-sm" data-copy>Copy command</button>
+            </div>
+            <p class="small dim mt-2" data-license-note>Key valid until <strong>Dec 9, 2026</strong>. Renewal sends a fresh key.</p>
+            <p class="small dim" data-free-note style="display:none">No key on Free. Static reports still work up to 50 SKUs and 20 credits a month.</p>
+          </div>
+          <div class="cell" style="border:1px solid var(--line);border-radius:12px">
+            <div class="eyebrow" style="margin:0 0 0.7rem">Billing</div>
+            <div class="kv">
+              <div class="kv-row"><span>Provider</span><strong>Stripe</strong></div>
+              <div class="kv-row"><span>Next charge</span><strong data-next-charge>Dec 9, 2026 · $19</strong></div>
+              <div class="kv-row"><span>Payment method</span><strong>•••• 4242</strong></div>
+              <div class="kv-row"><span>Tax</span><strong>Stripe Tax</strong></div>
+            </div>
+            <div style="display:flex;gap:0.45rem;margin-top:1.1rem;flex-wrap:wrap">
+              <a class="btn btn-sm" href="#invoices">Invoices</a>
+              <button class="btn btn-sm" data-portal>Billing portal</button>
+              <button class="btn btn-sm" data-cancel>Cancel</button>
+            </div>
+            <p class="small dim mt-2">Cancelling keeps the key valid until the period end, then falls back to Free.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight" id="invoices">
+      <div class="wrap">
+        <div class="eyebrow">Invoices</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>Nov 8, 2026</td><td>Pro — founding price</td><td>$19.00</td><td><span class="badge ok">Paid</span></td><td><a class="small" href="#">Receipt</a></td></tr>
+              <tr><td>Oct 8, 2026</td><td>Pro — founding price</td><td>$19.00</td><td><span class="badge ok">Paid</span></td><td><a class="small" href="#">Receipt</a></td></tr>
+              <tr><td>Oct 2, 2026</td><td>Credit top-up — 100</td><td>$5.00</td><td><span class="badge ok">Paid</span></td><td><a class="small" href="#">Receipt</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="checkout">
+      <div class="wrap">
+        <div class="eyebrow">Entitlement pipeline</div>
+        <h2 class="mb-3">Payment → key → access, automatically.</h2>
+        <div class="steps">
+          <div class="step"><div class="step-num">01 · PAYMENT</div><h3>Stripe Checkout</h3><p>Card, tax and receipts are handled by Stripe. You never store card data.</p></div>
+          <div class="step"><div class="step-num">02 · WEBHOOK</div><h3>Signed event</h3><p>Stripe calls a worker with a signed event. The worker checks the signature and ignores replays.</p></div>
+          <div class="step"><div class="step-num">03 · LICENSE</div><h3>Sign the key</h3><p>The worker signs plan, credits and period end with an Ed25519 private key.</p></div>
+          <div class="step"><div class="step-num">04 · DELIVERY</div><h3>Email + page</h3><p>The key arrives in under a minute. No account or password is created.</p></div>
+          <div class="step"><div class="step-num">05 · ACTIVATION</div><h3>Offline verify</h3><p>The MCP verifies the signature locally, stores the key, and starts metering credits.</p></div>
+          <div class="step"><div class="step-num">06 · RENEWAL</div><h3>Fresh key</h3><p>Each renewal signs a new key. Cancellation lets the current key expire.</p></div>
+        </div>
+        <div class="cell mt-4" style="border:1px solid var(--line);border-radius:12px">
+          <div class="eyebrow" style="margin:0 0 0.8rem">Order summary · preview</div>
+          <div class="kv" style="max-width:420px">
+            <div class="kv-row"><span>Pro (monthly)</span><strong>$19.00</strong></div>
+            <div class="kv-row"><span>Tax</span><strong>Calculated by Stripe</strong></div>
+            <div class="kv-row"><span>Total today</span><strong>$19.00</strong></div>
+          </div>
+          <a class="btn btn-primary mt-3" href="pricing.html">Continue to checkout</a>
+          <p class="small dim mt-2">This static preview does not charge. Connect Stripe to make it live.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a><p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers.</p></div>
+        <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="account.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
+        <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Credits</a><a href="docs.html#privacy">Privacy</a></div></div>
+        <div><h4>Company</h4><div class="footer-links"><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.dev">Contact</a><a href="docs.html#license">Licensing</a></div></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span></div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

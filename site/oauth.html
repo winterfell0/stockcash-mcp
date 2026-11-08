@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Authorize stockcash — stockcash</title>
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <div class="nav-actions"><a class="btn btn-sm" href="docs.html#install">Install</a></div>
+    </div>
+  </nav>
+
+  <main class="section">
+    <div class="wrap" style="max-width:460px">
+      <img class="page-mark" src="assets/logo-mark.svg" alt="" width="52" height="52" />
+      <div class="eyebrow">Authorize</div>
+      <h1 style="font-size:1.9rem;margin-bottom:0.5rem" data-title>Connect your agent</h1>
+      <p class="small mb-3" data-subtitle>An MCP client is asking to use stockcash with your account. It will get an API key scoped to your plan and credits.</p>
+
+      <div class="callout warn" data-setup hidden>
+        Supabase is not configured yet. Fill in <code>site/config.js</code>, then reload.
+      </div>
+
+      <div class="cell" style="border:1px solid var(--line);border-radius:12px">
+        <div class="kv">
+          <div class="kv-row"><span>Client</span><strong data-client>MCP client</strong></div>
+          <div class="kv-row"><span>Scope</span><strong>mcp</strong></div>
+          <div class="kv-row"><span>Access</span><strong>Your plan and credits</strong></div>
+        </div>
+
+        <form data-login-form class="mt-3">
+          <label class="small dim" for="email">Email</label>
+          <input id="email" name="email" type="email" required
+            style="width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0.6rem 0.7rem;color:var(--text);font-size:0.9rem;margin:0.3rem 0 0.8rem" />
+          <label class="small dim" for="password">Password</label>
+          <input id="password" name="password" type="password" required
+            style="width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0.6rem 0.7rem;color:var(--text);font-size:0.9rem;margin:0.3rem 0 0.9rem" />
+          <button class="btn btn-primary btn-block" type="submit">Sign in and continue</button>
+          <button class="btn btn-block mt-1" type="button" data-magic>Email me a sign-in link</button>
+        </form>
+
+        <div data-consent hidden class="mt-3">
+          <p class="small" data-account>Signed in.</p>
+          <button class="btn btn-primary btn-block" data-approve>Authorize stockcash</button>
+          <button class="btn btn-block mt-1" data-switch>Use a different account</button>
+        </div>
+      </div>
+
+      <p class="small mt-2" data-message hidden></p>
+      <p class="small dim mt-3">The client receives your API key, which acts as your identity. Revoke it anytime in the dashboard by rotating the key.</p>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script type="module">
+    const A = window.StockcashAuth;
+    const query = window.location.search.replace(/^\?/, "");
+    const params = new URLSearchParams(query);
+    const setup = document.querySelector("[data-setup]");
+    const loginForm = document.querySelector("[data-login-form]");
+    const consent = document.querySelector("[data-consent]");
+    const message = (text, error) => {
+      const node = document.querySelector("[data-message]");
+      node.textContent = text;
+      node.style.color = error ? "#f87171" : "var(--accent)";
+      node.hidden = false;
+    };
+
+    document.querySelector("[data-client]").textContent = params.get("client_id") || "MCP client";
+
+    if (!A.ready) {
+      A.showSetup();
+    }
+
+    if (!params.get("client_id") || !params.get("code_challenge")) {
+      document.querySelector("[data-title]").textContent = "Nothing to authorize";
+      document.querySelector("[data-subtitle]").textContent =
+        "Open your MCP client and add the hosted endpoint; it will start this flow again.";
+      loginForm?.remove();
+    }
+
+    let supabase;
+    let session;
+
+    async function approve() {
+      const response = await fetch(`${A.config.WORKER_URL}/oauth/approve`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: session.access_token, query }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.redirect) throw new Error(data.error || "Authorization failed");
+      window.location.href = data.redirect;
+    }
+
+    async function showState() {
+      if (!A.ready) return;
+      supabase = await A.client();
+      const result = await supabase.auth.getSession();
+      session = result.data.session;
+      if (session) {
+        loginForm.hidden = true;
+        consent.hidden = false;
+        document.querySelector("[data-account]").textContent = `Signed in as ${session.user.email}.`;
+      } else {
+        loginForm.hidden = false;
+        consent.hidden = true;
+      }
+    }
+
+    loginForm?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        supabase = supabase || (await A.client());
+        const { error } = await supabase.auth.signInWithPassword({
+          email: document.querySelector("#email").value.trim(),
+          password: document.querySelector("#password").value,
+        });
+        if (error) return message(error.message, true);
+        await showState();
+      } catch (error) {
+        message(error.message, true);
+      }
+    });
+
+    document.querySelector("[data-magic]")?.addEventListener("click", async () => {
+      try {
+        supabase = supabase || (await A.client());
+        const email = document.querySelector("#email").value.trim();
+        if (!email) return message("Enter your email first.", true);
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: { emailRedirectTo: window.location.href },
+        });
+        if (error) return message(error.message, true);
+        message("Sign-in link sent. Open it on this device.");
+      } catch (error) {
+        message(error.message, true);
+      }
+    });
+
+    document.querySelector("[data-approve]")?.addEventListener("click", async () => {
+      try {
+        await approve();
+      } catch (error) {
+        message(error.message, true);
+      }
+    });
+
+    document.querySelector("[data-switch]")?.addEventListener("click", async () => {
+      await supabase?.auth.signOut();
+      session = null;
+      await showState();
+    });
+
+    showState().catch((error) => message(error.message, true));
+  </script>
+</body>
+</html>

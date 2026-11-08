@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard — stockcash</title>
+  <meta name="description" content="Your plan, credits, API key and hosted MCP endpoint." />
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <div class="nav-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="docs.html">Docs</a>
+        <a href="dashboard.html" class="active">Dashboard</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-sm" href="docs.html#install">Install</a>
+        <button class="btn btn-sm" data-signout>Sign out</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="section">
+    <div class="wrap">
+      <div class="callout warn" data-setup hidden>
+        Supabase is not configured yet. Fill in <code>site/config.js</code> with your project URL and anon key, then reload.
+      </div>
+
+      <div class="account-head">
+        <div>
+          <img class="page-mark" src="assets/logo-mark.svg" alt="" width="52" height="52" />
+          <div class="eyebrow" style="margin-bottom:0.5rem">Dashboard</div>
+          <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin-bottom:0.3rem" data-email>Loading…</h1>
+          <p class="small dim">Your hosted MCP endpoint, plan and credits.</p>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+          <a class="btn btn-sm" href="pricing.html">Plans</a>
+          <button class="btn btn-sm btn-primary" data-upgrade>Upgrade</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="cell" style="border:1px solid var(--line);border-radius:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem">
+            <div class="eyebrow" style="margin:0">Current plan</div>
+            <span class="badge free" data-plan-badge>FREE</span>
+          </div>
+          <h3 class="mt-1" style="font-size:1.2rem" data-plan-name>Free</h3>
+          <div class="meter"><i data-credit-bar style="width:100%"></i></div>
+          <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap" class="small">
+            <span data-credit-text>— credits left</span>
+            <span class="dim" data-period>—</span>
+          </div>
+          <div class="kv mt-3">
+            <div class="kv-row"><span>Hosted API</span><strong data-api-state>—</strong></div>
+            <div class="kv-row"><span>Billing</span><strong data-billing-state>—</strong></div>
+          </div>
+        </div>
+
+        <div class="cell" style="border:1px solid var(--line);border-radius:12px">
+          <div class="eyebrow" style="margin:0 0 0.6rem">API key</div>
+          <p class="small">Used as <code>Authorization: Bearer …</code> against the hosted endpoint. Treat it like a password.</p>
+          <div class="copy-row">
+            <input readonly data-api-key value="" aria-label="API key" />
+            <button class="btn btn-sm" data-copy>Copy</button>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+            <button class="btn btn-sm" data-rotate>Rotate key</button>
+            <button class="btn btn-sm" data-portal>Billing portal</button>
+          </div>
+          <p class="small dim mt-2">Rotating revokes the old key immediately. Snapshot history stays on the machine that made it.</p>
+
+          <h3 class="mt-3">Local license key</h3>
+          <p class="small">For the stdio build on your own machine. It is signed and verified offline — no network call.</p>
+          <div class="copy-row">
+            <input readonly data-local-key value="" aria-label="Local license key" />
+            <button class="btn btn-sm" data-copy>Copy</button>
+          </div>
+          <p class="small dim" data-local-note>Pro purchases include a local key, emailed and mirrored here.</p>
+        </div>
+      </div>
+
+      <div class="cell mt-2" style="border:1px solid var(--line);border-radius:12px">
+        <div class="eyebrow" style="margin:0 0 0.6rem">Install with one URL</div>
+        <div class="copy-row">
+          <input readonly data-mcp-url value="https://mcp.yourdomain.com/mcp" aria-label="Hosted MCP endpoint" />
+          <button class="btn btn-sm" data-copy>Copy</button>
+        </div>
+
+        <h3 class="mt-2">Claude Code / CLI</h3>
+        <div class="copy-row">
+          <input readonly data-snippet-cli value="" aria-label="CLI install command" />
+          <button class="btn btn-sm" data-copy>Copy</button>
+        </div>
+
+        <h3 class="mt-2">JSON clients (Cursor, Claude Desktop, OpenCode)</h3>
+        <div class="copy-row">
+          <input readonly data-snippet-json value="" aria-label="JSON install snippet" />
+          <button class="btn btn-sm" data-copy>Copy</button>
+        </div>
+
+        <p class="small dim mt-2">Hosted calls are metered in your account. The local stdio build still works offline with a signed license key.</p>
+      </div>
+
+      <div class="cell mt-2" style="border:1px solid var(--line);border-radius:12px">
+        <div class="eyebrow" style="margin:0 0 0.6rem">Recent usage</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>When</th><th>Tool</th><th>Credits</th></tr></thead>
+            <tbody data-usage>
+              <tr><td colspan="3" class="dim">No calls yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="small mt-3" data-message hidden></p>
+      <p class="small dim mt-3"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></p>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

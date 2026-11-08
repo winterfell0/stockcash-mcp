@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>stockcash — inventory cash decisions for AI agents</title>
+  <meta name="description" content="An MCP server for Amazon FBA and Shopify sellers: turns inventory and order CSV exports into cash decisions. Hosted one-URL install or local. Free tier, one Pro plan, 13 tools." />
+  <meta property="og:title" content="stockcash — inventory cash decisions for AI agents" />
+  <meta property="og:description" content="For Amazon FBA and Shopify sellers. Two CSV files in, cash decisions out. Hosted one-URL install or local. One Pro plan." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <div class="nav-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="docs.html">Docs</a>
+        <a href="dashboard.html">Account</a>
+        <a href="login.html">Sign in</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-sm btn-primary" href="signup.html">Start free</a>
+        <button class="nav-toggle" aria-label="Menu" data-menu-toggle>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="wrap mobile-menu" data-menu>
+      <a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="dashboard.html">Account</a><a href="login.html">Sign in</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="status-line"><span class="status-dot"></span> For Amazon FBA &amp; Shopify sellers · v0.5</div>
+            <h1>Find the cash<br />hiding in your stock.</h1>
+            <p class="lead">
+              stockcash is an MCP server for sellers doing <strong>$10k–$250k/month with 100–1,500 SKUs</strong>.
+              It reads the inventory and order exports you already have, then tells your agent how much cash is stuck,
+              what to mark down, what to reorder, and what changed since last week. Hosted URL or local.
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="signup.html">Start free</a>
+              <a class="btn" href="docs.html#install">Install the MCP</a>
+            </div>
+            <div class="hero-note">Free tier · no card · hosted URL or local stdio</div>
+          </div>
+
+          <div class="panel" aria-label="Example report">
+            <div class="panel-head"><span>analyze_inventory</span><span>90d · USD</span></div>
+            <div class="panel-body">
+<span class="c"># two csv files, deterministic math</span>
+<span class="k">cash tied</span>        <span class="v">$75,124</span>
+<span class="k">dead stock</span>       <span class="v">$2,100</span>   <span class="c">2 SKUs</span>
+<span class="k">slow stock</span>       <span class="v">$17,479</span>  <span class="c">3 SKUs</span>
+<span class="k">overstock</span>        <span class="v">$37,844</span>  <span class="c">14 SKUs</span>
+<span class="k">reorder capital</span>  <span class="v">$26,551</span>
+<span class="k">net cash plan</span>    <span class="a">+$95,721</span>
+
+<span class="c">## Do this week</span>
+<span class="v">1.</span> markdown ladder on 19 SKUs
+<span class="v">2.</span> 2 urgent reorders
+<span class="v">3.</span> bundle FT-208 + HM-102
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="platforms">
+      <div class="wrap">
+        <div class="platforms-label">Works with any MCP client</div>
+        <div class="platforms-row">
+          <span>Claude</span><span>Claude Code</span><span>Cursor</span><span>Codex</span><span>OpenCode</span><span>Windsurf</span><span>Cline</span><span>Zed</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="eyebrow">Who it is for</div>
+        <h2 class="mb-2">Built for sellers with cash on the shelf.</h2>
+        <p class="lead mb-3">Not a generic analytics tool. It is shaped around how small e-commerce teams actually buy stock: 30–60 days ahead, then wait and hope the cash comes back.</p>
+        <div class="grid grid-3">
+          <div class="cell">
+            <div class="num">AMAZON FBA</div>
+            <h3>Solo sellers, 100–1,500 SKUs</h3>
+            <p>You export an inventory ledger and order report. stockcash finds the SKUs that stopped selling, shows how deep you can discount before cost, and what restock capital is really needed.</p>
+          </div>
+          <div class="cell">
+            <div class="num">SHOPIFY / DTC</div>
+            <h3>Seasonal buys and slow movers</h3>
+            <p>Product and order exports are enough. See which variants are overstocked, what a bundle can absorb, and the net cash plan before you commit to the next buy.</p>
+          </div>
+          <div class="cell">
+            <div class="num">AGENCIES / VAs</div>
+            <h3>Running 5–30 stores</h3>
+            <p>Save a profile per store, run a weekly digest, and open one portfolio table with the single best move for every client. No client login required.</p>
+          </div>
+        </div>
+        <p class="small dim mt-2">Not for dropshippers with no owned inventory, or teams that need ERP / 3PL integration. If you don’t export CSVs, this will not fit.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="eyebrow">Why</div>
+        <h2 class="mb-2">Dashboards report. This decides.</h2>
+        <p class="lead mb-3">Sellers do not need another chart. They have stock and no cash. The useful answer is which SKUs to discount, how deep before selling below cost, what to reorder, and which dead units a best seller can carry.</p>
+        <div class="grid grid-3">
+          <div class="cell">
+            <div class="num">01</div>
+            <h3>Two files, no integrations</h3>
+            <p>Amazon, Shopify, Etsy, Walmart or a hand-kept sheet. If it exports CSV, it works. No OAuth, no keys, no platform ToS surface.</p>
+          </div>
+          <div class="cell">
+            <div class="num">02</div>
+            <h3>Formula on the page</h3>
+            <p>Velocity, cover, break-even discount and reorder quantity are arithmetic on your own rows. Any number can be checked by hand.</p>
+          </div>
+          <div class="cell">
+            <div class="num">03</div>
+            <h3>Memory a chat lacks</h3>
+            <p>Profiles, snapshots and a weekly diff. It separates “just stopped selling” from “dead for a year”, and shows what changed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="eyebrow">Tools</div>
+        <h2 class="mb-3">13 tools. One server.</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tool</th><th>What it answers</th><th>Credits</th></tr></thead>
+            <tbody>
+              <tr><td><code>analyze_inventory</code></td><td>Where is my cash stuck, and what do I do this week?</td><td>2</td></tr>
+              <tr><td><code>cash_summary</code></td><td>How much cash is tied, in one screen?</td><td>1</td></tr>
+              <tr><td><code>dead_stock_report</code></td><td>What is not selling, and how deep can I discount?</td><td>2</td></tr>
+              <tr><td><code>reorder_plan</code></td><td>What do I buy, when, and with how much cash?</td><td>2</td></tr>
+              <tr><td><code>bundle_ideas</code></td><td>How do I clear dead stock without giving it away?</td><td>2</td></tr>
+              <tr><td><code>trend_report</code></td><td>What just stopped selling? What is recovering?</td><td>1</td></tr>
+              <tr><td><code>snapshot</code> · <code>weekly_digest</code></td><td>What changed since last week?</td><td>1 · 3</td></tr>
+              <tr><td><code>portfolio_digest</code></td><td>Every store in one table.</td><td>5</td></tr>
+              <tr><td><code>validate_exports</code> · <code>demo_report</code> · <code>license</code></td><td>First run, no files, plan status.</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="eyebrow">Setup</div>
+        <h2 class="mb-3">Connect in 30 seconds.</h2>
+        <p class="lead mb-3">Hosted: sign up, copy your API key, paste one URL. Local: clone and run stdio. Same 13 tools either way.</p>
+        <div class="steps">
+          <div class="step"><div class="step-num">STEP 01</div><h3>Create an account</h3><p>Free plan, no card. Your dashboard issues an API key and shows the hosted endpoint.</p></div>
+          <div class="step"><div class="step-num">STEP 02</div><h3>Export two CSVs</h3><p>Inventory (SKU, on hand, cost, price) and orders (date, SKU, units). Column aliases are detected.</p></div>
+          <div class="step"><div class="step-num">STEP 03</div><h3>Ask for the decision</h3><p>“Where is my cash stuck and what should I do this week?” The agent calls the tools.</p></div>
+        </div>
+        <div class="grid grid-2 mt-4">
+          <div class="panel">
+            <div class="panel-head"><span>hosted · one URL</span><span>cli</span></div>
+            <div class="panel-body"><span class="c"># copy the key from your dashboard</span>
+claude mcp add --transport http stockcash \
+  https://mcp.yourdomain.com/mcp \
+  --header <span class="a">"Authorization: Bearer sc_live_..."</span></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><span>local · stdio</span><span>json</span></div>
+            <div class="panel-body">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"stockcash"</span>: {
+      <span class="k">"command"</span>: <span class="a">"node"</span>,
+      <span class="k">"args"</span>: [<span class="a">"/path/to/stockcash-mcp/dist/index.js"</span>]
+    }
+  }
+}</div>
+          </div>
+        </div>
+        <div class="cell mt-2" style="border:1px solid var(--line);border-radius:12px;background:var(--bg)">
+          <div class="eyebrow">No data yet?</div>
+          <h3 class="mb-2">Try the demo store first</h3>
+          <p class="mb-3">Ask for <code>demo_report</code>. It builds a deterministic 32-SKU store and prints the full report, so you can judge the output before exporting anything. No account needed.</p>
+          <div class="hero-cta"><a class="btn btn-primary" href="docs.html#quickstart">Quickstart</a><a class="btn" href="docs.html#csv">CSV format</a><a class="btn" href="signup.html">Get the hosted URL</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="eyebrow">One plan</div>
+        <div class="hero-grid" style="gap:2.5rem;align-items:center">
+          <div>
+            <h2 class="mb-2">Free to try.<br />$19 when it remembers.</h2>
+            <p class="lead mb-3">The paid boundary is state. Static reports are free on up to 50 SKUs. Pro adds snapshots, the weekly digest, the portfolio view, unlimited SKUs and 1,000 credits a month.</p>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="pricing.html">See what Pro includes</a>
+              <a class="btn" href="dashboard.html">Open your dashboard</a>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-body">
+<span class="k">free</span>     <span class="v">20 credits · 50 SKUs · 1 store</span>
+<span class="k">pro</span>      <span class="a">$19/mo · 1,000 credits · unlimited</span>
+<span class="k">gap</span>      <span class="v">snapshots · digest · portfolio</span>
+<span class="k">hosted</span>   <span class="v">mcp.yourdomain.com · key metered</span>
+<span class="k">local</span>    <span class="v">signed key · verified offline</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap narrow">
+        <div class="eyebrow">FAQ</div>
+        <h2 class="mb-3">Questions sellers ask.</h2>
+        <details class="faq"><summary>Who is this for?</summary><p>Small Amazon FBA and Shopify / DTC sellers doing roughly $10k–$250k a month with 100–1,500 SKUs, plus agencies and VAs running several stores. It is built for people who buy inventory 30–60 days ahead and feel the cash gap. It is not for dropshippers or teams needing ERP/3PL integration.</p></details>
+        <details class="faq"><summary>Do you get access to my store or data?</summary><p>Local mode: no. The server reads CSVs you point it at and makes zero network calls; profiles and snapshots stay in <code>~/.stockcash-mcp/</code>. Hosted mode: your CSVs are sent over TLS to the hosted endpoint so it can answer, and the gateway meters credits. Choose local if the data must never leave your machine.</p></details>
+        <details class="faq"><summary>Which platforms work?</summary><p>Any export with SKU, quantity, cost and price: Amazon, Shopify, Etsy, WooCommerce, Walmart, TikTok Shop or a spreadsheet. Aliases like <code>seller_sku</code>, <code>MSKU</code>, <code>ASIN</code>, <code>AFN Fulfillable Quantity</code> and <code>cogs</code> are detected.</p></details>
+        <details class="faq"><summary>What is a credit?</summary><p>One successful tool call. Quick calls cost 1, reports 2, a weekly digest 3, a portfolio digest 5. <code>demo_report</code>, <code>validate_exports</code>, <code>store_profile</code> and <code>license</code> are free. Failed calls cost nothing.</p></details>
+        <details class="faq"><summary>Do I need an account?</summary><p>Only for the hosted URL. Sign up, copy the API key, paste one endpoint. The local build needs no account: a signed license key is verified offline and works without a login.</p></details>
+        <details class="faq"><summary>Hosted or local — which should I pick?</summary><p>Hosted is a one-line install and metered server-side, so it is the easiest path and works from any machine. Local is a single binary on your machine, makes zero network calls, and is the right choice if exports must never leave your infrastructure. Both run the same 13 tools.</p></details>
+        <details class="faq"><summary>Does it model price elasticity?</summary><p>No, and the report says so. It shows the markdown ladder and the lift you would need. You step one tier at a time and re-run.</p></details>
+      </div>
+    </section>
+
+    <section class="section center" style="text-align:center">
+      <div class="wrap narrow">
+        <h2 class="mb-2">Two CSVs. One clear answer.</h2>
+        <p class="lead center mb-3">Start on the free plan. Upgrade only when you want it to remember.</p>
+        <div class="hero-cta" style="justify-content:center">
+          <a class="btn btn-primary" href="signup.html">Start free</a>
+          <a class="btn" href="docs.html#install">Install</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+          <p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers. Built by a solo developer.</p>
+        </div>
+        <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
+        <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Credits</a><a href="docs.html#privacy">Privacy</a></div></div>
+        <div><h4>Company</h4><div class="footer-links"><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.dev">Contact</a><a href="docs.html#license">Licensing</a></div></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span>Local mode: no data leaves your machine · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span></div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

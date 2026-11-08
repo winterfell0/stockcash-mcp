@@ -1,0 +1,206 @@
+/* Dashboard: Supabase session, plan, credits, API key and install snippets. */
+(function () {
+  "use strict";
+
+  const A = window.StockcashAuth;
+  const config = A.config;
+
+  const setText = (selector, value) => {
+    document.querySelectorAll(selector).forEach((node) => { node.textContent = value; });
+  };
+  const setValue = (selector, value) => {
+    document.querySelectorAll(selector).forEach((node) => { node.value = value; });
+  };
+
+  const toast = (text, isError) => {
+    const node = document.querySelector("[data-message]");
+    if (!node) return;
+    node.textContent = text;
+    node.style.color = isError ? "#f87171" : "var(--accent)";
+    node.hidden = false;
+  };
+
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = button.closest(".copy-row")?.querySelector("input");
+      const text = input ? input.value : "";
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
+      const original = button.textContent;
+      button.textContent = "Copied";
+      setTimeout(() => { button.textContent = original; }, 1400);
+    });
+  });
+
+  if (!A.ready) {
+    A.showSetup();
+    setText("[data-email]", "Not configured");
+    return;
+  }
+
+  let supabase;
+  let session;
+  let profile;
+  let apiKey = "";
+
+  async function callWorker(path, body) {
+    if (!config.WORKER_URL) throw new Error("WORKER_URL is not set in site/config.js");
+    const response = await fetch(config.WORKER_URL.replace(/\/$/, "") + path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.url) throw new Error(data.error || "Request failed");
+    return data.url;
+  }
+
+  function installSnippets(key, url) {
+    const cli = `claude mcp add --transport http stockcash ${url} --header "Authorization: Bearer ${key}"`;
+    const json = JSON.stringify(
+      {
+        mcpServers: {
+          stockcash: {
+            type: "http",
+            url,
+            headers: { Authorization: `Bearer ${key}` },
+          },
+        },
+      },
+      null,
+      2,
+    );
+    setValue("[data-snippet-cli]", cli);
+    setValue("[data-snippet-json]", json);
+  }
+
+  async function load() {
+    supabase = await A.client();
+    const { data } = await supabase.auth.getSession();
+    session = data.session;
+    if (!session) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    setText("[data-email]", session.user.email || "Account");
+
+    const profileResult = await supabase
+      .from("profiles")
+      .select("plan, credits_total, credits_used, period_end, stripe_customer_id")
+      .eq("id", session.user.id)
+      .maybeSingle();
+
+    profile = profileResult.data || {
+      plan: "free",
+      credits_total: 20,
+      credits_used: 0,
+      period_end: null,
+      stripe_customer_id: null,
+    };
+
+    const keyResult = await supabase.rpc("ensure_api_key");
+    apiKey = keyResult.data || "";
+    setValue("[data-api-key]", apiKey || "—");
+    setValue("[data-mcp-url]", config.MCP_URL || "https://mcp.yourdomain.com/mcp");
+    if (apiKey) installSnippets(apiKey, config.MCP_URL || "https://mcp.yourdomain.com/mcp");
+
+    // Local (stdio) license mirrors the Pro purchase. RLS limits this to the
+    // signed-in email, so one customer can never read another key.
+    const email = session.user.email || "";
+    let localKey = "";
+    if (email) {
+      const license = await supabase
+        .from("licenses")
+        .select("key, period_end")
+        .ilike("email", email)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      localKey = license.data?.key || "";
+    }
+    setValue("[data-local-key]", localKey || "—");
+    const localNote = document.querySelector("[data-local-note]");
+    if (localNote) {
+      localNote.textContent = localKey
+        ? "Paste into STOCKCASH_LICENSE or run license {action:'activate'}. Works offline."
+        : "Pro purchases include a local key, emailed and mirrored here.";
+    }
+
+    const total = profile.credits_total || 0;
+    const used = profile.credits_used || 0;
+    const left = Math.max(0, total - used);
+    const pct = total > 0 ? Math.round((left / total) * 100) : 0;
+
+    setText("[data-plan-name]", profile.plan === "pro" ? "Pro — $19 / month" : "Free");
+    const badge = document.querySelector("[data-plan-badge]");
+    if (badge) {
+      badge.textContent = profile.plan === "pro" ? "PRO" : "FREE";
+      badge.className = profile.plan === "pro" ? "badge ok" : "badge free";
+    }
+    setText("[data-credit-text]", `${left} of ${total} credits left`);
+    const bar = document.querySelector("[data-credit-bar]");
+    if (bar) bar.style.width = Math.max(4, pct) + "%";
+    setText(
+      "[data-period]",
+      profile.period_end ? `Period ends ${new Date(profile.period_end).toISOString().slice(0, 10)}` : "—",
+    );
+    setText("[data-api-state]", apiKey ? "ready" : "—");
+    setText("[data-billing-state]", profile.stripe_customer_id ? "Stripe" : "Free plan");
+
+    const usage = await supabase
+      .from("usage_events")
+      .select("tool, credits, created_at")
+      .order("created_at", { ascending: false })
+      .limit(8);
+    const tbody = document.querySelector("[data-usage]");
+    if (tbody && usage.data && usage.data.length > 0) {
+      tbody.innerHTML = usage.data
+        .map((row) => {
+          const when = new Date(row.created_at).toISOString().slice(0, 16).replace("T", " ");
+          return `<tr><td>${when}</td><td><code>${row.tool}</code></td><td>${row.credits}</td></tr>`;
+        })
+        .join("");
+    }
+  }
+
+  document.querySelector("[data-rotate]")?.addEventListener("click", async () => {
+    if (!supabase || !session) return;
+    if (!window.confirm("Rotate the API key? The old key stops working immediately.")) return;
+    const result = await supabase.rpc("rotate_api_key");
+    if (result.error) return toast(result.error.message, true);
+    apiKey = result.data || "";
+    setValue("[data-api-key]", apiKey);
+    installSnippets(apiKey, config.MCP_URL || "https://mcp.yourdomain.com/mcp");
+    toast("New key generated.");
+  });
+
+  document.querySelector("[data-upgrade]")?.addEventListener("click", async () => {
+    try {
+      const url = await callWorker("/checkout", {
+        interval: "month",
+        user_id: session?.user?.id,
+        email: session?.user?.email,
+      });
+      window.location.href = url;
+    } catch (error) {
+      toast(error.message, true);
+    }
+  });
+
+  document.querySelector("[data-portal]")?.addEventListener("click", async () => {
+    if (!profile?.stripe_customer_id) return toast("No Stripe customer yet. Upgrade first.", true);
+    try {
+      const url = await callWorker("/portal", { customer: profile.stripe_customer_id });
+      window.location.href = url;
+    } catch (error) {
+      toast(error.message, true);
+    }
+  });
+
+  document.querySelector("[data-signout]")?.addEventListener("click", async () => {
+    if (supabase) await supabase.auth.signOut();
+    window.location.href = "login.html";
+  });
+
+  load().catch((error) => toast(error.message, true));
+})();

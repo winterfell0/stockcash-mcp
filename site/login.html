@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in — stockcash</title>
+  <meta name="description" content="Sign in to your stockcash account." />
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <div class="nav-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="signup.html">Sign up</a></div>
+      <div class="nav-actions"><a class="btn btn-sm btn-primary" href="signup.html">Start free</a></div>
+    </div>
+  </nav>
+
+  <main class="section">
+    <div class="wrap" style="max-width:420px">
+      <img class="page-mark" src="assets/logo-mark.svg" alt="" width="52" height="52" />
+      <div class="eyebrow">Welcome back</div>
+      <h1 style="font-size:2rem;margin-bottom:0.6rem">Sign in.</h1>
+      <p class="small mb-3">Your API key, plan and credits are waiting.</p>
+
+      <div class="callout warn" data-setup hidden>
+        Supabase is not configured yet. Fill in <code>site/config.js</code>, then reload.
+      </div>
+
+      <form data-auth-form>
+        <label class="small dim" for="email">Email</label>
+        <input id="email" name="email" type="email" required
+          style="width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0.65rem 0.75rem;color:var(--text);font-size:0.9rem;margin:0.35rem 0 0.9rem" />
+
+        <label class="small dim" for="password">Password</label>
+        <input id="password" name="password" type="password" required
+          style="width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0.65rem 0.75rem;color:var(--text);font-size:0.9rem;margin:0.35rem 0 1rem" />
+
+        <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+        <button class="btn btn-block mt-1" type="button" data-magic>Email me a sign-in link</button>
+      </form>
+
+      <p class="small mt-2" data-message hidden></p>
+      <p class="small dim mt-3">No account? <a href="signup.html" class="accent">Create one free</a>.</p>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script type="module">
+    const A = window.StockcashAuth;
+    if (!A.ready) A.showSetup();
+
+    const form = document.querySelector("[data-auth-form]");
+    const magic = document.querySelector("[data-magic]");
+    const email = document.querySelector("#email");
+    const password = document.querySelector("#password");
+    const redirect = () => { window.location.href = "dashboard.html"; };
+
+    A.client().then((supabase) => {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session) redirect();
+      });
+    }).catch(() => {});
+
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const supabase = await A.client();
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email.value.trim(),
+          password: password.value,
+        });
+        if (error) return A.message(error.message, "error");
+        redirect();
+      } catch (error) {
+        A.message(error.message, "error");
+      }
+    });
+
+    magic?.addEventListener("click", async () => {
+      if (!email.value.trim()) return A.message("Enter your email first.", "error");
+      try {
+        const supabase = await A.client();
+        const { error } = await supabase.auth.signInWithOtp({
+          email: email.value.trim(),
+          options: { emailRedirectTo: `${window.location.origin}/dashboard.html` },
+        });
+        if (error) return A.message(error.message, "error");
+        A.message("Sign-in link sent. Check your inbox.");
+      } catch (error) {
+        A.message(error.message, "error");
+      }
+    });
+  </script>
+</body>
+</html>

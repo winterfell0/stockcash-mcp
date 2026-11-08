@@ -1,0 +1,169 @@
+/* Small, dependency-free interactions for the stockcash site. */
+(function () {
+  "use strict";
+
+  /* ---------- mobile nav ---------- */
+  document.querySelectorAll("[data-menu-toggle]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var menu = document.querySelector("[data-menu]");
+      if (menu) menu.classList.toggle("open");
+    });
+  });
+
+  /* ---------- monthly / annual pricing ---------- */
+  var billingButtons = document.querySelectorAll("[data-billing]");
+  billingButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var mode = button.getAttribute("data-billing") || "monthly";
+      billingButtons.forEach(function (other) {
+        other.classList.toggle("active", other === button);
+      });
+
+      document.querySelectorAll("[data-price]").forEach(function (node) {
+        node.textContent = "$" + node.getAttribute("data-" + mode);
+      });
+      document.querySelectorAll("[data-period]").forEach(function (node) {
+        node.textContent = node.getAttribute("data-" + mode);
+      });
+      document.querySelectorAll("[data-was]").forEach(function (node) {
+        node.textContent = node.getAttribute("data-" + mode);
+      });
+      document.querySelectorAll("[data-plan-note]").forEach(function (node) {
+        node.textContent =
+          mode === "annual"
+            ? "Two months free. Billed once a year."
+            : "Founding price, locked while subscribed.";
+      });
+    });
+  });
+
+  /* ---------- copy buttons ---------- */
+  function copyText(text, button) {
+    function done(ok) {
+      var original = button.textContent;
+      button.textContent = ok ? "Copied" : "Press ⌘C";
+      setTimeout(function () {
+        button.textContent = original;
+      }, 1600);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(false); });
+    } else {
+      done(false);
+    }
+  }
+
+  document.querySelectorAll("[data-copy]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var row = button.closest(".copy-row");
+      var input = row && row.querySelector("input");
+      copyText(input ? input.value : "", button);
+    });
+  });
+
+  /* ---------- account preview ---------- */
+  var PLANS = {
+    free: {
+      name: "Free — $0",
+      badge: "FREE",
+      badgeClass: "badge free",
+      creditsTotal: 20,
+      creditsLeft: 20,
+      skus: "50",
+      stores: "1",
+      features: "3",
+      nextCharge: "—",
+      usage: { analyze: "0 calls", digest: "—", snapshot: "—", other: "0 calls", credits: "0" }
+    },
+    pro: {
+      name: "Pro — $19 / month",
+      badge: "ACTIVE",
+      badgeClass: "badge ok",
+      creditsTotal: 1000,
+      creditsLeft: 780,
+      skus: "∞",
+      stores: "∞",
+      features: "6",
+      nextCharge: "Dec 9, 2026 · $19",
+      usage: { analyze: "18 calls", digest: "4 calls", snapshot: "4 calls", other: "22 calls", credits: "220" }
+    }
+  };
+
+  var planButtons = document.querySelectorAll("[data-plan]");
+  planButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var id = button.getAttribute("data-plan") || "pro";
+      var plan = PLANS[id];
+      if (!plan) return;
+      planButtons.forEach(function (other) { other.classList.toggle("active", other === button); });
+
+      var set = function (selector, value) {
+        document.querySelectorAll(selector).forEach(function (node) { node.textContent = value; });
+      };
+
+      set("[data-plan-name]", plan.name);
+      document.querySelectorAll("[data-plan-badge]").forEach(function (node) {
+        node.textContent = plan.badge;
+        node.className = plan.badgeClass;
+      });
+      document.querySelectorAll("[data-credit-bar]").forEach(function (node) {
+        node.style.width = Math.max(4, Math.round((plan.creditsLeft / plan.creditsTotal) * 100)) + "%";
+      });
+      document.querySelectorAll("[data-credit-text]").forEach(function (node) {
+        node.innerHTML = "<strong>" + plan.creditsLeft + "</strong> of " + plan.creditsTotal + " credits left";
+      });
+      set("[data-kpi-skus]", plan.skus);
+      set("[data-kpi-stores]", plan.stores);
+      set("[data-kpi-features]", plan.features);
+      set("[data-usage-analyze]", plan.usage.analyze);
+      set("[data-usage-digest]", plan.usage.digest);
+      set("[data-usage-snapshot]", plan.usage.snapshot);
+      set("[data-usage-other]", plan.usage.other);
+      set("[data-usage-credits]", plan.usage.credits);
+      set("[data-next-charge]", plan.nextCharge);
+      document.querySelectorAll("[data-topup]").forEach(function (button) {
+        button.hidden = id === "free";
+      });
+
+      var licenseNote = document.querySelector("[data-license-note]");
+      var freeNote = document.querySelector("[data-free-note]");
+      var licenseInput = document.querySelector("[data-license-value]");
+      if (id === "free") {
+        if (licenseNote) licenseNote.style.display = "none";
+        if (freeNote) freeNote.style.display = "block";
+        if (licenseInput) licenseInput.value = "—";
+      } else {
+        if (licenseNote) licenseNote.style.display = "block";
+        if (freeNote) freeNote.style.display = "none";
+        if (licenseInput) {
+          var body = btoa(JSON.stringify({ v: 1, sub: "sub_demo", plan: id, credits: plan.creditsTotal }));
+          licenseInput.value = "sc_" + body.replace(/=+$/, "") + ".demo-signature-not-valid";
+        }
+      }
+    });
+  });
+
+  /* ---------- harmless preview actions ---------- */
+  function toast(message) {
+    var node = document.createElement("div");
+    node.textContent = message;
+    node.style.cssText =
+      "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;" +
+      "background:#18181b;border:1px solid rgba(255,255,255,.16);color:#f4f4f5;" +
+      "padding:.65rem 1rem;border-radius:10px;font-size:.82rem;box-shadow:0 12px 40px rgba(0,0,0,.5)";
+    document.body.appendChild(node);
+    setTimeout(function () { node.remove(); }, 2600);
+  }
+
+  document.querySelectorAll("[data-topup]").forEach(function (button) {
+    button.addEventListener("click", function () { toast("Top-up packs are a preview: 100 / 500 / 2,000 credits."); });
+  });
+  document.querySelectorAll("[data-portal]").forEach(function (button) {
+    button.addEventListener("click", function () { toast("Billing portal is provided by the merchant of record."); });
+  });
+  document.querySelectorAll("[data-cancel]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      toast("Preview: plan would fall back to Free when the period ends.");
+    });
+  });
+})();

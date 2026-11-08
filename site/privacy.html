@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy — stockcash</title>
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <div class="nav-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="dashboard.html">Account</a><a href="login.html">Sign in</a></div>
+      <div class="nav-actions"><a class="btn btn-sm btn-primary" href="signup.html">Start free</a></div>
+    </div>
+  </nav>
+
+  <main class="section">
+    <div class="wrap narrow">
+      <div class="eyebrow">Legal</div>
+      <h1 style="font-size:2.2rem;margin-bottom:0.6rem">Privacy policy</h1>
+      <p class="small dim">Last updated: 2026-11-08</p>
+
+      <h3 class="mt-4">Local mode</h3>
+      <p>When you run the server yourself, your CSV files, store profiles, snapshots and credit ledger stay on your machine under <code>~/.stockcash-mcp/</code>. The local server makes no network calls. We never see your data.</p>
+
+      <h3 class="mt-2">Hosted mode</h3>
+      <p>When you use <code>mcp.yourdomain.com</code>, the CSV content you send is processed in memory by the hosted server to produce the report. We do not write your raw CSV files to storage and do not log request bodies. Store profiles and snapshots you create through hosted tools are stored on the hosted server, isolated per account, so a weekly digest can work; delete them with <code>store_profile</code>.</p>
+
+      <h3 class="mt-2">What we store for accounts</h3>
+      <ul>
+        <li>Email address and a hashed password or magic-link identity (Supabase Auth).</li>
+        <li>Plan, credit allowance, usage events and API keys (stored so the dashboard can show them).</li>
+        <li>Stripe customer id and subscription status. Card data never reaches us; Stripe handles it.</li>
+        <li>Local license keys, mirrored so the dashboard can show yours.</li>
+      </ul>
+
+      <h3 class="mt-2">Sub-processors</h3>
+      <ul>
+        <li><strong>Supabase</strong> — authentication and account database.</li>
+        <li><strong>Stripe</strong> — payments, invoices and tax.</li>
+        <li><strong>Cloudflare</strong> — site hosting, gateway and rate limiting.</li>
+        <li><strong>Fly.io</strong> — hosted MCP compute and per-account storage.</li>
+        <li><strong>Resend</strong> — optional transactional email for license keys.</li>
+      </ul>
+
+      <h3 class="mt-2">Retention and deletion</h3>
+      <p>Account data is kept while the account exists. Email <a class="accent" href="mailto:hello@stockcash.dev">hello@stockcash.dev</a> to delete an account; we remove profiles, keys, usage and hosted snapshots, and cancel the Stripe subscription. Licence keys already issued stop working at their printed period end.</p>
+
+      <h3 class="mt-2">No tracking</h3>
+      <p>The marketing site uses no cookies, analytics or third-party scripts. The sign-in pages load Supabase’s client library from a public CDN.</p>
+
+      <p class="small dim mt-4">This page is a starting template, not legal advice. Add your company name, address and jurisdiction before launch.</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap"><div class="footer-bottom"><span>© 2026 stockcash.</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span></div></div>
+  </footer>
+</body>
+</html>

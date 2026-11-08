@@ -1,0 +1,22 @@
+name = "stockcash-mcp-gateway"
+main = "mcp-gateway.js"
+compatibility_date = "2025-01-01"
+
+# Custom domain: point mcp.<your-domain> at this worker.
+# routes = [
+#   { pattern = "mcp.example.com/*", zone_name = "example.com" }
+# ]
+
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "REPLACE_WITH_RATE_LIMIT_KV_ID"
+
+[vars]
+SITE_ORIGIN = "https://example.com"
+
+# Secrets:
+#   wrangler secret put SUPABASE_URL
+#   wrangler secret put SUPABASE_SERVICE_KEY
+#   wrangler secret put SUPABASE_ANON_KEY      # only for OAuth sign-in verification
+#   wrangler secret put MCP_BACKEND_URL
+#   wrangler secret put MCP_INTERNAL_TOKEN

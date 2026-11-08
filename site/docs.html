@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Docs — stockcash</title>
+  <meta name="description" content="Install stockcash, activate a license, understand credits, CSV columns, tools and the exact math." />
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <div class="nav-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="docs.html" class="active">Docs</a>
+        <a href="dashboard.html">Account</a>
+        <a href="login.html">Sign in</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-sm" href="dashboard.html">License</a>
+        <a class="btn btn-sm btn-primary" href="signup.html">Start free</a>
+        <button class="nav-toggle" aria-label="Menu" data-menu-toggle>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="wrap mobile-menu" data-menu><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="dashboard.html">Account</a></div>
+  </nav>
+
+  <main id="main">
+    <div class="wrap docs-layout">
+      <aside class="docs-nav" aria-label="Documentation">
+        <div class="group">Get started</div>
+        <a href="#overview">Overview</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#install">Install</a>
+        <div class="group">Using it</div>
+        <a href="#tools">Tools &amp; credits</a>
+        <a href="#csv">CSV format</a>
+        <a href="#math">How the math works</a>
+        <a href="#safety">Data safety rails</a>
+        <div class="group">Account</div>
+        <a href="#license">License activation</a>
+        <a href="#credits">Credits &amp; limits</a>
+        <a href="#privacy">Privacy</a>
+        <div class="group">Help</div>
+        <a href="#troubleshooting">Troubleshooting</a>
+      </aside>
+
+      <div>
+        <section class="doc-section" id="overview">
+          <img class="page-mark" src="assets/logo-mark.svg" alt="" width="52" height="52" />
+          <div class="eyebrow">Documentation</div>
+          <h1 style="font-size:2.4rem;margin-bottom:1rem">Two CSVs in. Cash decisions out.</h1>
+          <p>stockcash is an MCP server for small Amazon FBA and Shopify / DTC sellers (roughly $10k–$250k/month, 100–1,500 SKUs) and for agencies running several stores. It reads your own inventory and order exports, runs deterministic arithmetic, and returns markdown or JSON. In local mode it makes <strong>zero network calls</strong> while analysing and stores its memory on your machine.</p>
+          <div class="callout">New here? Ask your agent for <code>demo_report</code> first. It needs no files and prints a full 32-SKU report so you can judge the output.</div>
+        </section>
+
+        <section class="doc-section" id="quickstart">
+          <h2>Quickstart</h2>
+          <ol>
+            <li>Install and build (Node 20+).</li>
+            <li>Add the server to your MCP client.</li>
+            <li>Call <code>validate_exports</code> with your two files.</li>
+            <li>Call <code>analyze_inventory</code>, then decide what to mark down and reorder.</li>
+          </ol>
+          <pre class="code">git clone &lt;your-repo&gt; stockcash-mcp
+cd stockcash-mcp
+npm install
+npm run build
+
+<span class="c"># no files needed:</span>
+npm run demo</pre>
+        </section>
+
+        <section class="doc-section" id="install">
+          <h2>Install</h2>
+          <h3>Hosted — one URL</h3>
+          <p>Sign in, copy your API key, and add one endpoint. No build, no clone.</p>
+          <div class="copy-row">
+            <input readonly value="https://mcp.yourdomain.com/mcp" aria-label="Hosted endpoint" />
+            <button class="btn btn-sm" data-copy>Copy</button>
+          </div>
+          <pre class="code">claude mcp add --transport http stockcash https://mcp.yourdomain.com/mcp \
+  --header "Authorization: Bearer sc_live_..."</pre>
+          <p class="small dim">JSON clients use the same URL with a header. Get the key from your dashboard. Hosted calls are metered against your account.</p>
+          <p class="small dim">Claude web/mobile: add the same URL and approve the OAuth prompt after signing in. CLI clients can keep using the API key header.</p>
+          <p class="small dim">Hosted tools cannot read paths on your computer. Send the CSV content as <code>inventoryCsv</code> / <code>ordersCsv</code> text; store profiles keep thresholds and snapshot history, not file paths.</p>
+
+          <h3>Local — stdio</h3>
+          <h3>Claude Desktop / Cursor / most clients</h3>
+          <pre class="code">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"stockcash"</span>: {
+      <span class="k">"command"</span>: <span class="s">"node"</span>,
+      <span class="k">"args"</span>: [<span class="s">"/absolute/path/to/stockcash-mcp/dist/index.js"</span>],
+      <span class="k">"env"</span>: { <span class="k">"STOCKCASH_LICENSE"</span>: <span class="s">"sc_..."</span> }
+    }
+  }
+}</pre>
+          <h3>OpenCode</h3>
+          <pre class="code">{
+  <span class="k">"mcp"</span>: {
+    <span class="k">"servers"</span>: {
+      <span class="k">"stockcash"</span>: {
+        <span class="k">"type"</span>: <span class="s">"local"</span>,
+        <span class="k">"command"</span>: [<span class="s">"node"</span>, <span class="s">"/absolute/path/to/stockcash-mcp/dist/index.js"</span>]
+      }
+    }
+  }
+}</pre>
+          <h3>HTTP mode</h3>
+          <pre class="code">npm run build
+node dist/index.js --http --port 8787
+<span class="c"># POST http://127.0.0.1:8787/mcp   (stateless Streamable HTTP)</span>
+<span class="c"># GET  http://127.0.0.1:8787/health</span></pre>
+          <p class="small dim">The local build needs no key on the Free plan. Paste a license key only when you want snapshots, digest or more credits. The hosted URL is separate and always authenticated with an API key.</p>
+        </section>
+
+        <section class="doc-section" id="tools">
+          <h2>Tools &amp; credits</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tool</th><th>Credits</th><th>Free</th><th>Pro</th></tr></thead>
+              <tbody>
+                <tr><td><code>demo_report</code></td><td>0</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>validate_exports</code></td><td>0</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>store_profile</code></td><td>0</td><td>1 store</td><td>∞</td></tr>
+                <tr><td><code>license</code></td><td>0</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>cash_summary</code></td><td>1</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>trend_report</code></td><td>1</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>snapshot</code></td><td>1</td><td>—</td><td>✓</td></tr>
+                <tr><td><code>analyze_inventory</code></td><td>2</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>dead_stock_report</code></td><td>2</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>reorder_plan</code></td><td>2</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>bundle_ideas</code></td><td>2</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>weekly_digest</code></td><td>3</td><td>—</td><td>✓</td></tr>
+                <tr><td><code>portfolio_digest</code></td><td>5</td><td>—</td><td>✓</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small mt-2">Only successful calls are charged. A failed call returns an error and costs nothing.</p>
+          <h3>The recommended weekly loop</h3>
+          <pre class="code">store_profile {action:"save", name:"cedar-clay", inventoryPath:"...", ordersPath:"..."}
+snapshot      {store:"cedar-clay"}      <span class="c"># once, baseline</span>
+weekly_digest {store:"cedar-clay"}      <span class="c"># every Monday</span></pre>
+        </section>
+
+        <section class="doc-section" id="csv">
+          <h2>CSV format</h2>
+          <p>Only four inventory columns and three order columns are strictly required. Header aliases are matched case- and punctuation-insensitively.</p>
+          <h3>Inventory</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Field</th><th>Required</th><th>Accepted headers</th></tr></thead>
+            <tbody>
+              <tr><td>SKU</td><td>yes</td><td><code>sku</code>, <code>seller_sku</code>, <code>MSKU</code>, <code>item_sku</code>, <code>ASIN</code>, <code>fnsku</code></td></tr>
+              <tr><td>On hand</td><td>yes</td><td><code>quantity</code>, <code>qty</code>, <code>on_hand</code>, <code>available</code>, <code>AFN Fulfillable Quantity</code></td></tr>
+              <tr><td>Inbound / on order</td><td>optional</td><td><code>inbound</code>, <code>in_transit</code>, <code>on_order</code>, <code>open_po</code>, <code>AFN Inbound</code></td></tr>
+              <tr><td>Unit cost</td><td>strong</td><td><code>unit_cost</code>, <code>cost</code>, <code>landed_cost</code>, <code>cogs</code>, <code>average_cost</code></td></tr>
+              <tr><td>Price</td><td>strong</td><td><code>price</code>, <code>sale_price</code>, <code>list_price</code>, <code>selling_price</code></td></tr>
+              <tr><td>Title / category / lead time</td><td>optional</td><td><code>title</code>, <code>product_name</code>, <code>category</code>, <code>lead_time_days</code></td></tr>
+            </tbody>
+          </table></div>
+          <h3>Orders</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Field</th><th>Required</th><th>Accepted headers</th></tr></thead>
+            <tbody>
+              <tr><td>Order date</td><td>yes</td><td><code>date</code>, <code>order_date</code>, <code>purchase_date</code>, <code>shipped_date</code></td></tr>
+              <tr><td>SKU</td><td>yes</td><td>same aliases as inventory</td></tr>
+              <tr><td>Units</td><td>yes</td><td><code>quantity</code>, <code>qty</code>, <code>units</code>, <code>units_sold</code>, <code>ordered_units</code></td></tr>
+              <tr><td>Revenue</td><td>optional</td><td><code>revenue</code>, <code>sales</code>, <code>item_total</code>, <code>order_total</code></td></tr>
+              <tr><td>Order id</td><td>optional</td><td><code>order_id</code>, <code>amazon_order_id</code>, <code>order_number</code></td></tr>
+            </tbody>
+          </table></div>
+          <div class="callout">Negative quantities are treated as returns and netted against sales. Exact duplicate rows (same order id, SKU, date, units and revenue) are counted once. If revenue is missing it is estimated as units × price, and the report says so.</div>
+        </section>
+
+        <section class="doc-section" id="math">
+          <h2>How the math works</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Metric</th><th>Formula</th></tr></thead>
+            <tbody>
+              <tr><td>Velocity</td><td>units sold in window ÷ <code>windowDays</code></td></tr>
+              <tr><td>Days of cover</td><td>units on hand ÷ velocity (<code>never</code> if no sales)</td></tr>
+              <tr><td>Cash tied</td><td>units on hand × unit cost — money already spent, not a loss</td></tr>
+              <tr><td>Status</td><td><code>out</code> · <code>low</code> ≤30d · <code>healthy</code> 30–120d · <code>slow</code> 120–180d · <code>overstock</code> still selling &gt;180d · <code>dead</code> zero sales</td></tr>
+              <tr><td>Break-even discount</td><td>1 − (unit cost ÷ price)</td></tr>
+              <tr><td>Reorder quantity</td><td>velocity × (lead time + <code>targetCoverDays</code>) − on hand − on order</td></tr>
+              <tr><td>Bundle capacity</td><td>min(dead units on hand, partner units sold in window)</td></tr>
+              <tr><td>Trend</td><td>window split in half: <code>declining</code> ≤−30% · <code>rising</code> ≥+30% · <code>stopped</code> · <code>long-dead</code> · <code>new</code> · <code>stable</code></td></tr>
+            </tbody>
+          </table></div>
+          <p class="small mt-2">“Today” is the newest order date in the export, so old files still produce sane reports. Pass <code>referenceDate</code> to pin it. A single typo date years in the future cannot drag the window forward when the file straddles the machine clock.</p>
+          <h3>What it deliberately does not do</h3>
+          <ul>
+            <li>No price-elasticity model: it shows the lift you need, not a prediction of units sold.</li>
+            <li>No fees, shipping or storage beyond unit cost. Put them in your cost column for a landed-cost view.</li>
+            <li>No forecasts from other sellers’ data. Every number comes from your rows.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="safety">
+          <h2>Data safety rails</h2>
+          <ul>
+            <li><strong>Zero SKU matches</strong> prints a warning as the first insight instead of silently reporting everything as dead.</li>
+            <li><strong>Impossible dates</strong> (<code>2026-02-31</code>, month 13, hour 25) are rejected rather than rolled into the next month.</li>
+            <li><strong>Semicolon or tab exports</strong> get an explicit hint, not just “column not found”.</li>
+            <li><strong>European numbers</strong> (<code>1.234,56</code>, <code>12,5</code>) parse correctly alongside US ones.</li>
+            <li><strong>SKUs differing only by case</strong> are merged, with a note.</li>
+            <li><strong>Invalid thresholds</strong> are clamped into a consistent order so statuses cannot invert.</li>
+            <li><strong>Cash budget:</strong> pass <code>availableCash</code>; rows that do not fit are marked deferred, never hidden.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="license">
+          <h2>License activation</h2>
+          <p>A license is a signed key, not an account. The server carries a public key and verifies the signature locally. No billing API is contacted at runtime.</p>
+          <div class="copy-row">
+            <input readonly value='license {"action":"activate","key":"sc_..."}' aria-label="Activation example" />
+            <button class="btn btn-sm" data-copy>Copy</button>
+          </div>
+          <p>Or set it once in the MCP server environment:</p>
+          <pre class="code"><span class="c">// claude_desktop_config.json / opencode.json</span>
+<span class="k">"env"</span>: { <span class="k">"STOCKCASH_LICENSE"</span>: <span class="s">"sc_..."</span> }</pre>
+          <h3>What the key contains</h3>
+          <ul>
+            <li>plan (<code>pro</code>)</li>
+            <li>credit allowance for the period</li>
+            <li>period start and hard expiry</li>
+            <li>a customer/subscription id so credit ledgers never mix</li>
+          </ul>
+          <div class="callout warn">Keys are valid until the printed period end (about 31 days monthly, 365 days annual). Renewal issues a fresh key by email. If a subscription is cancelled, the key simply expires — nothing is deleted from your machine.</div>
+          <h3>Commands</h3>
+          <pre class="code"><span class="c"># see plan, credits, limits</span>
+license {}
+
+<span class="c"># activate</span>
+license {"action":"activate","key":"sc_..."}
+
+<span class="c"># go back to free on this machine</span>
+license {"action":"deactivate"}</pre>
+          <p class="small dim">Store the key in <code>~/.stockcash-mcp/license.json</code> automatically when you activate through the tool, or in the environment when you prefer config-as-code.</p>
+        </section>
+
+        <section class="doc-section" id="credits">
+          <h2>Credits &amp; limits</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead>
+            <tbody>
+              <tr><td>Credits / period</td><td>20</td><td>1,000</td></tr>
+              <tr><td>SKUs</td><td>50</td><td>∞</td></tr>
+              <tr><td>Store profiles</td><td>1</td><td>∞</td></tr>
+              <tr><td>Snapshot / digest</td><td>—</td><td>✓</td></tr>
+              <tr><td>Portfolio</td><td>—</td><td>✓</td></tr>
+            </tbody>
+          </table></div>
+          <p class="mt-2">The ledger lives in <code>~/.stockcash-mcp/credits.json</code> and is per license id. A new period or a newly activated key starts a fresh ledger. Top-ups raise the allowance for the current period only.</p>
+          <div class="callout">Local mode enforces credits on your machine, which is the honest trade-off for a no-network tool: the key is signed, so the allowance cannot be edited without invalidating the signature. Hosted mode meters credits server-side in Supabase. Stripe handles the payment; the key is issued by our webhook.</div>
+        </section>
+
+        <section class="doc-section" id="privacy">
+          <h2>Privacy</h2>
+          <ul>
+            <li>Inputs are files you download from your own store. Nothing is scraped.</li>
+            <li>The server makes <strong>zero network calls</strong> — no API keys to leak.</li>
+            <li>Profiles, snapshots and credit ledgers are plain JSON under <code>~/.stockcash-mcp/</code>. Read, back up or delete them yourself.</li>
+            <li>No third-party accounts, no OAuth, no ToS surface, no regulated data.</li>
+          </ul>
+        </section>
+
+        <section class="doc-section" id="troubleshooting">
+          <h2>Troubleshooting</h2>
+          <details class="faq"><summary>“Required column sku not found”</summary><p>Call <code>validate_exports</code>. It prints every header detected, which canonical column each maps to, and the first parsed rows. If the header row looks semicolon- or tab-separated you will get a specific hint.</p></details>
+          <details class="faq"><summary>Everything shows as dead</summary><p>Usually the two files do not share an identifier (inventory uses SKU, orders use ASIN). The first insight warns when zero order rows matched. Check <code>ordersWithoutInventory</code> in the same report.</p></details>
+          <details class="faq"><summary>“Not enough credits”</summary><p>Run <code>license {}</code> to see the balance and period end. Top up or wait for renewal. Failed calls are never charged.</p></details>
+          <details class="faq"><summary>“The Free plan does not include snapshot”</summary><p>That is the paid boundary: state. Static analysis is free; remembering last week needs Pro. The error names the required feature.</p></details>
+          <details class="faq"><summary>A number looks wrong</summary><p>Open the full report: it prints every formula and every assumption, plus parsing notes with row numbers. Cash tied is on-hand × unit cost; if your cost column includes fees, the number includes them.</p></details>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a><p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers.</p></div>
+        <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
+        <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Credits</a><a href="docs.html#privacy">Privacy</a></div></div>
+        <div><h4>Company</h4><div class="footer-links"><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.dev">Contact</a><a href="docs.html#license">Licensing</a></div></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span>Local mode: no data leaves your machine · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span></div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

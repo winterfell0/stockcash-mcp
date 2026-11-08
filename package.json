@@ -1,0 +1,55 @@
+{
+  "name": "stockcash-mcp",
+  "version": "0.6.0",
+  "description": "MCP server that turns your own inventory + order CSV exports into cash-recovery plans, reorder decisions, bundle ideas, and a weekly diff of what changed.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "stockcash-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "README.md",
+    "PROJECT.md",
+    "LICENSE",
+    "INDEX.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "demo": "tsx src/index.ts --demo",
+    "demo:http": "tsx src/index.ts --http --demo",
+    "examples": "tsx scripts/make-examples.ts",
+    "smoke": "node scripts/smoke.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "license:issue": "tsx scripts/issue-license.ts",
+    "site": "python3 -m http.server 4173 --directory site",
+    "smoke:hosted": "node scripts/smoke-hosted.mjs",
+    "smoke:gateway": "node scripts/smoke-gateway.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "inventory",
+    "dead-stock",
+    "ecommerce",
+    "amazon",
+    "shopify",
+    "cash-flow"
+  ]
+}

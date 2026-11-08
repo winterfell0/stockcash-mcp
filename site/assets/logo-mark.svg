@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="stockcash logo">
+  <defs>
+    <linearGradient id="sc-green" x1="90" y1="70" x2="420" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d3fb63"/>
+      <stop offset="0.45" stop-color="#5ee07a"/>
+      <stop offset="1" stop-color="#0f8a3d"/>
+    </linearGradient>
+    <linearGradient id="sc-bar" x1="200" y1="190" x2="340" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9df06a"/>
+      <stop offset="1" stop-color="#0f7a35"/>
+    </linearGradient>
+  </defs>
+
+  <!-- S — upper ribbon -->
+  <path d="M 372 124 C 318 58 190 52 138 130 C 96 194 130 254 214 276"
+        fill="none" stroke="url(#sc-green)" stroke-width="58" stroke-linecap="round"/>
+  <!-- S — lower ribbon -->
+  <path d="M 144 388 C 108 446 186 486 268 470 C 346 455 392 402 382 338 C 376 300 348 284 312 276"
+        fill="none" stroke="url(#sc-green)" stroke-width="58" stroke-linecap="round"/>
+
+  <!-- bars -->
+  <rect x="196" y="300" width="40" height="106" rx="14" fill="url(#sc-bar)"/>
+  <rect x="250" y="252" width="40" height="154" rx="14" fill="url(#sc-bar)"/>
+  <rect x="304" y="204" width="40" height="202" rx="14" fill="url(#sc-bar)"/>
+
+  <!-- rising arrow -->
+  <path d="M 268 300 L 396 174" fill="none" stroke="url(#sc-green)" stroke-width="30" stroke-linecap="round"/>
+  <path d="M 356 158 L 414 156 L 412 214 Z" fill="url(#sc-green)"/>
+</svg>

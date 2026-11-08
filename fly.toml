@@ -1,0 +1,33 @@
+# Hosted MCP backend. Only the Cloudflare gateway should reach it.
+app = "stockcash-mcp"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  MCP_TRANSPORT = "http"
+  PORT = "8787"
+  STOCKCASH_HOME = "/data"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+  max_machines_running = 1
+  processes = ["app"]
+
+[mounts]
+  source = "stockcash_data"
+  destination = "/data"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 256
+
+# Create the volume once: fly volumes create stockcash_data --size 1 --region sin
+# Secrets (fly secrets set ...):
+#   MCP_INTERNAL_TOKEN=<random 32+ chars shared with the gateway>
