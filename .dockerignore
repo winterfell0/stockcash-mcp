@@ -1,0 +1,9 @@
+node_modules
+.git
+site
+tests
+scripts
+examples
+keys
+*.md
+!dist
