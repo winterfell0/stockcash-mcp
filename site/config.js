@@ -1,7 +1,6 @@
-/* Fill these in before deploying. Keep the anon key only — never the service key. */
 window.STOCKCASH_CONFIG = {
-  SUPABASE_URL: "",            // https://xxxx.supabase.co
-  SUPABASE_ANON_KEY: "",       // eyJhbGciOi... (anon/publishable)
-  WORKER_URL: "",              // https://api.yourdomain.com  (Stripe worker)
-  MCP_URL: "https://mcp.yourdomain.com/mcp",
+  SUPABASE_URL: "https://gxunyuroktttofjubmn.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_eDo0pEYlXQSRWOiOmrNEqg_a5VFnH5N",
+  WORKER_URL: "https://api.stockcash.bond",
+  MCP_URL: "https://mcp.stockcash.bond/mcp",
 };
