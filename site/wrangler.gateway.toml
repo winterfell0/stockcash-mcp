@@ -9,10 +9,10 @@ compatibility_date = "2025-01-01"
 
 [[kv_namespaces]]
 binding = "LIMITS"
-id = "REPLACE_WITH_RATE_LIMIT_KV_ID"
+id = "c1b6a5b4253a475799b0c6ad25729a3f"
 
 [vars]
-SITE_ORIGIN = "https://example.com"
+SITE_ORIGIN = "https://stockcash.bond"
 
 # Secrets:
 #   wrangler secret put SUPABASE_URL

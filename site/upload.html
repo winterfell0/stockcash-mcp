@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Try stockcash — upload your CSV files</title>
+  <meta name="description" content="Upload your inventory and orders CSV exports to see cash decisions instantly. No install, no API key required for a quick test." />
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <div class="nav-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="upload.html" aria-current="page">Try free</a><a href="dashboard.html">Account</a><a href="login.html">Sign in</a></div>
+      <div class="nav-actions"><a class="btn btn-sm btn-primary" href="signup.html">Start free</a></div>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu">
+        <span class="hamburger"></span>
+      </button>
+    </div>
+    <div class="mobile-menu" id="mobile-menu" role="navigation" aria-label="Mobile">
+      <a href="pricing.html">Pricing</a>
+      <a href="docs.html">Docs</a>
+      <a href="upload.html" aria-current="page">Try free</a>
+      <a href="dashboard.html">Account</a>
+      <a href="login.html">Sign in</a>
+      <a class="btn btn-primary" href="signup.html">Start free</a>
+    </div>
+  </nav>
+
+  <main id="main" class="section">
+    <div class="wrap narrow">
+      <div class="eyebrow">Web upload</div>
+      <h1 style="font-size:2.2rem;margin-bottom:0.4rem">Try stockcash in 30 seconds</h1>
+      <p class="lead">Drop your inventory + orders CSV exports. Get cash numbers instantly. No install, no API key, no CLI.</p>
+      <p class="small dim">Files are processed in memory, stored encrypted for 30 days, and auto-deleted. You can delete them anytime. <a href="privacy.html#uploaded-files">Privacy details</a>.</p>
+
+      <form id="upload-form" class="card" style="margin-top:1.5rem">
+        <div class="dropzone" data-field="inventory">
+          <input type="file" id="inventory-file" accept=".csv,.tsv,.txt" hidden />
+          <div class="dropzone-inner">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            <div>
+              <strong>Inventory CSV</strong>
+              <span class="small dim">Amazon TSV, Shopify CSV, or any export with SKU, quantity, cost, price</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost">Choose file</button>
+          </div>
+          <div class="dropzone-preview hidden"></div>
+        </div>
+
+        <div class="dropzone" data-field="orders">
+          <input type="file" id="orders-file" accept=".csv,.tsv,.txt" hidden />
+          <div class="dropzone-inner">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            <div>
+              <strong>Orders CSV</strong>
+              <span class="small dim">Any export with SKU, quantity, date (and optional revenue)</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-ghost">Choose file</button>
+          </div>
+          <div class="dropzone-preview hidden"></div>
+        </div>
+
+        <div id="api-key-row" class="hidden" style="margin-top:1rem">
+          <label class="small" for="api-key">API key (optional)</label>
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
+            <input type="password" id="api-key" placeholder="sc_live_…" style="flex:1;min-width:200px" autocomplete="off" />
+            <span class="small dim" id="key-hint">Sign in to use your account budget instead of the guest limit (5/day).</span>
+            <button type="button" id="signin-link" class="btn btn-sm btn-ghost" style="margin-left:auto">Sign in</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:0.5rem;margin-top:1.2rem;flex-wrap:wrap">
+          <button type="submit" id="run-btn" class="btn btn-primary" disabled>
+            <span class="btn-text">Run analysis</span>
+            <span class="btn-loading hidden"><svg class="spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 100" stroke-linecap="round"/></svg> Analysing…</span>
+          </button>
+          <button type="button" id="sample-btn" class="btn btn-ghost">Load sample data</button>
+        </div>
+
+        <p id="error-msg" class="small" style="color:#f87171;min-height:1.2rem;margin-top:0.5rem" hidden></p>
+      </form>
+
+      <div id="report-wrap" class="card" style="margin-top:1.5rem" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
+          <h2 style="font-size:1.2rem;margin:0">Report</h2>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+            <button type="button" id="rerun-full" class="btn btn-sm btn-ghost">Full report</button>
+            <button type="button" id="rerun-dead" class="btn btn-sm btn-ghost">Dead stock</button>
+            <button type="button" id="rerun-reorder" class="btn btn-sm btn-ghost">Reorder plan</button>
+            <button type="button" id="delete-dataset" class="btn btn-sm btn-ghost" style="color:#f87171;border-color:#f87171">Delete data</button>
+          </div>
+        </div>
+        <div id="report-content" class="prose" style="max-height:70vh;overflow:auto"></div>
+        <p class="small dim" style="margin-top:1rem">Want to save this dataset, run unlimited analyses, and get weekly digests? <a href="signup.html">Create a free account</a> (5 analyses/month) or <a href="pricing.html">upgrade to Pro</a> ($19/mo, unlimited).</p>
+      </div>
+
+      <div id="saved-datasets" class="card" style="margin-top:1.5rem" hidden>
+        <h3 style="font-size:1rem;margin-bottom:0.8rem">Your recent uploads</h3>
+        <ul id="dataset-list" style="list-style:none;padding:0;margin:0"></ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><strong>Product</strong><br /><a href="pricing.html">Pricing</a><br /><a href="docs.html">Docs</a><br /><a href="upload.html">Try free</a></div>
+        <div><strong>Developers</strong><br /><a href="docs.html#install">MCP install</a><br /><a href="https://github.com/winterfell0/stockcash-mcp">GitHub</a><br /><a href="https://github.com/winterfell0/stockcash-mcp/issues">Issues</a></div>
+        <div><strong>Company</strong><br /><a href="terms.html">Terms</a><br /><a href="privacy.html">Privacy</a><br /><a href="refunds.html">Refunds</a></div>
+      </div>
+      <div class="footer-bottom">© 2026 stockcash. Built for sellers.</div>
+    </div>
+  </footer>
+
+  <script type="module" src="upload.js"></script>
+</body>
+</html>

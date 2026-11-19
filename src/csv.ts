@@ -220,6 +220,7 @@ export const INVENTORY_ALIASES = {
     'asin_child',
     'child_asin',
     'fnsku',
+    'variant_sku',
     'product_id',
     'item_id',
     'identifier',
@@ -291,6 +292,8 @@ export const INVENTORY_ALIASES = {
     'average_cost',
     'cost_basis',
     'unit_cost_usd',
+    'cost_per_item',
+    'item_cost',
   ],
   price: [
     'price',

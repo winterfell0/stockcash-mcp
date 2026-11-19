@@ -21,6 +21,8 @@ import {
   formatFullReport,
   formatJson,
   formatReorderPlan,
+  formatBriefReport,
+  downsideScenario,
 } from './format.js';
 import {
   formatPortfolioDigest,
@@ -97,6 +99,18 @@ async function metered(
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function meteredRegister(
+  server: McpServer,
+  name: string,
+  config: any,
+  handler: (...args: any[]) => Promise<any>,
+): void {
+  server.registerTool(name, config, (async (...args: any[]) => {
+    return metered(name, () => handler(...args));
+  }) as any);
+}
+
+/* Hidden tools — registered but with minimal descriptions so the model rarely picks them */
+function hiddenRegister(
   server: McpServer,
   name: string,
   config: any,
@@ -224,6 +238,25 @@ const dataShape = {
     .enum(['markdown', 'json'])
     .optional()
     .describe('markdown (default, human/agent readable) or json (full structured analysis).'),
+  detail: z
+    .enum(['brief', 'full'])
+    .optional()
+    .describe('brief = 12-line summary with one decision (default for cash_summary); full = complete report with ladder, bundles, provenance.'),
+  scenarioPct: z
+    .number()
+    .min(0)
+    .max(100)
+    .optional()
+    .describe('Downside stress test: if sales slow by this percent, what happens to cash? e.g. 30 = "what if sales drop 30%?".'),
+  datasetId: z
+    .string()
+    .optional()
+    .describe('Dataset token from /api/upload. Use instead of inventoryCsv/ordersCsv.'),
+  unitCostFallback: z
+    .number()
+    .min(0)
+    .optional()
+    .describe('Fallback unit cost for SKUs missing cost data. Applied per-row before any math.'),
 };
 
 function expandPath(input: string): string {
@@ -274,6 +307,7 @@ function settingsFromArgs(args: ToolArgs): Partial<Settings> {
     'bundleDiscount',
     'topN',
     'availableCash',
+    'unitCostFallback',
   ] as const;
   for (const key of numericKeys) {
     const value = args[key];
@@ -305,6 +339,77 @@ async function runAnalysis(args: ToolArgs): Promise<Loaded> {
     typeof args.store === 'string' && args.store.trim().length > 0 ? args.store.trim() : undefined;
   const profile = storeName ? await loadStore(storeName) : null;
 
+  // S3: datasetId branch — load from Supabase instead of CSV args
+  let inventoryText = '';
+  let ordersText = '';
+  let datasetOwnerEmail: string | null = null;
+
+  if (typeof args.datasetId === 'string' && args.datasetId.trim().length > 0) {
+    const { loadDataset } = await import('./datasets.js');
+    const env = {
+      SUPABASE_URL: process.env.SUPABASE_URL ?? '',
+      SUPABASE_SERVICE_KEY: process.env.SUPABASE_SERVICE_KEY ?? '',
+    };
+    const loaded = await loadDataset(args.datasetId.trim(), env);
+    if (!loaded) {
+      throw new Error('Dataset not found or expired');
+    }
+    inventoryText = ''; // already parsed in loadDataset
+    ordersText = ''; // already parsed in loadDataset
+    datasetOwnerEmail = loaded.owner_email;
+    // Use the pre-parsed rows directly
+    const inventory = { rows: loaded.inventory, issues: loaded.issues, mapped: {} };
+    const orders = { rows: loaded.orders, issues: [], mapped: {} };
+
+    const ent = await runtimeEntitlements();
+    if (ent.plan.maxSkus !== null && inventory.rows.length > ent.plan.maxSkus) {
+      throw new Error(
+        `The ${ent.plan.label} plan analyses up to ${ent.plan.maxSkus} SKUs; this file has ${inventory.rows.length}. Upgrade to Pro to remove the SKU limit.`,
+      );
+    }
+
+    const blocking = inventory.issues.filter((issue) =>
+      issue.message.startsWith('Required column'),
+    );
+    if (blocking.length > 0) {
+      throw new Error(
+        `CSV headers could not be read:\n${blocking
+          .map((issue) => `- ${issue.message}`)
+          .join('\n')}\n\nCall validate_exports to see every column that was detected.`,
+      );
+    }
+
+    const reference =
+      typeof args.referenceDate === 'string' && args.referenceDate.trim()
+        ? new Date(args.referenceDate)
+        : undefined;
+
+    const baseSettings: Partial<Settings> = { ...(profile?.settings ?? {}) };
+    if (profile?.currency) baseSettings.currency = profile.currency;
+    const settings = { ...baseSettings, ...settingsFromArgs(args) };
+
+    // Verify owner_email match when both exist
+    if (ent.email && datasetOwnerEmail && ent.email !== datasetOwnerEmail) {
+      throw new Error('Dataset belongs to a different account');
+    }
+
+    const analysis = analyze({
+      inventory: inventory.rows,
+      orders: orders.rows,
+      settings,
+      issues: inventory.issues,
+      mapped: { inventory: inventory.mapped, orders: orders.mapped },
+      referenceDate: reference && Number.isFinite(reference.getTime()) ? reference : undefined,
+    });
+
+    return {
+      analysis,
+      issues: inventory.issues,
+      mapped: { inventory: inventory.mapped, orders: orders.mapped },
+      profile,
+    };
+  }
+
   const inventoryPath =
     typeof args.inventoryPath === 'string' && args.inventoryPath.trim().length > 0
       ? args.inventoryPath
@@ -314,10 +419,13 @@ async function runAnalysis(args: ToolArgs): Promise<Loaded> {
       ? args.ordersPath
       : (profile?.ordersPath ?? undefined);
 
-  const [inventoryText, ordersText] = await Promise.all([
+  const [invText, ordText] = await Promise.all([
     readCsvSource(args.inventoryCsv, inventoryPath, 'inventory CSV'),
     readCsvSource(args.ordersCsv, ordersPath, 'orders CSV'),
   ]);
+
+  inventoryText = invText;
+  ordersText = ordText;
 
   const inventory = parseInventoryCsv(inventoryText);
   const orders = parseOrdersCsv(ordersText);
@@ -393,43 +501,155 @@ async function safeRun(
 /* -------------------------------------------------------------------------- */
 
 export function registerTools(server: McpServer): void {
-  meteredRegister(server, 
+  /* ========================================================================
+   * 4 VISIBLE TOOLS — these are what the model sees first
+   * ======================================================================== */
+
+  meteredRegister(server,
+    'cash_summary',
+    {
+      title: 'Cash summary',
+      description:
+        'One-screen cash picture from inventory.csv + orders.csv: total cash tied split by dead/slow/healthy/overstock, recovery ceiling from markdowns, reorder capital needed, and the net cash plan (in − out). Returns a brief 12-line answer by default. Use when the seller asks "how much cash is stuck in my stock" or "what is my inventory worth". Set detail:"full" for the markdown ladder, bundle ideas, provenance, and data quality.',
+      inputSchema: dataShape,
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async (args) => safeRun(args as ToolArgs, (loaded) => {
+      const detail = (args.detail as string | undefined) ?? 'brief';
+      return detail === 'full' ? formatCashSummary(loaded.analysis) : formatBriefReport(loaded.analysis);
+    }),
+  );
+
+  meteredRegister(server,
+    'dead_stock_report',
+    {
+      title: 'Dead stock report',
+      description:
+        'Focus on dead and slow inventory from inventory.csv + orders.csv: how much cash is trapped, days of cover, break-even discount, and the markdown ladder with cash recovered per step (20% → 25% → 30% → bundle → removal). Includes aged-inventory deadline math (Amazon 271-day threshold = $5.45/cu ft). Use when the seller asks "what is not selling", "how much dead stock do I have", or "how deep should I discount". Set detail:"brief" for 12-line summary. Optional: scenarioPct (e.g. 30) for downside stress test.',
+      inputSchema: dataShape,
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async (args) => safeRun(args as ToolArgs, (loaded) => {
+      const detail = (args.detail as string | undefined) ?? 'full';
+      const scenarioPct = typeof args.scenarioPct === 'number' ? args.scenarioPct : undefined;
+      let report = detail === 'brief' ? formatBriefReport(loaded.analysis) : formatDeadStock(loaded.analysis);
+      if (scenarioPct !== undefined) {
+        report += '\n\n' + downsideScenario(loaded.analysis, scenarioPct);
+      }
+      return report;
+    }),
+  );
+
+  meteredRegister(server,
+    'reorder_plan',
+    {
+      title: 'Reorder plan',
+      description:
+        'Which SKUs to restock, how many units, when they will stock out, and how much cash the whole plan needs — all from inventory.csv + orders.csv. Uses velocity × (lead time + safety days) as the reorder point. Use when the seller asks "what to reorder", "what to buy next", or "how much cash purchasing needs". Set detail:"brief" for 12-line summary.',
+      inputSchema: dataShape,
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async (args) => safeRun(args as ToolArgs, (loaded) => {
+      const detail = (args.detail as string | undefined) ?? 'full';
+      return detail === 'brief' ? formatBriefReport(loaded.analysis) : formatReorderPlan(loaded.analysis);
+    }),
+  );
+
+  meteredRegister(server,
+    'portfolio_digest',
+    {
+      title: 'Portfolio digest (all stores)',
+      description:
+        'One table across every saved store profile: cash tied, dead cash, dead SKUs, sluggish share, newly-dead count, change since last snapshot, reorder capital and net plan, plus the single best move per store. Money is never summed across currencies. Use this for multi-store work; save a snapshot per store first to get the "vs last" column. Pro-only feature (Free tier cannot access).',
+      inputSchema: {},
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async () => {
+      try {
+        const profiles = await listStores();
+        const rows: PortfolioRow[] = [];
+
+        for (const profile of profiles) {
+          const base: PortfolioRow = {
+            name: profile.name,
+            slug: profile.slug,
+            currency: profile.currency,
+            cashTied: 0,
+            deadCash: 0,
+            deadSkuCount: 0,
+            overstockSkuCount: 0,
+            sluggishCashShare: 0,
+            newlyDeadCount: 0,
+            recoveryCeiling: 0,
+            reorderCapital: 0,
+            netCashPlan: 0,
+            deadCashDelta: null,
+            previousAt: null,
+            topAction: null,
+            error: null,
+          };
+
+          if (!profile.inventoryPath || !profile.ordersPath) {
+            rows.push({ ...base, error: 'profile has no inventory/orders paths saved' });
+            continue;
+          }
+
+          try {
+            const loaded = await runAnalysis({ store: profile.slug });
+            const { analysis } = loaded;
+            const snapshot = buildSnapshot(profile.slug, analysis);
+            const previous = await latestSnapshot(profile.slug);
+            const diff = computeDiff(previous, snapshot);
+            const deadCashDelta = diff.metrics.find((metric) => metric.key === 'deadCash');
+
+            rows.push({
+              ...base,
+              currency: analysis.currency,
+              cashTied: analysis.totals.cashTied,
+              deadCash: analysis.totals.deadCash,
+              deadSkuCount: analysis.totals.deadSkuCount,
+              overstockSkuCount: analysis.totals.overstockSkuCount,
+              sluggishCashShare: analysis.totals.sluggishCashShare,
+              newlyDeadCount: analysis.trends.newlyDeadCount,
+              recoveryCeiling: analysis.plan.recoveryCeiling,
+              reorderCapital: analysis.plan.reorderCapital,
+              netCashPlan: analysis.plan.netCashPlan,
+              deadCashDelta: deadCashDelta ? deadCashDelta.delta : null,
+              previousAt: diff.previousAt,
+              topAction: buildActions(analysis)[0] ?? null,
+            });
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            rows.push({ ...base, error: message });
+          }
+        }
+
+        return textResult(formatPortfolioDigest(rows));
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        return errorResult(`stockcash-mcp: ${message}`);
+      }
+    },
+  );
+
+  /* ========================================================================
+   * HIDDEN TOOLS — registered but with minimal descriptions
+   * The model will rarely pick these; they exist for power users / direct calls
+   * ======================================================================== */
+
+  hiddenRegister(server,
     'analyze_inventory',
     {
-      title: 'Analyze inventory cash',
+      title: 'Analyze inventory cash (full)',
       description:
-        'Full inventory cash report from the seller\'s own inventory + orders CSV exports. Returns cash tied per SKU, dead/slow/healthy classification, a markdown ladder, a reorder plan with capital needed, bundle pairings, and a "do this week" action list. Use this when the seller asks where their cash is stuck, how much dead stock they have, or what to do about slow SKUs. No API keys, no network calls.',
+        'Full inventory cash report. Prefer cash_summary (brief) or dead_stock_report / reorder_plan for specific questions. This tool returns the complete report with all sections.',
       inputSchema: dataShape,
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async (args) => safeRun(args as ToolArgs, (loaded) => formatFullReport(loaded.analysis)),
   );
 
-  meteredRegister(server, 
-    'dead_stock_report',
-    {
-      title: 'Dead stock report',
-      description:
-        'Focus only on dead and slow inventory: how much cash is trapped, days of cover, break-even discount, and the markdown ladder that would clear it. Use when the seller asks "what is not selling", "how much dead stock do I have", or "what should I discount".',
-      inputSchema: dataShape,
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async (args) => safeRun(args as ToolArgs, (loaded) => formatDeadStock(loaded.analysis)),
-  );
-
-  meteredRegister(server, 
-    'reorder_plan',
-    {
-      title: 'Reorder plan',
-      description:
-        'Which SKUs to restock, how many units, when they will stock out, and how much cash the whole plan needs. Uses velocity × (lead time + safety days) as the reorder point. Use when the seller asks what to reorder, what to buy next, or how much cash purchasing needs.',
-      inputSchema: dataShape,
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async (args) => safeRun(args as ToolArgs, (loaded) => formatReorderPlan(loaded.analysis)),
-  );
-
-  meteredRegister(server, 
+  hiddenRegister(server,
     'bundle_ideas',
     {
       title: 'Bundle ideas',
@@ -441,19 +661,7 @@ export function registerTools(server: McpServer): void {
     async (args) => safeRun(args as ToolArgs, (loaded) => formatBundles(loaded.analysis)),
   );
 
-  meteredRegister(server, 
-    'cash_summary',
-    {
-      title: 'Cash summary',
-      description:
-        'One-screen cash picture: total cash tied in inventory, split by dead / slow / healthy, recovery ceiling from markdowns, reorder capital needed, and the net cash plan. Use when the seller asks "how much cash is in my inventory" or wants a single number before a longer report.',
-      inputSchema: dataShape,
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async (args) => safeRun(args as ToolArgs, (loaded) => formatCashSummary(loaded.analysis)),
-  );
-
-  meteredRegister(server, 
+  hiddenRegister(server,
     'validate_exports',
     {
       title: 'Validate CSV exports',
@@ -542,7 +750,7 @@ export function registerTools(server: McpServer): void {
     },
   );
 
-  meteredRegister(server, 
+  hiddenRegister(server,
     'demo_report',
     {
       title: 'Demo report (no data needed)',
@@ -633,9 +841,10 @@ export function registerTools(server: McpServer): void {
     targetCoverDays: dataShape.targetCoverDays,
     targetClearDays: dataShape.targetClearDays,
     availableCash: dataShape.availableCash,
+    unitCostFallback: dataShape.unitCostFallback,
   };
 
-  meteredRegister(server, 
+  hiddenRegister(server,
     'store_profile',
     {
       title: 'Store profile (save / load / list / delete)',
@@ -729,7 +938,7 @@ export function registerTools(server: McpServer): void {
     },
   );
 
-  meteredRegister(server, 
+  hiddenRegister(server,
     'trend_report',
     {
       title: 'Trend report (momentum)',
@@ -741,7 +950,7 @@ export function registerTools(server: McpServer): void {
     async (args) => safeRun(args as ToolArgs, (loaded) => formatTrendReport(loaded.analysis)),
   );
 
-  meteredRegister(server, 
+  hiddenRegister(server,
     'snapshot',
     {
       title: 'Save snapshot + diff vs last run',
@@ -766,7 +975,7 @@ export function registerTools(server: McpServer): void {
     },
   );
 
-  meteredRegister(server, 
+  hiddenRegister(server,
     'weekly_digest',
     {
       title: 'Weekly digest',
@@ -809,87 +1018,11 @@ export function registerTools(server: McpServer): void {
     },
   );
 
-  meteredRegister(server, 
-    'portfolio_digest',
-    {
-      title: 'Portfolio digest (all stores)',
-      description:
-        'One table across every saved store profile: cash tied, dead cash, dead SKUs, sluggish share, newly-dead count, change since that store\'s last snapshot, reorder capital and net plan, plus the single best move per store. Money is never summed across currencies. Use this for multi-store work; save a snapshot per store first to get the "vs last" column.',
-      inputSchema: {},
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async () => {
-      try {
-        const profiles = await listStores();
-        const rows: PortfolioRow[] = [];
-
-        for (const profile of profiles) {
-          const base: PortfolioRow = {
-            name: profile.name,
-            slug: profile.slug,
-            currency: profile.currency,
-            cashTied: 0,
-            deadCash: 0,
-            deadSkuCount: 0,
-            overstockSkuCount: 0,
-            sluggishCashShare: 0,
-            newlyDeadCount: 0,
-            recoveryCeiling: 0,
-            reorderCapital: 0,
-            netCashPlan: 0,
-            deadCashDelta: null,
-            previousAt: null,
-            topAction: null,
-            error: null,
-          };
-
-          if (!profile.inventoryPath || !profile.ordersPath) {
-            rows.push({ ...base, error: 'profile has no inventory/orders paths saved' });
-            continue;
-          }
-
-          try {
-            const loaded = await runAnalysis({ store: profile.slug });
-            const { analysis } = loaded;
-            const snapshot = buildSnapshot(profile.slug, analysis);
-            const previous = await latestSnapshot(profile.slug);
-            const diff = computeDiff(previous, snapshot);
-            const deadCashDelta = diff.metrics.find((metric) => metric.key === 'deadCash');
-
-            rows.push({
-              ...base,
-              currency: analysis.currency,
-              cashTied: analysis.totals.cashTied,
-              deadCash: analysis.totals.deadCash,
-              deadSkuCount: analysis.totals.deadSkuCount,
-              overstockSkuCount: analysis.totals.overstockSkuCount,
-              sluggishCashShare: analysis.totals.sluggishCashShare,
-              newlyDeadCount: analysis.trends.newlyDeadCount,
-              recoveryCeiling: analysis.plan.recoveryCeiling,
-              reorderCapital: analysis.plan.reorderCapital,
-              netCashPlan: analysis.plan.netCashPlan,
-              deadCashDelta: deadCashDelta ? deadCashDelta.delta : null,
-              previousAt: diff.previousAt,
-              topAction: buildActions(analysis)[0] ?? null,
-            });
-          } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-            rows.push({ ...base, error: message });
-          }
-        }
-
-        return textResult(formatPortfolioDigest(rows));
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        return errorResult(`stockcash-mcp: ${message}`);
-      }
-    },
-  );
-
+  /* License tool stays visible for plan management */
   meteredRegister(server, 'license', {
     title: 'License and plan',
     description:
-      'Shows the current plan, credit balance, limits and feature access, and activates or deactivates a signed license key. License keys are verified offline — the server never calls a billing API. Use this after a purchase, or when a tool says a plan or credit limit was reached.',
+      'Shows the current plan, analysis balance, limits and feature access, and activates or deactivates a signed license key. License keys are verified offline — the server never calls a billing API. Use this after a purchase, or when a tool says a plan or analysis limit was reached.',
     inputSchema: {
       action: z
         .enum(['status', 'activate', 'deactivate'])

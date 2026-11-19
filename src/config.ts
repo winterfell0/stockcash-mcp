@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   topN: 10,
   targetClearDays: 60,
   availableCash: null,
+  unitCostFallback: null,
 };
 
 /** Short, platform-neutral explanation of how each status is decided. */

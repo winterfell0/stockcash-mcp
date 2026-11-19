@@ -36,13 +36,15 @@ test('full report contains every section and real numbers', () => {
 
   for (const heading of [
     '# Inventory cash report',
+    '## Recovery Receipt',
     '## The numbers',
     '## What the data says',
     '## Do this week',
     '## Dead, slow & overstocked',
-    '## Markdown math',
+    '## Markdown ladder',
     '## Reorder plan',
     '## Bundle ideas',
+    '## Provenance',
     '## Assumptions',
   ]) {
     assert.ok(report.includes(heading), `missing heading: ${heading}`);

@@ -220,9 +220,22 @@ export function analyze(input: AnalyzeInput): Analysis {
 
   /* --- resolve order SKUs against inventory ----------------------------- */
   const inventory: InventoryRow[] = input.inventory;
+
+  // Apply unitCostFallback to rows missing unitCost (0 or null/undefined)
+  const fallback = settings.unitCostFallback;
+  let unitCostFallbackApplied = 0;
+  const workingInventory: InventoryRow[] = inventory.map((row) => {
+    const hasCost = row.unitCost !== null && row.unitCost !== undefined && row.unitCost > 0;
+    if (!hasCost && fallback !== null && fallback !== undefined && fallback > 0) {
+      unitCostFallbackApplied += 1;
+      return { ...row, unitCost: fallback };
+    }
+    return row;
+  });
+
   const byExact = new Map<string, InventoryRow>();
   const byLower = new Map<string, InventoryRow>();
-  for (const row of inventory) {
+  for (const row of workingInventory) {
     if (!byExact.has(row.sku)) byExact.set(row.sku, row);
     const lower = row.sku.toLowerCase();
     if (!byLower.has(lower)) byLower.set(lower, row);
@@ -287,7 +300,7 @@ export function analyze(input: AnalyzeInput): Analysis {
   }
 
   /* --- per-SKU metrics --------------------------------------------------- */
-  const skus: SkuMetrics[] = inventory.map((row) => {
+  const skus: SkuMetrics[] = workingInventory.map((row) => {
     const aggregate = sold.get(row.sku) ?? {
       units: 0,
       revenueSum: 0,
@@ -315,6 +328,13 @@ export function analyze(input: AnalyzeInput): Analysis {
       lastSaleEpoch === null
         ? null
         : Math.max(0, Math.floor((referenceDay - lastSaleEpoch) / MS_PER_DAY));
+
+    // Aged-inventory deadline math (Amazon: 271 days = $5.45/cu ft surcharge)
+    // Rough cubic feet estimate: assume 1 unit ≈ 0.05 cu ft for small items, scale by onHand
+    const cuFtPerUnit = 0.05; // configurable via settings later if needed
+    const estCuFt = row.onHand * cuFtPerUnit;
+    const daysUntilAgedThreshold = daysSinceLastSale === null ? null : Math.max(0, 271 - daysSinceLastSale);
+    const agedSurchargeMonthly = daysSinceLastSale === null ? null : (daysSinceLastSale >= 271 ? round2(estCuFt * 5.45) : null);
 
     const status = classifyStatus(availableUnits, unitsSold, velocity, settings);
     const trend = classifyTrend({
@@ -358,6 +378,8 @@ export function analyze(input: AnalyzeInput): Analysis {
       daysSinceLastSale,
       trend,
       newlyDead,
+      daysUntilAgedThreshold,
+      agedSurchargeMonthly,
     };
   });
 
@@ -384,6 +406,7 @@ export function analyze(input: AnalyzeInput): Analysis {
       inventory: input.mapped?.inventory ?? {},
       orders: input.mapped?.orders ?? {},
     },
+    unitCostFallbackApplied,
   };
 
   const analysis: Analysis = {

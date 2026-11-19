@@ -370,3 +370,89 @@ test('an empty inventory produces zeroes, not crashes', () => {
   assert.equal(analysis.bundles.length, 0);
   assert.equal(analysis.plan.netCashPlan, 0);
 });
+
+test('unitCostFallback fills missing unitCost before all math', () => {
+  const inventory = [
+    inv({ sku: 'HAS_COST', title: 'Has Cost', onHand: 10, unitCost: 5, price: 15 }),
+    inv({ sku: 'NO_COST', title: 'No Cost', onHand: 20, unitCost: 0, price: 20 }),
+    inv({ sku: 'NULL_COST', title: 'Null Cost', onHand: 30, unitCost: null, price: 25 }),
+  ];
+  const orders = [
+    { date: REF, sku: 'HAS_COST', units: 2, revenue: 30, orderId: '1' },
+    { date: REF, sku: 'NO_COST', units: 5, revenue: 100, orderId: '2' },
+    { date: REF, sku: 'NULL_COST', units: 3, revenue: 75, orderId: '3' },
+  ];
+  const analysis = analyze({
+    inventory,
+    orders,
+    settings: { unitCostFallback: 8 },
+  });
+
+  // NO_COST and NULL_COST should have unitCost = 8 applied
+  const noCostSku = analysis.skus.find((s) => s.sku === 'NO_COST');
+  const nullCostSku = analysis.skus.find((s) => s.sku === 'NULL_COST');
+  const hasCostSku = analysis.skus.find((s) => s.sku === 'HAS_COST');
+
+  assert.ok(noCostSku);
+  assert.ok(nullCostSku);
+  assert.ok(hasCostSku);
+
+  // HAS_COST keeps its original 5
+  assert.equal(hasCostSku.unitCost, 5);
+  // NO_COST gets fallback 8
+  assert.equal(noCostSku.unitCost, 8);
+  // NULL_COST gets fallback 8
+  assert.equal(nullCostSku.unitCost, 8);
+
+  // cashTied for NO_COST = 20 * 8 = 160
+  assert.equal(noCostSku.cashTied, 160);
+  // cashTied for NULL_COST = 30 * 8 = 240
+  assert.equal(nullCostSku.cashTied, 240);
+
+  // dataQuality.unitCostFallbackApplied should be 2
+  assert.equal(analysis.dataQuality.unitCostFallbackApplied, 2);
+});
+
+test('unitCostFallback does not apply when disabled (null)', () => {
+  const inventory = [
+    inv({ sku: 'NO_COST', title: 'No Cost', onHand: 20, unitCost: 0, price: 20 }),
+  ];
+  const orders = [
+    { date: REF, sku: 'NO_COST', units: 5, revenue: 100, orderId: '1' },
+  ];
+  const analysis = analyze({
+    inventory,
+    orders,
+    settings: { unitCostFallback: null },
+  });
+
+  const noCostSku = analysis.skus.find((s) => s.sku === 'NO_COST');
+  assert.ok(noCostSku);
+  // unitCost remains 0
+  assert.equal(noCostSku.unitCost, 0);
+  assert.equal(analysis.dataQuality.unitCostFallbackApplied, 0);
+});
+
+test('unitCostFallback applies to grossMargin, breakEvenDiscount, cashTied', () => {
+  const inventory = [
+    inv({ sku: 'NO_COST', title: 'No Cost', onHand: 100, unitCost: 0, price: 20, category: 'Test' }),
+  ];
+  const orders = [
+    { date: REF, sku: 'NO_COST', units: 10, revenue: 200, orderId: '1' },
+  ];
+  const analysis = analyze({
+    inventory,
+    orders,
+    settings: { unitCostFallback: 10 },
+  });
+
+  const sku = analysis.skus[0];
+  // grossMarginPerUnit = price - unitCost = 20 - 10 = 10
+  assert.equal(sku.grossMarginPerUnit, 10);
+  // breakEvenDiscount = 1 - (unitCost/price) = 1 - (10/20) = 0.5
+  assert.equal(sku.breakEvenDiscount, 0.5);
+  // cashTied = onHand * unitCost = 100 * 10 = 1000
+  assert.equal(sku.cashTied, 1000);
+  // dataQuality shows fallback applied
+  assert.equal(analysis.dataQuality.unitCostFallbackApplied, 1);
+});

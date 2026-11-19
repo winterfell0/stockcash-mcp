@@ -106,12 +106,18 @@ export type SkuMetrics = {
   momentum: number | null;
   /** ISO date of the most recent order for this SKU, even outside the window. */
   lastSaleDate: string | null;
+  /** Days since this SKU last sold (null = never sold in window or before). */
   daysSinceLastSale: number | null;
   trend: Trend;
   /** Dead now, but still selling in the first half of the window: fresh decay. */
   newlyDead: boolean;
   /** (onHand + inbound) / velocity. null means "never sells". */
   availableCoverDays: number | null;
+
+  /** If > 0, days until this SKU hits the 271-day aged-inventory threshold (Amazon long-term storage fee). */
+  daysUntilAgedThreshold: number | null;
+  /** Estimated monthly aged-inventory surcharge at $5.45/cu ft for this SKU (rough cubic feet from units on hand). */
+  agedSurchargeMonthly: number | null;
 };
 
 export type MarkdownTier = {
@@ -273,6 +279,8 @@ export type Analysis = {
     /** Distinct order SKUs that matched an inventory row in the window. */
     matchedOrderSkuCount: number;
     mapped: { inventory: Record<string, string>; orders: Record<string, string> };
+    /** Number of inventory rows where unitCostFallback was applied. */
+    unitCostFallbackApplied: number;
   };
 };
 
@@ -305,6 +313,8 @@ export type Settings = {
   targetClearDays: number;
   /** Cash available to fund reorders. null = no limit. */
   availableCash: number | null;
+  /** Fallback unit cost for SKUs missing cost data. null = disabled. */
+  unitCostFallback: number | null;
 };
 
 export type AnalyzeInput = {

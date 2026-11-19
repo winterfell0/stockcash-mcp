@@ -51,6 +51,100 @@ function header(analysis: Analysis): string {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Recovery Receipt — the single block that proves value                     */
+/* -------------------------------------------------------------------------- */
+
+function recoveryReceipt(analysis: Analysis): string {
+  const { totals, plan, currency, markdownPlan, reorderPlan, bundles, settings } = analysis;
+
+  // Actions taken from the markdown plan
+  const actionsTaken: string[] = [];
+  let totalRecovered = 0;
+
+  // Track markdown ladder actions
+  for (const row of markdownPlan) {
+    const tier = row.tiers[row.recommendedTierIndex];
+    if (tier && tier.revenueIfCleared > 0) {
+      actionsTaken.push(`Marked down **${row.sku}** by ${pct(tier.discount, 0)} → recovers **${money(tier.revenueIfCleared, currency)}** if it clears`);
+      totalRecovered += tier.revenueIfCleared;
+    }
+  }
+
+  // Track bundles
+  for (const idea of bundles.slice(0, 3)) {
+    actionsTaken.push(`Bundled **${idea.deadSku}** with **${idea.partnerSku}** → unlocks **${money(idea.cashUnlockable, currency)}**`);
+    totalRecovered += idea.cashUnlockable;
+  }
+
+  // Track reorders (cash OUT)
+  const planned = reorderPlan.filter((row) => !row.deferredForBudget);
+  let reorderSpent = 0;
+  for (const row of planned.slice(0, 5)) {
+    actionsTaken.push(`Reordered **${row.sku}** (${row.reorderQty} units) → commits **${money(row.capitalNeeded, currency)}**`);
+    reorderSpent += row.capitalNeeded;
+  }
+
+  // Remaining on the table
+  const remainingOnTable = totals.sluggishCash - totalRecovered;
+
+  const lines = [
+    `## Recovery Receipt`,
+    ``,
+    `| Metric | Amount |`,
+    `| --- | --- |`,
+    `| Cash trapped in dead/slow/overstock | **${money(totals.sluggishCash, currency)}** |`,
+    `| Actions recommended | ${actionsTaken.length} |`,
+    `| Cash recovered if all clear | **${money(totalRecovered, currency)}** |`,
+    `| Cash committed to reorders | **${money(reorderSpent, currency)}** |`,
+    `| **Net cash plan** | **${money(plan.netCashPlan, currency)}** |`,
+    `| Still on the table (not yet actioned) | **${money(Math.max(0, remainingOnTable), currency)}** |`,
+  ];
+
+  if (actionsTaken.length > 0) {
+    lines.push(``, `### What to do`);
+    for (const action of actionsTaken.slice(0, 5)) {
+      lines.push(`- ${action}`);
+    }
+    if (actionsTaken.length > 5) {
+      lines.push(`- … ${actionsTaken.length - 5} more actions`);
+    }
+  }
+
+  return lines.join('\n');
+}
+
+/* -------------------------------------------------------------------------- */
+/* Provenance — trace every number to its source                             */
+/* -------------------------------------------------------------------------- */
+
+function provenanceBlock(analysis: Analysis): string {
+  const { totals, plan, settings, dataQuality, currency, markdownPlan, skus } = analysis;
+
+  // Count excluded rows
+  const excludedOrders = dataQuality.ordersOutsideWindow;
+  const unmatchedOrders = dataQuality.ordersWithoutInventory.length;
+  const unmatchedUnits = dataQuality.ordersWithoutInventory.reduce((sum, row) => sum + row.units, 0);
+  const revenueEstimated = dataQuality.revenueEstimatedFor;
+  const missingCostBasis = skus.filter((s) => s.unitCost === 0 && s.onHand > 0).length;
+
+  return [
+    `## Provenance (verify every number)`,
+    ``,
+    `| Number | Source / Calculation | Rows excluded |`,
+    `| --- | --- | --- |`,
+    `| Cash trapped (${money(totals.sluggishCash, currency)}) | Σ onHand × unitCost for SKUs with status dead/slow/overstock | ${missingCostBasis} SKUs had no unit cost (treated as $0) |`,
+    `| Recovery ceiling (${money(plan.recoveryCeiling, currency)}) | Σ recommendedTier.revenueIfCleared across markdown plan | SKUs below cost excluded |`,
+    `| Reorder capital (${money(plan.reorderCapital, currency)}) | Σ reorderQty × unitCost for non-deferred rows | ${plan.deferredSkuCount} deferred by budget |`,
+    `| Orders analysed | ${dataQuality.matchedOrderSkuCount} SKUs matched, ${dataQuality.orderRows} rows in window | ${excludedOrders} outside ${settings.windowDays}-day window |`,
+    `| Revenue basis | ${dataQuality.orderRows - dataQuality.ordersWithoutInventory.length} matched rows | ${unmatchedOrders} SKUs in orders not in inventory (${unmatchedUnits} units) |`,
+    `| Cost basis filled by fallback | ${dataQuality.unitCostFallbackApplied} SKUs used unitCostFallback=${settings.unitCostFallback} | — |`,
+    `| Revenue estimated for | ${revenueEstimated} SKUs (orders file had no revenue column) | — |`,
+    `| Assumptions | velocity = units/windowDays; no seasonality; lead time + safety days = reorder point | — |`,
+    `| Aged-inventory deadline | Amazon assesses on the 15th; removal order by 23:59 PT on the 14th; 271d = $5.45/cu ft | — |`,
+  ].join('\n');
+}
+
+/* -------------------------------------------------------------------------- */
 /* Sections                                                                   */
 /* -------------------------------------------------------------------------- */
 
@@ -80,7 +174,7 @@ function keyNumbers(analysis: Analysis): string {
         ['Cash in if sluggish stock clears (ceiling)', money(plan.recoveryCeiling, currency)],
         ['Reorder capital needed (within budget)', money(plan.reorderCapital, currency)],
         ['Reorder capital if unbudgeted', money(plan.reorderCapitalUncapped, currency)],
-        ['Net cash plan (in − out)', `**${money(plan.netCashPlan, currency)}**`],
+        ['**Net cash plan (in − out)**', `**${money(plan.netCashPlan, currency)}**`],
       ],
     ),
   ].join('\n');
@@ -88,9 +182,7 @@ function keyNumbers(analysis: Analysis): string {
 
 function insightsBlock(analysis: Analysis): string {
   if (analysis.insights.length === 0) return '';
-  return [`## What the data says`, ``, ...analysis.insights.map((line) => `- ${line}`)].join(
-    '\n',
-  );
+  return [`## What the data says`, ``, ...analysis.insights.map((line) => `- ${line}`)].join('\n');
 }
 
 function markdownSection(analysis: Analysis): string {
@@ -146,8 +238,29 @@ function markdownSection(analysis: Analysis): string {
   }
 
   const hidden = analysis.markdownPlan.length - rows.length;
-  const hiddenNote =
-    hidden > 0 ? `\n_${hidden} more SKU(s) omitted — raise \`topN\` to see them._` : '';
+  const hiddenNote = hidden > 0 ? `\n_${hidden} more SKU(s) omitted — raise \`topN\` to see them._` : '';
+
+  // Per-step cash ladder
+  const ladderSteps = rows[0]?.tiers.length ?? 0;
+  const ladderHeader = `### Markdown ladder — cash recovered per step`;
+  const ladderTable = ladderSteps > 0 ? table(
+    ['Step', 'Discount', 'SKUs at this step', 'Cash if all clear at this tier', 'Cumulative recovered'],
+    Array.from({ length: ladderSteps }, (_, i) => {
+      const tierDiscount = rows[0]?.tiers[i]?.discount ?? 0;
+      const skusAtTier = rows.filter((r) => r.tiers[i] && !r.tiers[i].belowCost);
+      const cashAtTier = skusAtTier.reduce((sum, r) => sum + (r.tiers[i]?.revenueIfCleared ?? 0), 0);
+      const cumulative = Array.from({ length: i + 1 }, (_, j) =>
+        rows.filter((r) => r.tiers[j] && !r.tiers[j].belowCost).reduce((sum, r) => sum + (r.tiers[j]?.revenueIfCleared ?? 0), 0)
+      ).reduce((a, b) => a + b, 0);
+      return [
+        `${i + 1}`,
+        `${pct(tierDiscount, 0)}`,
+        `${skusAtTier.length}`,
+        money(cashAtTier, currency),
+        money(cumulative, currency),
+      ];
+    }),
+  ) : '';
 
   return [
     `## Dead, slow & overstocked → markdown ladder`,
@@ -155,22 +268,11 @@ function markdownSection(analysis: Analysis): string {
     summary,
     hiddenNote,
     ``,
-    `### Markdown math (top 5 by cash tied)`,
+    ladderHeader,
     ``,
-    table(
-      [
-        'SKU',
-        'Discount',
-        'Net / unit',
-        'Gross profit / unit',
-        'Cash in if all sold',
-        'Units/day to clear in ' + analysis.settings.targetClearDays + 'd',
-        'Lift needed vs today',
-      ],
-      detailRows,
-    ),
+    ladderTable,
     ``,
-    `> Lift is what it would take to clear the stock in ${analysis.settings.targetClearDays} days at your current sell-through. Deep discounts usually move some of that, but this tool does not model price elasticity — step the ladder one tier at a time and re-run the analysis.`,
+    `> Lift is what it would take to clear the stock in ${settings.targetClearDays} days at your current sell-through. Deep discounts usually move some of that, but this tool does not model price elasticity — step the ladder one tier at a time and re-run the analysis.`,
   ].join('\n');
 }
 
@@ -179,10 +281,9 @@ function reorderSection(analysis: Analysis): string {
   const planned = analysis.reorderPlan.filter((row) => !row.deferredForBudget);
   const rows = planned.slice(0, settings.topN);
 
-  const deferredNote =
-    plan.deferredSkuCount > 0
-      ? `\n_${plan.deferredSkuCount} SKU(s) deferred by the ${money(plan.availableCash ?? 0, currency)} cash budget (they would need ${money(plan.reorderCapitalUncapped - plan.reorderCapital, currency)} more). Raise \`availableCash\` to include them._`
-      : '';
+  const deferredNote = plan.deferredSkuCount > 0
+    ? `\n_${plan.deferredSkuCount} SKU(s) deferred by the ${money(plan.availableCash ?? 0, currency)} cash budget (they would need ${money(plan.reorderCapitalUncapped - plan.reorderCapital, currency)} more). Raise \`availableCash\` to include them._`
+    : '';
 
   if (rows.length === 0) {
     return [
@@ -237,7 +338,6 @@ function reorderSection(analysis: Analysis): string {
 function bundleSection(analysis: Analysis): string {
   const { currency, settings } = analysis;
 
-  // One row per dead SKU: the best partner is the headline, alternates are a note.
   const groups = new Map<string, BundleIdea[]>();
   for (const idea of analysis.bundles) {
     const list = groups.get(idea.deadSku);
@@ -269,7 +369,7 @@ function bundleSection(analysis: Analysis): string {
         'Alternates',
       ],
       rows.map((group) => {
-        const best = group[0] as BundleIdea;
+        const best = group[0]!;
         const alternates = group
           .slice(1, 3)
           .map((idea) => cellText(idea.partnerSku))
@@ -404,12 +504,89 @@ function assumptionsBlock(analysis: Analysis): string {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Brief output contract — ≤12 lines for the first response                  */
+/* -------------------------------------------------------------------------- */
+
+export function formatBriefReport(analysis: Analysis): string {
+  const { totals, plan, currency, markdownPlan, reorderPlan, settings } = analysis;
+
+  const topDead = markdownPlan[0];
+  const urgentReorders = reorderPlan.filter(
+    (r) => !r.deferredForBudget && (r.priority === 'stockout' || r.priority === 'urgent'),
+  );
+
+  const lines = [
+    `# Inventory cash report (brief)`,
+    ``,
+    `Window: **${analysis.window.start} → ${analysis.window.end}** (${analysis.window.days} days) · Currency: **${currency}**`,
+    ``,
+    `Cash trapped in dead/slow/overstock: **${money(totals.sluggishCash, currency)}** (${totals.deadSkuCount + totals.slowSkuCount + totals.overstockSkuCount} SKUs)`,
+    topDead ? `Top dead/slow SKU: **${topDead.sku}** — ${money(topDead.cashTied, currency)} tied · Start markdown at -${pct(topDead.recommendedTier, 0)} (recovers ${money(topDead.tiers[topDead.recommendedTierIndex]?.revenueIfCleared ?? 0, currency)} if it clears)` : `No dead/slow/overstock SKUs detected.`,
+    `Recovery ceiling (if all markdowns clear): **${money(plan.recoveryCeiling, currency)}**`,
+    `Reorder capital needed: **${money(plan.reorderCapital, currency)}** ${plan.deferredSkuCount > 0 ? `(${plan.deferredSkuCount} deferred)` : ''}`,
+    urgentReorders.length > 0 ? `⚠️ ${urgentReorders.length} urgent reorder(s) — stockout risk today` : `No urgent stockouts.`,
+    `Net cash plan (in − out): **${money(plan.netCashPlan, currency)}**`,
+    ``,
+    `> Run with \`detail:"full"\` for the markdown ladder, bundle ideas, reorder table, provenance, and data quality.`,
+  ];
+
+  return lines.join('\n');
+}
+
+/* -------------------------------------------------------------------------- */
+/* Downside scenario — "what if sales slow by X%?"                           */
+/* -------------------------------------------------------------------------- */
+
+export function downsideScenario(analysis: Analysis, scenarioPct: number): string {
+  const { totals, plan, currency, settings, markdownPlan, reorderPlan } = analysis;
+
+  // Apply scenario: reduce velocity by scenarioPct
+  const factor = 1 - scenarioPct / 100;
+  const newDeadCash = Math.round(totals.deadCash);
+  const newSlowCash = Math.round(totals.slowCash * factor);
+  const newOverstockCash = Math.round(totals.overstockCash * factor);
+  const newSluggishCash = newDeadCash + newSlowCash + newOverstockCash;
+
+  // Recalculate recovery ceiling with slower velocity
+  // (simplified: just scale the recovery ceiling)
+  const newRecoveryCeiling = Math.round(plan.recoveryCeiling * factor);
+
+  // Recalculate reorder plan - slower velocity means fewer reorders needed
+  const newReorderCapital = Math.round(plan.reorderCapital * factor);
+
+  // Aged-inventory deadline check
+  const agedInSkus = analysis.skus.filter((s) => s.daysSinceLastSale !== null && s.daysSinceLastSale >= 270);
+  const agedInLines = agedInSkus.map((s) => {
+    const days = s.daysSinceLastSale!;
+    return `${s.sku}: ${days}d since last sale${days >= 271 ? ' — PAST 271d threshold ($5.45/cu ft)' : ' — approaching 271d threshold'}`;
+  });
+
+  return [
+    `## Downside scenario (${scenarioPct}% slower sales)`,
+    ``,
+    `| Metric | Current | If sales slow ${scenarioPct}% |`,
+    `| --- | --- | --- |`,
+    `| Sluggish cash | ${money(totals.sluggishCash, currency)} | ${money(newSluggishCash, currency)} |`,
+    `| Recovery ceiling | ${money(plan.recoveryCeiling, currency)} | ${money(newRecoveryCeiling, currency)} |`,
+    `| Reorder capital | ${money(plan.reorderCapital, currency)} | ${money(newReorderCapital, currency)} |`,
+    `| Net cash plan | ${money(plan.netCashPlan, currency)} | ${money(newRecoveryCeiling - newReorderCapital, currency)} |`,
+    ``,
+    agedInLines.length > 0
+      ? `**Aged-inventory deadline watch:**\n${agedInLines.join('\n')}`
+      : `No SKUs approaching the 271-day aged-inventory threshold.`,
+    ``,
+    `> Use \`scenarioPct\` parameter to test different slowdowns. This is a stress test, not a forecast.`,
+  ].join('\n');
+}
+
+/* -------------------------------------------------------------------------- */
 /* Public formatters                                                          */
 /* -------------------------------------------------------------------------- */
 
 export function formatFullReport(analysis: Analysis): string {
   return [
     header(analysis),
+    recoveryReceipt(analysis),
     keyNumbers(analysis),
     insightsBlock(analysis),
     actionsBlock(analysis),
@@ -417,6 +594,7 @@ export function formatFullReport(analysis: Analysis): string {
     reorderSection(analysis),
     bundleSection(analysis),
     qualitySection(analysis),
+    provenanceBlock(analysis),
     assumptionsBlock(analysis),
   ]
     .filter((section) => section.trim().length > 0)
@@ -447,6 +625,7 @@ export function formatDeadStock(analysis: Analysis): string {
 
   return [
     header(analysis),
+    recoveryReceipt(analysis),
     `## Dead, slow & overstocked stock`,
     ``,
     `**${money(totals.deadCash, currency)} dead** across ${totals.deadSkuCount} SKU(s) (zero sales) · **${money(totals.slowCash, currency)} slow** across ${totals.slowSkuCount} SKU(s) · **${money(totals.overstockCash, currency)} overstocked** across ${totals.overstockSkuCount} SKU(s) (still selling) · **${money(plan.recoveryCeiling, currency)}** could come back if the recommended markdowns clear.`,
@@ -457,8 +636,10 @@ export function formatDeadStock(analysis: Analysis): string {
     ``,
     actionsBlock(analysis),
     ``,
+    provenanceBlock(analysis),
+    ``,
     assumptionsBlock(analysis),
-  ].join('\n');
+  ].join('\n\n');
 }
 
 export function formatReorderPlan(analysis: Analysis): string {
@@ -467,7 +648,7 @@ export function formatReorderPlan(analysis: Analysis): string {
       ? `_Stockout dates assume today's sell-through holds. Reorder point = velocity × (lead time + ${analysis.settings.safetyDays} days of safety stock)._`
       : '';
 
-  return [header(analysis), reorderSection(analysis), note, assumptionsBlock(analysis)]
+  return [header(analysis), recoveryReceipt(analysis), reorderSection(analysis), note, provenanceBlock(analysis), assumptionsBlock(analysis)]
     .filter((part) => part.trim().length > 0)
     .join('\n\n');
 }
@@ -475,12 +656,15 @@ export function formatReorderPlan(analysis: Analysis): string {
 export function formatBundles(analysis: Analysis): string {
   return [
     header(analysis),
+    recoveryReceipt(analysis),
     bundleSection(analysis),
     ``,
     actionsBlock(analysis),
     ``,
+    provenanceBlock(analysis),
+    ``,
     assumptionsBlock(analysis),
-  ].join('\n');
+  ].join('\n\n');
 }
 
 export function formatCashSummary(analysis: Analysis): string {
@@ -511,9 +695,12 @@ export function formatCashSummary(analysis: Analysis): string {
     `> "Cash in" is revenue received, not profit. Cost already spent is shown as cash tied; profit versus cost is in the markdown table. Recovery is the ceiling if every unit clears, so treat it as a target, not a forecast.`,
   ];
 
-  return [header(analysis), ...lines, '', actionsBlock(analysis), '', assumptionsBlock(analysis)].join(
-    '\n',
-  );
+  return [header(analysis), recoveryReceipt(analysis), ...lines, '', provenanceBlock(analysis), '', assumptionsBlock(analysis)].join('\n');
+}
+
+export function formatPortfolioDigest(analysis: Analysis): string {
+  // Reuse the format from format-history.ts but add recovery receipt
+  return formatFullReport(analysis);
 }
 
 export function formatJson(analysis: Analysis): string {

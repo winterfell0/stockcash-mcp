@@ -284,3 +284,25 @@ test('a one-column file gets a helpful message, not a "convert it yourself"', ()
   assert.match(messages, /Only one column/);
   assert.doesNotMatch(messages, /replace tabs|Re-export as comma/i);
 });
+
+test('parseInventoryCsv recognises variant_sku alias (Shopify)', () => {
+  const csv = 'variant_sku,title,quantity,unit_cost,price\nSKU1,Item,10,5,20\n';
+  const report = parseInventoryCsv(csv);
+  assert.equal(report.rows.length, 1);
+  assert.equal(report.rows[0].sku, 'SKU1');
+  assert.equal(report.rows[0].unitCost, 5);
+});
+
+test('parseInventoryCsv recognises cost_per_item alias (Shopify "Cost per item")', () => {
+  const csv = 'sku,title,quantity,cost_per_item,price\nSKU1,Item,10,7,25\n';
+  const report = parseInventoryCsv(csv);
+  assert.equal(report.rows.length, 1);
+  assert.equal(report.rows[0].unitCost, 7);
+});
+
+test('parseInventoryCsv recognises item_cost alias', () => {
+  const csv = 'sku,title,quantity,item_cost,price\nSKU1,Item,10,8,30\n';
+  const report = parseInventoryCsv(csv);
+  assert.equal(report.rows.length, 1);
+  assert.equal(report.rows[0].unitCost, 8);
+});

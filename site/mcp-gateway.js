@@ -350,6 +350,200 @@ export default {
       );
     }
 
+    // S3: Web upload API routes (inserted BEFORE the /mcp 404 gate)
+    if (request.method === "POST" && url.pathname === "/api/upload") {
+      // Allow larger body for CSV uploads (~16MB/file, Workers limit ~24MB total)
+      const declared = Number(request.headers.get("content-length") || "0");
+      if (declared > 25_000_000) {
+        return json({ error: "Request body too large (max ~24MB total)" }, 413, env);
+      }
+
+      const raw = await request.text();
+      let body;
+      try {
+        body = raw.trim() ? JSON.parse(raw) : null;
+      } catch {
+        return json({ error: "Invalid JSON" }, 400, env);
+      }
+
+      const inventory = body?.inventory;
+      const orders = body?.orders;
+      const apiKey = body?.apiKey;
+      if (!inventory || !orders) {
+        return json({ error: "Both inventory and orders CSV text are required" }, 400, env);
+      }
+
+      let owner_email = null;
+      if (apiKey) {
+        const account = await resolveKey(env, apiKey);
+        if (account) owner_email = account.email || null;
+      }
+
+      const token = randomToken("ds_");
+      const now = new Date();
+      const expires_at = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+      const result = await supabase(env, "datasets", {
+        method: "POST",
+        headers: { prefer: "return=representation" },
+        body: JSON.stringify([{ token, owner_email, inventory, orders, created_at: now.toISOString(), expires_at }]),
+      });
+
+      if (!result.ok) {
+        return json({ error: "Failed to store dataset" }, 500, env);
+      }
+
+      return json({ datasetId: token, expiresAt: expires_at }, 201, env);
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/report") {
+      const raw = await request.text();
+      let body;
+      try {
+        body = raw.trim() ? JSON.parse(raw) : null;
+      } catch {
+        return json({ error: "Invalid JSON" }, 400, env);
+      }
+
+      const datasetId = body?.datasetId;
+      const tool = body?.tool || "cash_summary";
+      const detail = body?.detail || "brief";
+      const format = body?.format || "markdown";
+      const scenarioPct = body?.scenarioPct;
+      const availableCash = body?.availableCash;
+      const apiKey = body?.apiKey;
+
+      if (!datasetId) {
+        return json({ error: "datasetId is required" }, 400, env);
+      }
+
+      let owner_email = null;
+      let plan = "free";
+      let limits = PLAN_LIMITS.free;
+      let analysesRemaining = 5;
+      let isGuest = true;
+
+      if (apiKey) {
+        const account = await resolveKey(env, apiKey);
+        if (account) {
+          owner_email = account.email || null;
+          plan = account.plan === "pro" ? "pro" : "free";
+          limits = PLAN_LIMITS[plan];
+          isGuest = false;
+        }
+      }
+
+      // Guest rate limiting: 5/day via KV
+      if (isGuest) {
+        const dayKey = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+        const kvKey = `guest:${datasetId}:${dayKey}`;
+        const current = env.LIMITS ? await env.LIMITS.get(kvKey) : null;
+        const count = current ? parseInt(current, 10) : 0;
+        if (count >= 5) {
+          return json(
+            { error: "Guest limit reached (5 reports/day). Sign in for more." },
+            429,
+            env,
+          );
+        }
+        if (env.LIMITS) {
+          await env.LIMITS.put(kvKey, String(count + 1), { expirationTtl: 48 * 3600 });
+        }
+        analysesRemaining = 5 - count - 1;
+      }
+
+      // Build JSON-RPC request for backend
+      const rpcBody = {
+        jsonrpc: "2.0",
+        id: body.id || crypto.randomUUID(),
+        method: "tools/call",
+        params: {
+          name: tool,
+          arguments: { datasetId, detail, format, scenarioPct, availableCash },
+        },
+      };
+
+      const upstream = await fetch(env.MCP_BACKEND_URL, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-internal-token": env.MCP_INTERNAL_TOKEN,
+          // CRITICAL: guest x-stockcash-user MUST be the dataset row's real UUID id
+          "x-stockcash-user": isGuest ? datasetId : (await resolveKey(env, apiKey))?.user_id || datasetId,
+          "x-stockcash-plan": plan,
+          "x-stockcash-features": limits.features,
+          "x-stockcash-max-skus": limits.maxSkus,
+          "x-stockcash-max-stores": limits.maxStores,
+          ...(isGuest
+            ? { "x-stockcash-analyses": String(analysesRemaining) }
+            : {}),
+        },
+        body: JSON.stringify(rpcBody),
+      });
+
+      let reportText = await upstream.text();
+      let charged = false;
+
+      if (apiKey && !isGuest) {
+        // For authenticated users, charge via the /mcp path logic
+        const cost = plan === "free" && !UNMETERED_TOOLS.has(tool) ? 1 : 0;
+        if (cost > 0) {
+          const chargedResult = await charge(env, apiKey, tool, cost);
+          if (!chargedResult.ok) {
+            const reason = chargedResult.error || "blocked";
+            const message =
+              reason === "insufficient_credits" || reason === "quota_exceeded"
+                ? `You have used all ${FREE_ANALYSES} free analyses for this month. Upgrade to Pro ($19/month, unlimited analyses) in your dashboard, or wait for next month's reset. This attempt cost you nothing.`
+                : "Billing check failed. Try again in a moment.";
+            return json({ error: message }, 402, env);
+          }
+          charged = true;
+        }
+      }
+
+      const contentType = upstream.headers.get("content-type") || "";
+      if (charged && resultIsError(reportText, contentType)) {
+        await refund(env, apiKey, tool, 1);
+      }
+
+      return json({ report: reportText, charged }, 200, env);
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/dataset/delete") {
+      const raw = await request.text();
+      let body;
+      try {
+        body = raw.trim() ? JSON.parse(raw) : null;
+      } catch {
+        return json({ error: "Invalid JSON" }, 400, env);
+      }
+
+      const datasetId = body?.datasetId;
+      const apiKey = body?.apiKey;
+
+      if (!datasetId) {
+        return json({ error: "datasetId is required" }, 400, env);
+      }
+
+      // For authenticated users, verify ownership
+      if (apiKey) {
+        const account = await resolveKey(env, apiKey);
+        if (account) {
+          const check = await supabase(env, `datasets?token=eq.${datasetId}&owner_email=eq.${account.email}&select=id`);
+          if (!check.ok || !check.body?.length) {
+            return json({ error: "Dataset not found or not yours" }, 404, env);
+          }
+        }
+      }
+
+      const result = await supabase(env, `datasets?token=eq.${datasetId}`, { method: "DELETE" });
+      if (!result.ok) {
+        return json({ error: "Failed to delete dataset" }, 500, env);
+      }
+
+      return json({ ok: true }, 200, env);
+    }
+
     if (url.pathname !== "/mcp") {
       return json({ error: "not_found", hint: "MCP endpoint is POST /mcp" }, 404, env);
     }
@@ -482,6 +676,21 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
+    // S3: purge expired datasets
+    try {
+      const nowIso = new Date().toISOString();
+      await fetch(`${env.SUPABASE_URL}/rest/v1/datasets?expires_at=lt.${nowIso}`, {
+        method: "DELETE",
+        headers: {
+          apikey: env.SUPABASE_SERVICE_KEY,
+          authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+          "content-type": "application/json",
+        },
+      });
+    } catch {
+      // swallow: purge is best-effort
+    }
+
     const url = new URL(env.MCP_BACKEND_URL || "http://127.0.0.1/mcp");
     url.pathname = "/health";
     url.search = "";
