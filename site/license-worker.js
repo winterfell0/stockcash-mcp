@@ -38,17 +38,18 @@
 const DAY = 86_400_000;
 /** Safety cap: a key never runs longer than the plan interval (annual is 365d). */
 const MAX_DAYS = 400;
-const PLAN = { id: "pro", credits: 1000 };
+const PLAN = { id: "pro", credits: 0 };
+const FREE_ANALYSES = 5;
 const TOPUPS = {
   "100": 100,
   "500": 500,
   "2000": 2000,
 };
 
-function json(body, status = 200) {
+function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8" },
+    headers: { "content-type": "application/json; charset=utf-8", ...headers },
   });
 }
 
@@ -166,6 +167,31 @@ function planPriceIds(env) {
 
 async function emailKey(env, to, key, plan) {
   if (!env.RESEND_API_KEY || !to) return;
+  const site = String(env.SITE_ORIGIN || "https://stockcash.bond").replace(/\/$/, "");
+  const text = [
+    "Thanks for subscribing to stockcash Pro.",
+    "",
+    "Your Pro is unlimited: run as many analyses as you like, for as many stores as you like.",
+    "",
+    "1. Open your dashboard and copy your API key:",
+    `   ${site}/dashboard.html`,
+    "",
+    "2. In Claude (or ChatGPT, Cursor, Codex), add a custom connector with this URL:",
+    "   https://mcp.stockcash.bond/mcp",
+    "   and paste the API key as a request header:",
+    "   Authorization: Bearer <your api key>",
+    "",
+    "3. Ask your first question:",
+    '   "How much cash is stuck in my stock?"',
+    "",
+    "Running locally instead? Put this license key in STOCKCASH_LICENSE:",
+    key,
+    "",
+    "Receipts and invoices are in the Stripe customer portal, linked from your dashboard.",
+    "Reply to this email if anything looks wrong - a real person reads it.",
+    "",
+    "- stockcash",
+  ].join("\n");
   await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -173,18 +199,10 @@ async function emailKey(env, to, key, plan) {
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      from: env.FROM_EMAIL || "stockcash <keys@stockcash.dev>",
+      from: env.FROM_EMAIL || "stockcash <hello@stockcash.bond>",
       to: [to],
-      subject: "Your stockcash license key",
-      text: [
-        `Plan: ${plan}`,
-        "",
-        "Activate in your MCP client:",
-        'license {"action":"activate","key":"' + key + '"}',
-        "",
-        "Or set STOCKCASH_LICENSE in the server environment.",
-        "The key is verified offline. Nothing is sent anywhere.",
-      ].join("\n"),
+      subject: "Your stockcash Pro key (3 steps to your first analysis)",
+      text,
     }),
   });
 }
@@ -221,7 +239,7 @@ async function supabaseRpc(env, fn, body) {
 /** Creates or updates the hosted account row after a payment. */
 async function upsertProfile(env, { userId, email, plan, periodEnd, customerId }) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY || !userId) return;
-  const creditsTotal = plan === "pro" ? PLAN.credits : 20;
+  const creditsTotal = plan === "pro" ? 0 : FREE_ANALYSES;
   await fetch(`${env.SUPABASE_URL}/rest/v1/profiles?on_conflict=id`, {
     method: "POST",
     headers: {
@@ -267,11 +285,32 @@ async function stripePost(env, path, params) {
   return body;
 }
 
-function cors(env) {
+function allowedOrigin(request, env) {
+  const site = String(env.SITE_ORIGIN || "").replace(/\/+$/, "");
+  const origin = (request.headers.get("origin") || "").replace(/\/+$/, "");
+  if (!site) return "*";
+  if (!origin) return site;
+  if (origin === site) return origin;
+  // Allow the www <-> apex pair of the configured site, plus any extra origins
+  // listed in EXTRA_ORIGINS (comma-separated, e.g. a pages.dev preview host).
+  const extras = String(env.EXTRA_ORIGINS || "")
+    .split(",")
+    .map((value) => value.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+  if (extras.includes(origin)) return origin;
+  try {
+    const strip = (host) => host.replace(/^www\./, "");
+    if (strip(new URL(origin).host) === strip(new URL(site).host)) return origin;
+  } catch {}
+  return site;
+}
+
+function cors(request, env) {
   return {
-    "access-control-allow-origin": env.SITE_ORIGIN || "*",
+    "access-control-allow-origin": allowedOrigin(request, env),
     "access-control-allow-methods": "POST, OPTIONS",
     "access-control-allow-headers": "content-type",
+    vary: "origin",
   };
 }
 
@@ -329,8 +368,12 @@ export default {
       return json({ ok: true });
     }
 
-    // Portal lookup. Put this behind a real session before exposing it.
+    // Portal lookup. Require internal token to prevent public harvesting.
     if (request.method === "GET" && url.pathname === "/license") {
+      const token = request.headers.get("x-internal-token") || "";
+      if (token !== String(env.MCP_INTERNAL_TOKEN || "")) {
+        return json({ error: "unauthorized" }, 401, cors(request, env));
+      }
       const email = (url.searchParams.get("email") || "").toLowerCase();
       if (!email) return json({ error: "email required" }, 400);
       const stored = await env.LICENSES.get(`email:${email}`);
@@ -339,7 +382,7 @@ export default {
     }
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: cors(env) });
+      return new Response(null, { status: 204, headers: cors(request, env) });
     }
 
     // Create a Stripe Checkout session. Safe to expose: it only starts a payment.
@@ -353,7 +396,7 @@ export default {
         const params = {
           success_url: `${origin}/dashboard.html?paid=1`,
           cancel_url: `${origin}/pricing.html`,
-          "automatic_tax[enabled]": "true",
+          ...(env.STRIPE_TAX_ENABLED === "1" ? { "automatic_tax[enabled]": "true" } : {}),
           allow_promotion_codes: "true",
         };
 
@@ -391,10 +434,10 @@ export default {
 
         const session = await stripePost(env, "checkout/sessions", params);
         return new Response(JSON.stringify({ url: session.url }), {
-          headers: { "content-type": "application/json; charset=utf-8", ...cors(env) },
+          headers: { "content-type": "application/json; charset=utf-8", ...cors(request, env) },
         });
       } catch (error) {
-        return json({ error: error.message }, 500);
+        return json({ error: error.message }, 500, cors(request, env));
       }
     }
 
@@ -408,10 +451,10 @@ export default {
           return_url: `${env.SITE_ORIGIN || url.origin}/dashboard.html`,
         });
         return new Response(JSON.stringify({ url: session.url }), {
-          headers: { "content-type": "application/json; charset=utf-8", ...cors(env) },
+          headers: { "content-type": "application/json; charset=utf-8", ...cors(request, env) },
         });
       } catch (error) {
-        return json({ error: error.message }, 500);
+        return json({ error: error.message }, 500, cors(request, env));
       }
     }
 

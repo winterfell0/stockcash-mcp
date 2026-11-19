@@ -5,6 +5,7 @@ import {
   MS_PER_DAY,
   normaliseHeader,
   parseCsv,
+  detectDelimiter,
   parseDate,
   parseInventoryCsv,
   parseNumber,
@@ -158,10 +159,12 @@ test('parseOrdersCsv aggregates rows and skips unreadable dates', () => {
   assert.ok(report.issues.some((issue) => issue.message.includes('zero units')));
 });
 
-test('parseInventoryCsv explains a semicolon-separated file', () => {
+test('parseInventoryCsv now reads a semicolon-separated file', () => {
   const report = parseInventoryCsv('sku;title;on_hand;unit_cost;price\nA;Alpha;10;5;20\n');
-  assert.equal(report.rows.length, 0);
-  assert.ok(report.issues.some((issue) => issue.message.includes('semicolon-separated')));
+  assert.equal(report.rows.length, 1);
+  assert.equal(report.rows[0]?.sku, 'A');
+  assert.equal(report.rows[0]?.onHand, 10);
+  assert.ok(!report.issues.some((issue) => /semicolon|only one column/i.test(issue.message)));
 });
 
 test('parseInventoryCsv reads inbound/on-order stock', () => {
@@ -212,4 +215,72 @@ test('toCsv round-trips values that need quoting', () => {
 
 test('MS_PER_DAY is a whole day', () => {
   assert.equal(MS_PER_DAY, 86_400_000);
+});
+
+/* -------------------------------------------------------------------------- */
+/* Delimiter detection (Amazon .txt is tab-delimited by default)              */
+/* -------------------------------------------------------------------------- */
+
+test('detectDelimiter recognises tab, semicolon, pipe and comma', () => {
+  assert.equal(detectDelimiter('sku\tproduct-name\tavailable\tprice\nFT-208\tDumbbell\t40\t89\n'), '\t');
+  assert.equal(detectDelimiter('sku;name;qty\nA;B;1\n'), ';');
+  assert.equal(detectDelimiter('sku|name|qty\nA|B|1\n'), '|');
+  assert.equal(detectDelimiter('sku,name,qty\nA,B,1\n'), ',');
+});
+
+test('detectDelimiter ignores delimiters inside quoted headers', () => {
+  assert.equal(detectDelimiter('"Name, with comma"\tqty\tprice\nA\t1\t9\n'), '\t');
+});
+
+test('detectDelimiter skips blank leading lines and defaults to comma', () => {
+  assert.equal(detectDelimiter('\n\nsku\tqty\nA\t1\n'), '\t');
+  assert.equal(detectDelimiter('single\n'), ',');
+});
+
+test('parseCsv splits tab-separated text (no manual conversion needed)', () => {
+  const text = 'sku\tproduct-name\tavailable\tprice\nFT-208\tDumbbell\t40\t89.00\n';
+  const { headers, rows, issues, delimiter } = parseCsv(text);
+  assert.equal(delimiter, '\t');
+  assert.deepEqual(headers, ['sku', 'product-name', 'available', 'price']);
+  assert.deepEqual(rows, [['FT-208', 'Dumbbell', '40', '89.00']]);
+  assert.deepEqual(issues, []);
+});
+
+test('parseCsv keeps a quoted field that contains the delimiter', () => {
+  const text = 'sku\tname\tqty\nA-1\t"Mug\t12oz"\t10\n';
+  const { rows } = parseCsv(text);
+  assert.equal(rows[0]?.[1], 'Mug\t12oz');
+  assert.equal(rows[0]?.[2], '10');
+});
+
+test('parseCsv honours an Excel sep= directive', () => {
+  const { headers, delimiter } = parseCsv('sep=;\nsku;qty\nA;1\n');
+  assert.equal(delimiter, ';');
+  assert.deepEqual(headers, ['sku', 'qty']);
+});
+
+test('parseCsv can be forced to a delimiter', () => {
+  const { headers } = parseCsv('sku,qty\nA,1\n', ';');
+  assert.deepEqual(headers, ['sku,qty']);
+});
+
+test('parseInventoryCsv reads a tab-delimited Amazon export end to end', () => {
+  const text =
+    'seller-sku\tproduct-name\tavailable\tprice\tunit-cost\n' +
+    'FT-208\tDumbbell\t40\t89.00\t32.50\n' +
+    'HM-102\tYoga Mat\t0\t45.00\t18.00\n';
+  const parsed = parseInventoryCsv(text);
+  assert.equal(parsed.rows.length, 2);
+  assert.equal(parsed.rows[0]?.sku, 'FT-208');
+  assert.equal(parsed.rows[0]?.onHand, 40);
+  assert.equal(parsed.rows[0]?.unitCost, 32.5);
+  assert.equal(parsed.rows[0]?.price, 89);
+  assert.ok(!parsed.issues.some((issue) => /single column|tab-separated/i.test(issue.message)));
+});
+
+test('a one-column file gets a helpful message, not a "convert it yourself"', () => {
+  const parsed = parseInventoryCsv('sku\nFT-208\n');
+  const messages = parsed.issues.map((issue) => issue.message).join(' | ');
+  assert.match(messages, /Only one column/);
+  assert.doesNotMatch(messages, /replace tabs|Re-export as comma/i);
 });

@@ -6,9 +6,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import {
+  FREE_ANALYSES_PER_MONTH,
   PLANS,
   checkToolAccess,
-  consumeCredits,
+  consumeAnalyses,
   getEntitlements,
   signLicensePayload,
   verifyLicense,
@@ -90,13 +91,13 @@ test('license keys verify only when signed, current and untampered', () => {
   assert.equal(verifyLicense(legacy, PUBLIC).payload?.plan, 'pro');
 });
 
-test('free tier is gated by feature and credits', async () => {
+test('free tier is gated by feature and analyses', async () => {
   await withHome(async () => {
     const ent = await getEntitlements();
     assert.equal(ent.plan.id, 'free');
     assert.equal(ent.licensed, false);
-    assert.equal(ent.creditsTotal, PLANS.free.monthlyCredits);
-    assert.equal(ent.creditsRemaining, ent.creditsTotal);
+    assert.equal(ent.analysesTotal, FREE_ANALYSES_PER_MONTH);
+    assert.equal(ent.analysesRemaining, FREE_ANALYSES_PER_MONTH);
 
     assert.equal(checkToolAccess(ent, 'trend_report').ok, true);
     assert.equal(checkToolAccess(ent, 'snapshot').ok, false);
@@ -106,60 +107,63 @@ test('free tier is gated by feature and credits', async () => {
   });
 });
 
-test('an activated license grants features and meters credits locally', async () => {
+test('an activated license unlocks every feature and is never metered', async () => {
   await withHome(async () => {
-    const key = signLicensePayload(payload({ plan: 'pro', credits: 100 }), PRIVATE);
+    const key = signLicensePayload(payload({ plan: 'pro' }), PRIVATE);
     await writeFile(join(process.env.STOCKCASH_HOME as string, 'license.json'), JSON.stringify({ key }));
 
     const ent = await getEntitlements();
     assert.equal(ent.plan.id, 'pro');
     assert.equal(ent.licensed, true);
-    assert.equal(ent.creditsRemaining, 100);
+    assert.equal(ent.analysesTotal, null);
+    assert.equal(ent.analysesRemaining, null);
+    assert.equal(checkToolAccess(ent, 'snapshot').ok, true);
+    assert.equal(checkToolAccess(ent, 'weekly_digest').ok, true);
     assert.equal(checkToolAccess(ent, 'portfolio_digest').ok, true);
 
-    await consumeCredits('portfolio_digest');
+    await consumeAnalyses('portfolio_digest');
     const after = await getEntitlements();
-    assert.equal(after.creditsUsed, 5);
-    assert.equal(after.creditsRemaining, 95);
-
-    await consumeCredits('analyze_inventory');
-    assert.equal((await getEntitlements()).creditsRemaining, 93);
+    assert.equal(after.analysesUsed, 0);
+    assert.equal(after.analysesRemaining, null);
   });
 });
 
-test('credit exhaustion blocks paid tools with a clear message', async () => {
+test('free analyses run out after five and the message says so', async () => {
   await withHome(async () => {
-    const key = signLicensePayload(payload({ plan: 'pro', credits: 1 }), PRIVATE);
-    process.env.STOCKCASH_LICENSE = key;
+    for (let i = 0; i < FREE_ANALYSES_PER_MONTH; i += 1) {
+      await consumeAnalyses('analyze_inventory');
+    }
     const ent = await getEntitlements();
-    assert.equal(ent.creditsRemaining, 1);
+    assert.equal(ent.analysesUsed, FREE_ANALYSES_PER_MONTH);
+    assert.equal(ent.analysesRemaining, 0);
+
     const gate = checkToolAccess(ent, 'analyze_inventory');
     assert.equal(gate.ok, false);
-    if (!gate.ok) assert.match(gate.message, /Not enough credits/);
+    if (!gate.ok) assert.match(gate.message, /used all 5 free analyses/);
+    assert.equal(checkToolAccess(ent, 'validate_exports').ok, true);
     assert.equal(checkToolAccess(ent, 'license').ok, true);
   });
 });
 
-test('a new billing period resets the local credit ledger', async () => {
+test('validate_exports never counts as an analysis', async () => {
   await withHome(async () => {
-    const first = signLicensePayload(payload({ credits: 50 }), PRIVATE);
-    process.env.STOCKCASH_LICENSE = first;
-    await consumeCredits('weekly_digest');
-    assert.equal((await getEntitlements()).creditsUsed, 3);
+    await consumeAnalyses('validate_exports');
+    assert.equal((await getEntitlements()).analysesUsed, 0);
+  });
+});
 
-    const next = signLicensePayload(
-      payload({
-        credits: 50,
-        periodStart: new Date(Date.now() + DAY).toISOString(),
-        periodEnd: new Date(Date.now() + 31 * DAY).toISOString(),
-      }),
-      PRIVATE,
-    );
-    // Not active yet, so the old ledger is still in force.
-    process.env.STOCKCASH_LICENSE = next;
-    const pending = await getEntitlements();
-    assert.equal(pending.licensed, false);
-    assert.match(pending.warning ?? '', /not active/i);
+test('a new calendar month resets the free analysis ledger', async () => {
+  await withHome(async () => {
+    const now = Date.now();
+    for (let i = 0; i < FREE_ANALYSES_PER_MONTH; i += 1) {
+      await consumeAnalyses('analyze_inventory', now);
+    }
+    assert.equal((await getEntitlements(now)).analysesRemaining, 0);
+
+    const nextMonth = now + 40 * DAY;
+    const later = await getEntitlements(nextMonth);
+    assert.equal(later.analysesUsed, 0);
+    assert.equal(later.analysesRemaining, FREE_ANALYSES_PER_MONTH);
   });
 });
 

@@ -1,0 +1,270 @@
+/* Generative-UI demo for the landing page. Scoped with .scd prefix. */
+
+.scd-shell {
+  position: relative;
+  width: min(1000px, calc(100% - 2.5rem));
+  margin: 0 auto;
+}
+
+.scd-window {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 60px 140px -70px rgba(198, 242, 78, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+}
+
+/* ---- title bar ---- */
+.scd-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.scd-dots { display: flex; gap: 6px; flex: 0 0 auto; }
+.scd-dots i {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: #2c2c2c;
+}
+.scd-dots i:first-child { background: #3a2626; }
+.scd-title {
+  flex: 1;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scd-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  border: 1px solid rgba(198, 242, 78, 0.28);
+  background: rgba(198, 242, 78, 0.07);
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+}
+.scd-live b { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+/* ---- scroll area ---- */
+.scd-body {
+  padding: 1.1rem 1.1rem 0.4rem;
+  min-height: 452px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+/* ---- bubbles ---- */
+.scd-user {
+  position: relative;
+  align-self: flex-end;
+  max-width: min(560px, 88%);
+  background: rgba(198, 242, 78, 0.1);
+  border: 1px solid rgba(198, 242, 78, 0.22);
+  border-radius: 12px 12px 3px 12px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #e9f7c9;
+  min-height: 2.6rem;
+  word-break: break-word;
+}
+/* invisible copy reserves the final height so typing never reflows the chat */
+.scd-ghost { visibility: hidden; }
+.scd-live-text {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.8rem;
+  right: 0.8rem;
+}
+.scd-caret {
+  display: inline-block;
+  width: 1px; height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--accent);
+  animation: scd-blink 1s steps(1) infinite;
+}
+@keyframes scd-blink { 50% { opacity: 0; } }
+
+/* ---- agent card ---- */
+.scd-card {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.65rem 0.7rem;
+}
+.scd-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+.scd-agent { display: flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; font-weight: 600; }
+.scd-mark {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: rgba(198, 242, 78, 0.15);
+  border: 1px solid rgba(198, 242, 78, 0.3);
+  display: grid; place-items: center;
+  font-size: 0.55rem;
+  color: var(--accent);
+  font-family: var(--mono);
+}
+.scd-pill {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dim);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+}
+
+/* ---- tool grid ---- */
+.scd-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+.scd-tool {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  padding: 0.48rem 0.55rem;
+}
+.scd-check {
+  flex: 0 0 auto;
+  width: 15px; height: 15px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(198, 242, 78, 0.14);
+  color: var(--accent);
+  font-size: 0.55rem;
+  border: 1px solid rgba(198, 242, 78, 0.3);
+}
+.scd-tool-name {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text);
+  display: block;
+  letter-spacing: -0.01em;
+}
+.scd-tool-note { font-size: 0.7rem; color: var(--dim); display: block; margin-top: 0.1rem; }
+
+/* ---- answer ---- */
+.scd-answer { font-size: 0.86rem; color: var(--muted); line-height: 1.6; }
+.scd-answer strong { color: var(--text); font-weight: 600; }
+.scd-answer .scd-money { color: var(--accent); font-family: var(--mono); }
+
+.scd-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  overflow: hidden;
+  font-size: 0.74rem;
+}
+.scd-table th {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-weight: 500;
+  padding: 0.4rem 0.55rem;
+  background: rgba(255, 255, 255, 0.015);
+  border-bottom: 1px solid var(--line-soft);
+}
+.scd-table td {
+  padding: 0.42rem 0.55rem;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--muted);
+}
+.scd-table tr:last-child td { border-bottom: 0; }
+.scd-table td:first-child { font-family: var(--mono); color: var(--text); }
+.scd-table .scd-act { color: var(--text); }
+.scd-table .scd-cash { font-family: var(--mono); color: var(--accent); text-align: right; }
+.scd-table th:last-child { text-align: right; }
+.scd-more { font-size: 0.7rem; color: var(--dim); padding-top: 0.35rem; }
+
+.scd-final {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  background: linear-gradient(90deg, rgba(198, 242, 78, 0.12), rgba(198, 242, 78, 0.03));
+  border: 1px solid rgba(198, 242, 78, 0.22);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+}
+.scd-final span { font-size: 0.78rem; color: var(--muted); }
+.scd-final b { font-family: var(--mono); color: var(--accent); font-size: 0.95rem; }
+
+/* ---- footer bar ---- */
+.scd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.scd-hint { font-family: var(--mono); font-size: 0.64rem; color: var(--dim); }
+.scd-controls { display: flex; gap: 0.4rem; }
+.scd-btn {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.28rem 0.55rem;
+  cursor: pointer;
+}
+.scd-btn:hover { color: var(--text); border-color: #333; }
+
+/* ---- animation primitives ---- */
+.scd-item {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.scd-item.in { opacity: 1; transform: none; }
+
+/* ---- responsive ---- */
+@media (max-width: 720px) {
+  .scd-body { min-height: 0; padding: 0.9rem 0.8rem 0.3rem; }
+  .scd-tools { grid-template-columns: 1fr; }
+  .scd-table th:nth-child(3),
+  .scd-table td:nth-child(3) { display: none; }
+  .scd-user { max-width: 96%; font-size: 0.83rem; }
+  .scd-hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scd-shell:not(.scd-motion) .scd-item { opacity: 1; transform: none; transition: none; }
+  .scd-shell:not(.scd-motion) .scd-caret { display: none; }
+}

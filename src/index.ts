@@ -64,7 +64,7 @@ function hostedFromHeaders(headers: NodeJS.Dict<string | string[]>): HostedConte
     .split(',')
     .map((feature) => feature.trim())
     .filter((feature): feature is Feature => (FEATURES as string[]).includes(feature));
-  const credits = header(headers['x-stockcash-credits']).trim();
+  const analyses = header(headers['x-stockcash-analyses'] ?? headers['x-stockcash-credits']).trim();
 
   return {
     userId,
@@ -72,7 +72,7 @@ function hostedFromHeaders(headers: NodeJS.Dict<string | string[]>): HostedConte
     features: rawFeatures.length > 0 ? rawFeatures : plan === 'pro' ? [...FEATURES] : ['reports', 'trend', 'json'],
     maxSkus: parseLimit(header(headers['x-stockcash-max-skus'])),
     maxStores: parseLimit(header(headers['x-stockcash-max-stores'])),
-    creditsRemaining: credits === '' || credits === 'null' ? null : Number(credits),
+    analysesRemaining: analyses === '' || analyses === 'null' ? null : Number(analyses),
     email: header(headers['x-stockcash-email']).trim() || null,
   };
 }

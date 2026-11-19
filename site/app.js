@@ -67,25 +67,25 @@
       name: "Free — $0",
       badge: "FREE",
       badgeClass: "badge free",
-      creditsTotal: 20,
-      creditsLeft: 20,
+      analysesTotal: 5,
+      analysesLeft: 5,
       skus: "50",
       stores: "1",
       features: "3",
       nextCharge: "—",
-      usage: { analyze: "0 calls", digest: "—", snapshot: "—", other: "0 calls", credits: "0" }
+      usage: { analyze: "0 calls", digest: "—", snapshot: "—", other: "0 calls", analyses: "0" }
     },
     pro: {
       name: "Pro — $19 / month",
       badge: "ACTIVE",
       badgeClass: "badge ok",
-      creditsTotal: 1000,
-      creditsLeft: 780,
+      analysesTotal: null,
+      analysesLeft: null,
       skus: "∞",
       stores: "∞",
       features: "6",
       nextCharge: "Dec 9, 2026 · $19",
-      usage: { analyze: "18 calls", digest: "4 calls", snapshot: "4 calls", other: "22 calls", credits: "220" }
+      usage: { analyze: "18 calls", digest: "4 calls", snapshot: "4 calls", other: "22 calls", analyses: "18" }
     }
   };
 
@@ -107,10 +107,10 @@
         node.className = plan.badgeClass;
       });
       document.querySelectorAll("[data-credit-bar]").forEach(function (node) {
-        node.style.width = Math.max(4, Math.round((plan.creditsLeft / plan.creditsTotal) * 100)) + "%";
+        node.style.width = plan.analysesLeft === null ? "100%" : Math.max(4, Math.round((plan.analysesLeft / plan.analysesTotal) * 100)) + "%";
       });
       document.querySelectorAll("[data-credit-text]").forEach(function (node) {
-        node.innerHTML = "<strong>" + plan.creditsLeft + "</strong> of " + plan.creditsTotal + " credits left";
+        node.innerHTML = plan.analysesLeft === null ? "Unlimited analyses" : "<strong>" + plan.analysesLeft + "</strong> of " + plan.analysesTotal + " analyses left this month";
       });
       set("[data-kpi-skus]", plan.skus);
       set("[data-kpi-stores]", plan.stores);
@@ -119,7 +119,7 @@
       set("[data-usage-digest]", plan.usage.digest);
       set("[data-usage-snapshot]", plan.usage.snapshot);
       set("[data-usage-other]", plan.usage.other);
-      set("[data-usage-credits]", plan.usage.credits);
+      set("[data-usage-credits]", plan.usage.analyses);
       set("[data-next-charge]", plan.nextCharge);
       document.querySelectorAll("[data-topup]").forEach(function (button) {
         button.hidden = id === "free";
@@ -136,7 +136,7 @@
         if (licenseNote) licenseNote.style.display = "block";
         if (freeNote) freeNote.style.display = "none";
         if (licenseInput) {
-          var body = btoa(JSON.stringify({ v: 1, sub: "sub_demo", plan: id, credits: plan.creditsTotal }));
+          var body = btoa(JSON.stringify({ v: 1, sub: "sub_demo", plan: id }));
           licenseInput.value = "sc_" + body.replace(/=+$/, "") + ".demo-signature-not-valid";
         }
       }
@@ -156,7 +156,7 @@
   }
 
   document.querySelectorAll("[data-topup]").forEach(function (button) {
-    button.addEventListener("click", function () { toast("Top-up packs are a preview: 100 / 500 / 2,000 credits."); });
+    button.addEventListener("click", function () { toast("Billing is managed through Stripe in your dashboard."); });
   });
   document.querySelectorAll("[data-portal]").forEach(function (button) {
     button.addEventListener("click", function () { toast("Billing portal is provided by the merchant of record."); });

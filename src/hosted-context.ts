@@ -15,7 +15,7 @@ export type HostedContext = {
   features: Feature[];
   maxSkus: number | null;
   maxStores: number | null;
-  creditsRemaining: number | null;
+  analysesRemaining: number | null;
   email: string | null;
 };
 

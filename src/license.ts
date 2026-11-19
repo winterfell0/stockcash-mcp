@@ -35,8 +35,8 @@ export type LicensePayload = {
   sub: string;
   email?: string;
   plan: PlanId;
-  /** Total credits for this period, including any top-up bought. */
-  credits: number;
+  /** Legacy field: nothing is metered by credits any more. Ignored on read. */
+  credits?: number;
   /** ISO timestamps. periodEnd is also the hard expiry for offline use. */
   periodStart: string;
   periodEnd: string;
@@ -55,19 +55,23 @@ export type PlanDefinition = {
   id: PlanId;
   label: string;
   priceUsd: number;
-  monthlyCredits: number;
+  /** Full analyses included per calendar month. null = unlimited. */
+  monthlyAnalyses: number | null;
   /** null = unlimited. */
   maxSkus: number | null;
   maxStores: number | null;
   features: Feature[];
 };
 
+/** Full analyses a seller gets each month for free. */
+export const FREE_ANALYSES_PER_MONTH = 5;
+
 export const PLANS: Record<PlanId, PlanDefinition> = {
   free: {
     id: 'free',
     label: 'Free',
     priceUsd: 0,
-    monthlyCredits: 20,
+    monthlyAnalyses: FREE_ANALYSES_PER_MONTH,
     maxSkus: 50,
     maxStores: 1,
     features: ['reports', 'trend', 'json'],
@@ -76,7 +80,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     id: 'pro',
     label: 'Pro',
     priceUsd: 19,
-    monthlyCredits: 1000,
+    monthlyAnalyses: null,
     maxSkus: null,
     maxStores: null,
     features: ['reports', 'trend', 'snapshot', 'digest', 'portfolio', 'json'],
@@ -90,22 +94,16 @@ export function normalisePlan(value: unknown): PlanId | null {
   return null;
 }
 
-/** Credit price per successful call. 0 = free, never metered. */
-export const TOOL_COSTS: Record<string, number> = {
-  demo_report: 0,
-  validate_exports: 0,
-  store_profile: 0,
-  license: 0,
-  cash_summary: 1,
-  trend_report: 1,
-  snapshot: 1,
-  analyze_inventory: 2,
-  dead_stock_report: 2,
-  reorder_plan: 2,
-  bundle_ideas: 2,
-  weekly_digest: 3,
-  portfolio_digest: 5,
-};
+/**
+ * Tools that never count against the monthly allowance: they either tell the
+ * seller what is wrong with their file, or report the plan itself.
+ */
+const UNMETERED_TOOLS = new Set(['validate_exports', 'license', 'store_profile', 'demo_report']);
+
+/** 1 = uses one of the included analyses. 0 = always free to call. */
+export function analysisCost(tool: string): number {
+  return UNMETERED_TOOLS.has(tool) ? 0 : 1;
+}
 
 export const TOOL_FEATURES: Record<string, Feature> = {
   trend_report: 'trend',
@@ -128,9 +126,11 @@ export type Entitlements = {
   source: 'env' | 'file' | 'none' | 'hosted';
   sub: string | null;
   email: string | null;
-  creditsTotal: number;
-  creditsUsed: number;
-  creditsRemaining: number;
+  /** null = unlimited (Pro). */
+  analysesTotal: number | null;
+  analysesUsed: number;
+  /** null = unlimited (Pro). */
+  analysesRemaining: number | null;
   periodStart: string;
   periodEnd: string;
   /** Human-readable reason the license was rejected, if any. */
@@ -186,9 +186,6 @@ export function verifyLicense(
   const plan = normalisePlan(payload.plan);
   if (!plan) return { payload: null, warning: `Unknown plan "${payload.plan}".` };
   payload.plan = plan;
-  if (!Number.isFinite(payload.credits) || payload.credits < 0) {
-    return { payload: null, warning: 'License credits are invalid.' };
-  }
   const end = Date.parse(payload.periodEnd);
   const start = Date.parse(payload.periodStart);
   if (!Number.isFinite(end) || !Number.isFinite(start)) {
@@ -276,16 +273,16 @@ export async function getEntitlements(now: number = Date.now()): Promise<Entitle
         };
         await saveLedger(ledger);
       }
-      const creditsTotal = payload.credits;
+      const total = plan.monthlyAnalyses;
       return {
         plan,
         licensed: true,
         source,
         sub: payload.sub,
         email: payload.email ?? null,
-        creditsTotal,
-        creditsUsed: ledger.used,
-        creditsRemaining: Math.max(0, creditsTotal - ledger.used),
+        analysesTotal: total,
+        analysesUsed: ledger.used,
+        analysesRemaining: total === null ? null : Math.max(0, total - ledger.used),
         periodStart: payload.periodStart,
         periodEnd: payload.periodEnd,
         warning: null,
@@ -308,9 +305,10 @@ export async function getEntitlements(now: number = Date.now()): Promise<Entitle
     source,
     sub: null,
     email: null,
-    creditsTotal: plan.monthlyCredits,
-    creditsUsed: ledger.used,
-    creditsRemaining: Math.max(0, plan.monthlyCredits - ledger.used),
+    analysesTotal: plan.monthlyAnalyses,
+    analysesUsed: ledger.used,
+    analysesRemaining:
+      plan.monthlyAnalyses === null ? null : Math.max(0, plan.monthlyAnalyses - ledger.used),
     periodStart: month.start,
     periodEnd: month.end,
     warning,
@@ -323,39 +321,40 @@ export type LicenseGate =
   | { ok: false; message: string; cost: number };
 
 export function checkToolAccess(ent: Entitlements, tool: string): LicenseGate {
-  const cost = TOOL_COSTS[tool] ?? 0;
+  const cost = analysisCost(tool);
   const required = TOOL_FEATURES[tool];
   if (required && !ent.plan.features.includes(required)) {
     return {
       ok: false,
       cost,
-      message: `The ${ent.plan.label} plan does not include \`${tool}\` (needs the "${required}" feature). Upgrade to Pro, or run demo_report to see the output.`,
+      message: `The ${ent.plan.label} plan does not include \`${tool}\` (it needs the "${required}" feature, which comes with Pro at $19/month).`,
     };
   }
-  // Hosted credits are enforced at the gateway; the backend only gates features.
-  if (ent.source !== 'hosted' && cost > ent.creditsRemaining) {
+  // Hosted accounts are enforced at the gateway; the backend only gates features.
+  if (ent.source !== 'hosted' && cost > 0 && ent.analysesRemaining !== null && ent.analysesRemaining <= 0) {
     return {
       ok: false,
       cost,
-      message: `Not enough credits for \`${tool}\`: it costs ${cost} and you have ${ent.creditsRemaining} left in this period (${ent.periodStart.slice(0, 10)} → ${ent.periodEnd.slice(0, 10)}). Top up or wait for the next period.`,
+      message: `You have used all ${ent.analysesTotal} free analyses for this month (${ent.periodStart.slice(0, 10)} → ${ent.periodEnd.slice(0, 10)}). Upgrade to Pro ($19/month, unlimited analyses) to keep going, or wait for next month's reset. This attempt cost you nothing.`,
     };
   }
   return { ok: true, cost };
 }
 
-/** Charges credits after a successful call. Never throws for a metering write. */
-export async function consumeCredits(
+/** Records one used analysis after a successful call. Never throws for a metering write. */
+export async function consumeAnalyses(
   tool: string,
   now: number = Date.now(),
 ): Promise<void> {
-  const cost = TOOL_COSTS[tool] ?? 0;
+  const cost = analysisCost(tool);
   if (cost <= 0) return;
   const ent = await getEntitlements(now);
+  if (ent.analysesRemaining === null) return; // unlimited plan: nothing to count
   await saveLedger({
     sub: ent.sub ?? 'free',
     periodStart: ent.periodStart,
     periodEnd: ent.periodEnd,
-    used: ent.creditsUsed + cost,
+    used: ent.analysesUsed + cost,
   });
 }
 

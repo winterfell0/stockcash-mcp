@@ -34,10 +34,9 @@ import type { PortfolioRow } from './format-history.js';
 import { money } from './money.js';
 import {
   PLANS,
-  TOOL_COSTS,
   activateLicense,
   checkToolAccess,
-  consumeCredits,
+  consumeAnalyses,
   deactivateLicense,
   getEntitlements,
 } from './license.js';
@@ -68,9 +67,9 @@ function hostedEntitlements(context: HostedContext): Entitlements {
     source: 'hosted',
     sub: context.userId,
     email: context.email,
-    creditsTotal: 0,
-    creditsUsed: 0,
-    creditsRemaining: context.creditsRemaining ?? 0,
+    analysesTotal: PLANS[context.plan].monthlyAnalyses,
+    analysesUsed: 0,
+    analysesRemaining: context.analysesRemaining ?? null,
     periodStart: '',
     periodEnd: '',
     warning: null,
@@ -91,8 +90,8 @@ async function metered(
   const gate = checkToolAccess(ent, tool);
   if (!gate.ok) return errorResult(gate.message);
   const result = await run();
-  // Hosted credits are charged by the gateway before the call.
-  if (!result.isError && ent.source !== 'hosted') await consumeCredits(tool);
+  // Hosted accounts are counted by the gateway before the call.
+  if (!result.isError && ent.source !== 'hosted') await consumeAnalyses(tool);
   return result;
 }
 
@@ -888,7 +887,7 @@ export function registerTools(server: McpServer): void {
   );
 
   meteredRegister(server, 'license', {
-    title: 'License, plan and credits',
+    title: 'License and plan',
     description:
       'Shows the current plan, credit balance, limits and feature access, and activates or deactivates a signed license key. License keys are verified offline — the server never calls a billing API. Use this after a purchase, or when a tool says a plan or credit limit was reached.',
     inputSchema: {
@@ -919,7 +918,7 @@ export function registerTools(server: McpServer): void {
           [
             `# License`,
             ``,
-            `This machine is back on the Free plan (20 credits / month, 50 SKUs, 1 store).`,
+            `This machine is back on the Free plan (5 analyses / month, 50 SKUs, 1 store).`,
             ``,
             `Run \`license {action:"activate", key:"sc_..."}\` to restore a paid plan.`,
           ].join('\n'),
@@ -939,7 +938,7 @@ export function registerTools(server: McpServer): void {
             `# License activated`,
             ``,
             `- **Plan:** ${ent.plan.label} ($${ent.plan.priceUsd}/month)`,
-            `- **Credits:** ${ent.creditsRemaining} of ${ent.creditsTotal} left`,
+            `- **Analyses:** ${ent.analysesRemaining === null ? 'unlimited' : `${ent.analysesRemaining} of ${ent.analysesTotal} left`} · resets ${ent.periodEnd.slice(0, 10)}`,
             `- **Period:** ${ent.periodStart.slice(0, 10)} → ${ent.periodEnd.slice(0, 10)}`,
             `- **Limits:** ${ent.plan.maxSkus === null ? 'unlimited SKUs' : `${ent.plan.maxSkus} SKUs`}, ${ent.plan.maxStores === null ? 'unlimited stores' : `${ent.plan.maxStores} store(s)`}`,
             `- **Features:** ${ent.plan.features.join(', ')}`,
@@ -957,7 +956,7 @@ export function registerTools(server: McpServer): void {
             ``,
             `- **Plan:** ${ent.plan.label}`,
             `- **Mode:** hosted (server-side metering)`,
-            `- **Credits left:** ${ent.creditsRemaining === null ? 'unknown' : ent.creditsRemaining}`,
+            `- **Analyses left:** ${ent.analysesRemaining === null ? 'unlimited' : ent.analysesRemaining} (this month)`,
             `- **SKU limit:** ${ent.plan.maxSkus === null ? 'unlimited' : ent.plan.maxSkus}`,
             `- **Store profiles:** ${ent.plan.maxStores === null ? 'unlimited' : ent.plan.maxStores}`,
             `- **Features:** ${ent.plan.features.join(', ')}`,
@@ -966,11 +965,6 @@ export function registerTools(server: McpServer): void {
           ].join('\n'),
         );
       }
-      const costs = Object.entries(TOOL_COSTS)
-        .filter(([, cost]) => cost > 0)
-        .map(([tool, cost]) => `  - \`${tool}\` — ${cost} credit(s)`)
-        .join('\n');
-
       return textResult(
         [
           `# License`,
@@ -978,15 +972,15 @@ export function registerTools(server: McpServer): void {
           `- **Plan:** ${ent.plan.label} ($${ent.plan.priceUsd}/month)`,
           `- **Status:** ${ent.licensed ? 'active license' : `free tier${ent.warning ? ` — ${ent.warning}` : ''}`}`,
           `- **Key source:** ${ent.source === 'env' ? '`STOCKCASH_LICENSE` environment variable' : ent.source === 'file' ? '`~/.stockcash-mcp/license.json`' : 'none'}`,
-          `- **Credits:** ${ent.creditsRemaining} of ${ent.creditsTotal} left (${ent.creditsUsed} used)`,
+          `- **Analyses:** ${ent.analysesRemaining === null ? 'unlimited' : `${ent.analysesRemaining} of ${ent.analysesTotal} left (${ent.analysesUsed} used)`} · resets ${ent.periodEnd.slice(0, 10)}`,
           `- **Period:** ${ent.periodStart.slice(0, 10)} → ${ent.periodEnd.slice(0, 10)}`,
           `- **SKU limit:** ${ent.plan.maxSkus === null ? 'unlimited' : ent.plan.maxSkus}`,
           `- **Store profiles:** ${ent.plan.maxStores === null ? 'unlimited' : ent.plan.maxStores}`,
           `- **Features:** ${ent.plan.features.join(', ')}`,
           ``,
-          `## Credit costs`,
+          `## What counts as an analysis`,
           ``,
-          costs,
+          '`validate_exports` and `license` are always free. Every other tool that answers a question counts as one analysis.',
           ``,
           `## Activate`,
           ``,

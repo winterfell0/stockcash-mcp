@@ -13,14 +13,81 @@ export type ParsedCsv = {
   headers: string[];
   rows: string[][];
   issues: CsvIssue[];
+  /** Delimiter that was used (explicit or auto-detected). */
+  delimiter: CsvDelimiter;
 };
+
+export type CsvDelimiter = ',' | '\t' | ';' | '|';
+
+const DELIMITERS: readonly CsvDelimiter[] = [',', '\t', ';', '|'];
+
+/**
+ * Guess the delimiter from the first non-empty line.
+ * Amazon Seller Central exports tab-delimited `.txt` by default, Shopify uses
+ * commas, and Excel in some locales writes semicolons — so we never assume `,`.
+ * Ties fall back to comma.
+ */
+export function detectDelimiter(text: string): CsvDelimiter {
+  const input = text.replace(/^\uFEFF/, '');
+  let line = '';
+  for (const candidate of input.split(/\r?\n/)) {
+    if (candidate.trim() !== '') {
+      line = candidate;
+      break;
+    }
+  }
+  if (line === '') return ',';
+
+  const counts = new Map<CsvDelimiter, number>();
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i] as string;
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        i += 1;
+        continue;
+      }
+      inQuotes = !inQuotes;
+      continue;
+    }
+    if (inQuotes) continue;
+    for (const candidate of DELIMITERS) {
+      if (ch === candidate) counts.set(candidate, (counts.get(candidate) ?? 0) + 1);
+    }
+  }
+
+  let best: CsvDelimiter = ',';
+  let bestCount = 0;
+  for (const candidate of DELIMITERS) {
+    const count = counts.get(candidate) ?? 0;
+    if (count > bestCount) {
+      best = candidate;
+      bestCount = count;
+    }
+  }
+  return best;
+}
 
 /**
  * RFC 4180-ish parser. Handles quoted fields, embedded commas/newlines,
- * doubled quotes, CRLF, and a UTF-8 BOM.
+ * doubled quotes, CRLF, and a UTF-8 BOM. Splits on the detected delimiter, so
+ * tab-separated Amazon reports and semicolon-separated Excel files work
+ * without the seller having to convert anything.
  */
-export function parseCsv(text: string): ParsedCsv {
-  const input = text.replace(/^\uFEFF/, '');
+export function parseCsv(text: string, forcedDelimiter?: CsvDelimiter): ParsedCsv {
+  let input = text.replace(/^\uFEFF/, '');
+
+  // Excel writes a "sep=;" directive as the first line for some exports.
+  const directive = input.match(/^sep=(.)\r?\n/i);
+  let delimiter = forcedDelimiter ?? detectDelimiter(input);
+  if (directive && !forcedDelimiter) {
+    const declared = directive[1];
+    if (declared && (DELIMITERS as readonly string[]).includes(declared)) {
+      delimiter = declared as CsvDelimiter;
+    }
+    input = input.slice(directive[0].length);
+  }
+
   const rows: string[][] = [];
   const issues: CsvIssue[] = [];
 
@@ -62,6 +129,12 @@ export function parseCsv(text: string): ParsedCsv {
       continue;
     }
 
+    if (ch === delimiter) {
+      pushField();
+      index += 1;
+      continue;
+    }
+
     switch (ch) {
       case '"': {
         if (field.trim() === '') {
@@ -76,10 +149,6 @@ export function parseCsv(text: string): ParsedCsv {
         index += 1;
         continue;
       }
-      case ',':
-        pushField();
-        index += 1;
-        continue;
       case '\r':
         index += 1;
         continue;
@@ -121,7 +190,7 @@ export function parseCsv(text: string): ParsedCsv {
     seen.set(key, i);
   });
 
-  return { headers, rows, issues };
+  return { headers, rows, issues, delimiter };
 }
 
 /** "On Hand" -> "on_hand", "AFN Fulfillable Quantity" -> "afn_fulfillable_quantity". */
@@ -375,26 +444,18 @@ function cell(row: string[], columns: ColumnMap, field: string): string | undefi
 }
 
 /**
- * If the whole header landed in one cell, the file is almost certainly
- * semicolon- or tab-separated. Say so instead of only "column not found".
+ * If the whole header landed in one cell, we could not find any delimiter.
+ * That is either a genuinely single-column export or a broken download — say
+ * so plainly, without asking the seller to convert anything.
  */
 function delimiterHint(headers: string[]): CsvIssue | null {
   const only = headers.length === 1 ? (headers[0] ?? '') : '';
-  if (only.includes(';')) {
-    return {
-      at: 'header',
-      message:
-        'The header row looks semicolon-separated. Re-export as comma-separated CSV, or replace ";" with "," before uploading.',
-    };
-  }
-  if (only.includes('\t')) {
-    return {
-      at: 'header',
-      message:
-        'The header row looks tab-separated. Re-export as comma-separated CSV, or replace tabs with "," before uploading.',
-    };
-  }
-  return null;
+  if (!only) return null;
+  return {
+    at: 'header',
+    message:
+      'Only one column was found in the header row. Check that you exported the whole report (the first row should contain several column names) — or send us the file and we will add support for it.',
+  };
 }
 
 /* -------------------------------------------------------------------------- */

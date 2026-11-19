@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Docs — stockcash</title>
-  <meta name="description" content="Install stockcash, activate a license, understand credits, CSV columns, tools and the exact math." />
+  <meta name="description" content="Install stockcash, connect it to Claude, understand the free analyses, CSV columns, tools and the exact math." />
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -39,13 +39,13 @@
         <a href="#quickstart">Quickstart</a>
         <a href="#install">Install</a>
         <div class="group">Using it</div>
-        <a href="#tools">Tools &amp; credits</a>
+        <a href="#tools">Tools</a>
         <a href="#csv">CSV format</a>
         <a href="#math">How the math works</a>
         <a href="#safety">Data safety rails</a>
         <div class="group">Account</div>
         <a href="#license">License activation</a>
-        <a href="#credits">Credits &amp; limits</a>
+        <a href="#credits">Analyses &amp; limits</a>
         <a href="#privacy">Privacy</a>
         <div class="group">Help</div>
         <a href="#troubleshooting">Troubleshooting</a>
@@ -118,32 +118,32 @@ npm run demo</pre>
 node dist/index.js --http --port 8787
 <span class="c"># POST http://127.0.0.1:8787/mcp   (stateless Streamable HTTP)</span>
 <span class="c"># GET  http://127.0.0.1:8787/health</span></pre>
-          <p class="small dim">The local build needs no key on the Free plan. Paste a license key only when you want snapshots, digest or more credits. The hosted URL is separate and always authenticated with an API key.</p>
+          <p class="small dim">The local build needs no key on the Free plan (5 analyses a month). Paste a license key only when you want unlimited analyses, snapshots, the digest or the portfolio view. The hosted URL is separate and always authenticated with an API key.</p>
         </section>
 
         <section class="doc-section" id="tools">
-          <h2>Tools &amp; credits</h2>
+          <h2>Tools</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Tool</th><th>Credits</th><th>Free</th><th>Pro</th></tr></thead>
+              <thead><tr><th>Tool</th><th>Counts as</th><th>Free</th><th>Pro</th></tr></thead>
               <tbody>
-                <tr><td><code>demo_report</code></td><td>0</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>validate_exports</code></td><td>0</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>store_profile</code></td><td>0</td><td>1 store</td><td>∞</td></tr>
-                <tr><td><code>license</code></td><td>0</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>cash_summary</code></td><td>1</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>trend_report</code></td><td>1</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>snapshot</code></td><td>1</td><td>—</td><td>✓</td></tr>
-                <tr><td><code>analyze_inventory</code></td><td>2</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>dead_stock_report</code></td><td>2</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>reorder_plan</code></td><td>2</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>bundle_ideas</code></td><td>2</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>weekly_digest</code></td><td>3</td><td>—</td><td>✓</td></tr>
-                <tr><td><code>portfolio_digest</code></td><td>5</td><td>—</td><td>✓</td></tr>
+                <tr><td><code>demo_report</code></td><td>free</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>validate_exports</code></td><td>free</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>store_profile</code></td><td>free</td><td>1 store</td><td>∞</td></tr>
+                <tr><td><code>license</code></td><td>free</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>cash_summary</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>trend_report</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>snapshot</code></td><td>1 analysis</td><td>—</td><td>✓</td></tr>
+                <tr><td><code>analyze_inventory</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>dead_stock_report</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>reorder_plan</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>bundle_ideas</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
+                <tr><td><code>weekly_digest</code></td><td>1 analysis</td><td>—</td><td>✓</td></tr>
+                <tr><td><code>portfolio_digest</code></td><td>1 analysis</td><td>—</td><td>✓</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="small mt-2">Only successful calls are charged. A failed call returns an error and costs nothing.</p>
+          <p class="small mt-2"><code>validate_exports</code>, <code>license</code>, <code>demo_report</code> and <code>store_profile</code> never count. Every other tool counts as one analysis per successful answer; a file that fails to parse costs nothing. Pro is unlimited.</p>
           <h3>The recommended weekly loop</h3>
           <pre class="code">store_profile {action:"save", name:"cedar-clay", inventoryPath:"...", ordersPath:"..."}
 snapshot      {store:"cedar-clay"}      <span class="c"># once, baseline</span>
@@ -229,13 +229,13 @@ weekly_digest {store:"cedar-clay"}      <span class="c"># every Monday</span></p
           <h3>What the key contains</h3>
           <ul>
             <li>plan (<code>pro</code>)</li>
-            <li>credit allowance for the period</li>
+            <li>unlimited analyses (Pro)</li>
             <li>period start and hard expiry</li>
-            <li>a customer/subscription id so credit ledgers never mix</li>
+            <li>a customer/subscription id so ledgers never mix</li>
           </ul>
           <div class="callout warn">Keys are valid until the printed period end (about 31 days monthly, 365 days annual). Renewal issues a fresh key by email. If a subscription is cancelled, the key simply expires — nothing is deleted from your machine.</div>
           <h3>Commands</h3>
-          <pre class="code"><span class="c"># see plan, credits, limits</span>
+          <pre class="code"><span class="c"># see plan and limits</span>
 license {}
 
 <span class="c"># activate</span>
@@ -247,19 +247,19 @@ license {"action":"deactivate"}</pre>
         </section>
 
         <section class="doc-section" id="credits">
-          <h2>Credits &amp; limits</h2>
+          <h2>Analyses &amp; limits</h2>
           <div class="table-wrap"><table>
             <thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead>
             <tbody>
-              <tr><td>Credits / period</td><td>20</td><td>1,000</td></tr>
+              <tr><td>Analyses per month</td><td>5</td><td>Unlimited</td></tr>
               <tr><td>SKUs</td><td>50</td><td>∞</td></tr>
               <tr><td>Store profiles</td><td>1</td><td>∞</td></tr>
               <tr><td>Snapshot / digest</td><td>—</td><td>✓</td></tr>
               <tr><td>Portfolio</td><td>—</td><td>✓</td></tr>
             </tbody>
           </table></div>
-          <p class="mt-2">The ledger lives in <code>~/.stockcash-mcp/credits.json</code> and is per license id. A new period or a newly activated key starts a fresh ledger. Top-ups raise the allowance for the current period only.</p>
-          <div class="callout">Local mode enforces credits on your machine, which is the honest trade-off for a no-network tool: the key is signed, so the allowance cannot be edited without invalidating the signature. Hosted mode meters credits server-side in Supabase. Stripe handles the payment; the key is issued by our webhook.</div>
+          <p class="mt-2">The local ledger lives in <code>~/.stockcash-mcp/credits.json</code> and is per license id. A new month or a newly activated key starts a fresh count. Pro never writes a ledger row at all.</p>
+          <div class="callout">Local mode counts analyses on your machine, which is the honest trade-off for a no-network tool: the key is signed, so the allowance cannot be edited without invalidating the signature. Hosted mode counts them server-side in Supabase. Stripe handles the payment; the key is issued by our webhook.</div>
         </section>
 
         <section class="doc-section" id="privacy">
@@ -267,16 +267,16 @@ license {"action":"deactivate"}</pre>
           <ul>
             <li>Inputs are files you download from your own store. Nothing is scraped.</li>
             <li>The server makes <strong>zero network calls</strong> — no API keys to leak.</li>
-            <li>Profiles, snapshots and credit ledgers are plain JSON under <code>~/.stockcash-mcp/</code>. Read, back up or delete them yourself.</li>
+            <li>Profiles, snapshots and analysis ledgers are plain JSON under <code>~/.stockcash-mcp/</code>. Read, back up or delete them yourself.</li>
             <li>No third-party accounts, no OAuth, no ToS surface, no regulated data.</li>
           </ul>
         </section>
 
         <section class="doc-section" id="troubleshooting">
           <h2>Troubleshooting</h2>
-          <details class="faq"><summary>“Required column sku not found”</summary><p>Call <code>validate_exports</code>. It prints every header detected, which canonical column each maps to, and the first parsed rows. If the header row looks semicolon- or tab-separated you will get a specific hint.</p></details>
+          <details class="faq"><summary>“Required column sku not found”</summary><p>Call <code>validate_exports</code>. It prints every header detected, which canonical column each maps to, and the first parsed rows. Tab, semicolon and pipe separated files are detected automatically; if a file still lands in one column, email it to us and we will add the format.</p></details>
           <details class="faq"><summary>Everything shows as dead</summary><p>Usually the two files do not share an identifier (inventory uses SKU, orders use ASIN). The first insight warns when zero order rows matched. Check <code>ordersWithoutInventory</code> in the same report.</p></details>
-          <details class="faq"><summary>“Not enough credits”</summary><p>Run <code>license {}</code> to see the balance and period end. Top up or wait for renewal. Failed calls are never charged.</p></details>
+          <details class="faq"><summary>“You have used all 5 free analyses”</summary><p>Free includes 5 full analyses a month. Upgrade to Pro ($19/month, unlimited) from the dashboard, or wait for next month's reset. A file that fails to parse never counts.</p></details>
           <details class="faq"><summary>“The Free plan does not include snapshot”</summary><p>That is the paid boundary: state. Static analysis is free; remembering last week needs Pro. The error names the required feature.</p></details>
           <details class="faq"><summary>A number looks wrong</summary><p>Open the full report: it prints every formula and every assumption, plus parsing notes with row numbers. Cash tied is on-hand × unit cost; if your cost column includes fees, the number includes them.</p></details>
         </section>
@@ -289,7 +289,7 @@ license {"action":"deactivate"}</pre>
       <div class="footer-grid">
         <div><a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a><p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers.</p></div>
         <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
-        <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Credits</a><a href="docs.html#privacy">Privacy</a></div></div>
+        <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Analyses</a><a href="docs.html#privacy">Privacy</a></div></div>
         <div><h4>Company</h4><div class="footer-links"><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.dev">Contact</a><a href="docs.html#license">Licensing</a></div></div>
       </div>
       <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span>Local mode: no data leaves your machine · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span></div>

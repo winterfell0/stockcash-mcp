@@ -21,7 +21,7 @@ function context(userId: string): HostedContext {
     features: ['reports', 'trend', 'snapshot', 'digest', 'portfolio', 'json'],
     maxSkus: null,
     maxStores: null,
-    creditsRemaining: 100,
+    analysesRemaining: 100,
     email: null,
   };
 }

@@ -23,7 +23,7 @@
       <p class="small dim">Last updated: 2026-11-08</p>
 
       <h3 class="mt-4">Local mode</h3>
-      <p>When you run the server yourself, your CSV files, store profiles, snapshots and credit ledger stay on your machine under <code>~/.stockcash-mcp/</code>. The local server makes no network calls. We never see your data.</p>
+      <p>When you run the server yourself, your CSV files, store profiles, snapshots and analysis ledger stay on your machine under <code>~/.stockcash-mcp/</code>. The local server makes no network calls. We never see your data.</p>
 
       <h3 class="mt-2">Hosted mode</h3>
       <p>When you use <code>mcp.yourdomain.com</code>, the CSV content you send is processed in memory by the hosted server to produce the report. We do not write your raw CSV files to storage and do not log request bodies. Store profiles and snapshots you create through hosted tools are stored on the hosted server, isolated per account, so a weekly digest can work; delete them with <code>store_profile</code>.</p>
@@ -31,7 +31,7 @@
       <h3 class="mt-2">What we store for accounts</h3>
       <ul>
         <li>Email address and a hashed password or magic-link identity (Supabase Auth).</li>
-        <li>Plan, credit allowance, usage events and API keys (stored so the dashboard can show them).</li>
+        <li>Plan, usage events and API keys (stored so the dashboard can show them and so we can block abuse).</li>
         <li>Stripe customer id and subscription status. Card data never reaches us; Stripe handles it.</li>
         <li>Local license keys, mirrored so the dashboard can show yours.</li>
       </ul>

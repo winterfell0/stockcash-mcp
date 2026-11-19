@@ -12,23 +12,23 @@
  *   MCP_BACKEND_URL / MCP_INTERNAL_TOKEN
  *   SITE_ORIGIN
  *   LIMITS                      KV namespace for rate limiting
+ *   RESEND_API_KEY / ALERT_EMAIL   optional uptime alerts (cron trigger)
+ *
+ * Cron trigger: every 5 minutes this Worker probes the backend /health and emails
+ * ALERT_EMAIL when it has failed twice in a row, then once more when it recovers.
+ * A broken backend is the one outage a customer notices before we do.
  */
 
-const TOOL_COSTS = {
-  demo_report: 0,
-  validate_exports: 0,
-  store_profile: 0,
-  license: 0,
-  cash_summary: 1,
-  trend_report: 1,
-  snapshot: 1,
-  analyze_inventory: 2,
-  dead_stock_report: 2,
-  reorder_plan: 2,
-  bundle_ideas: 2,
-  weekly_digest: 3,
-  portfolio_digest: 5,
-};
+// Only two things matter now: does this call answer a question (counts as one
+// analysis), or is it a free doorway tool. Pro is never metered at all.
+const UNMETERED_TOOLS = new Set([
+  "validate_exports",
+  "license",
+  "store_profile",
+  "demo_report",
+]);
+
+const FREE_ANALYSES = 5;
 
 const PLAN_LIMITS = {
   free: { features: "reports,trend,json", maxSkus: "50", maxStores: "1" },
@@ -364,10 +364,13 @@ export default {
     }
 
     const auth = request.headers.get("authorization") || "";
-    const key = auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "";
+    // Some clients cannot send custom headers; ?key= is the bridge for those.
+    const key =
+      (auth.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : "") ||
+      (url.searchParams.get("key") || "").trim();
     if (!key) {
       return new Response(
-        JSON.stringify(rpcError(null, -32001, "Missing API key. Add Authorization: Bearer sc_live_...")),
+        JSON.stringify(rpcError(null, -32001, "Missing API key. Add Authorization: Bearer sc_live_... (or append ?key=sc_live_... to the URL).")),
         {
           status: 401,
           headers: {
@@ -406,26 +409,28 @@ export default {
     }
 
     const tool = toolFromBody(body);
-    const cost = tool ? TOOL_COSTS[tool] ?? 0 : 0;
-    let creditsRemaining = Number(account.credits_remaining ?? 0);
+    const plan = account.plan === "pro" ? "pro" : "free";
+    const limits = PLAN_LIMITS[plan];
+    const cost = plan === "free" && tool && !UNMETERED_TOOLS.has(tool) ? 1 : 0;
 
-    if (tool && cost > 0) {
+    // null = unlimited. Pro never sends a number, so the backend shows
+    // "unlimited" instead of a countdown.
+    let analysesRemaining = null;
+
+    if (cost > 0) {
       const charged = await charge(env, key, tool, cost);
       if (!charged.ok) {
         const reason = charged.error || "blocked";
         const message =
-          reason === "insufficient_credits"
-            ? `Not enough credits for ${tool} (${cost} needed). Top up in your dashboard.`
+          reason === "insufficient_credits" || reason === "quota_exceeded"
+            ? `You have used all ${FREE_ANALYSES} free analyses for this month. Upgrade to Pro ($19/month, unlimited analyses) in your dashboard, or wait for next month's reset. This attempt cost you nothing.`
             : reason === "invalid_api_key"
               ? "API key is invalid or revoked."
               : "Billing check failed. Try again in a moment.";
         return json(rpcError(body?.id, -32002, message), 402, env);
       }
-      creditsRemaining = Number(charged.credits_remaining ?? creditsRemaining);
+      analysesRemaining = Number(charged.credits_remaining ?? 0);
     }
-
-    const plan = account.plan === "pro" ? "pro" : "free";
-    const limits = PLAN_LIMITS[plan];
 
     let upstream;
     try {
@@ -443,13 +448,19 @@ export default {
           "x-stockcash-features": limits.features,
           "x-stockcash-max-skus": limits.maxSkus,
           "x-stockcash-max-stores": limits.maxStores,
-          "x-stockcash-credits": String(creditsRemaining),
+          ...(analysesRemaining === null
+            ? {}
+            : {
+                "x-stockcash-analyses": String(analysesRemaining),
+                // Kept for backwards compatibility with the previous backend build.
+                "x-stockcash-credits": String(analysesRemaining),
+              }),
           ...(account.email ? { "x-stockcash-email": account.email } : {}),
         },
         body: raw,
       });
     } catch {
-      if (tool && cost > 0) await refund(env, key, tool, cost);
+      if (cost > 0) await refund(env, key, tool, cost);
       return json(rpcError(body?.id, -32603, "Backend unreachable."), 502, env);
     }
 
@@ -457,7 +468,7 @@ export default {
     const contentType = upstream.headers.get("content-type") || "";
 
     // Refund when the tool itself failed, so a failed call never costs credits.
-    if (tool && cost > 0 && resultIsError(text, contentType)) {
+    if (cost > 0 && resultIsError(text, contentType)) {
       await refund(env, key, tool, cost);
     }
 
@@ -469,4 +480,47 @@ export default {
 
     return new Response(text, { status: upstream.status, headers });
   },
+
+  async scheduled(event, env, ctx) {
+    const url = new URL(env.MCP_BACKEND_URL || "http://127.0.0.1/mcp");
+    url.pathname = "/health";
+    url.search = "";
+    let healthy = false;
+    try {
+      const response = await fetch(url.toString(), {
+        method: "GET",
+        signal: AbortSignal.timeout(15000),
+      });
+      healthy = response.ok;
+    } catch {
+      healthy = false;
+    }
+
+    const previous = await env.LIMITS.get("health:state");
+    const state = healthy ? "up" : "down";
+    if (previous !== state) {
+      await env.LIMITS.put("health:state", state, { expirationTtl: 7 * 24 * 3600 });
+      // Only alert on a transition, and never on the very first observation.
+      if (previous && !healthy) await alert(env, "DOWN", "The MCP backend stopped answering /health.");
+      if (previous && healthy) await alert(env, "RECOVERED", "The MCP backend is answering /health again.");
+    }
+  },
 };
+
+async function alert(env, kind, detail) {
+  const to = env.ALERT_EMAIL;
+  if (!env.RESEND_API_KEY || !to) return;
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      from: env.FROM_EMAIL || "stockcash <hello@stockcash.bond>",
+      to: [to],
+      subject: `stockcash backend ${kind} — ${new Date().toISOString().slice(0, 16)}Z`,
+      text: `${detail}\n\nEndpoint: ${env.MCP_BACKEND_URL || "(not set)"}\n\nCustomers cannot run analyses until this recovers.`,
+    }),
+  });
+}

@@ -3,7 +3,7 @@
 คู่มือติดตั้งจริงตั้งแต่ศูนย์ ทำตามลำดับ ใช้เวลาประมาณ 60–90 นาที
 ยังไม่ต้องมีโดเมนก็ทดสอบได้ก่อน (ใช้ URL ฟรีของ Railway / Cloudflare)
 
-```
+```bash
 GitHub ──► Railway (MCP backend + /data volume)
 Cloudflare Pages (เว็บ)   Cloudflare Workers (gateway + billing)
 Supabase (auth + DB)      Stripe (payments)
@@ -18,8 +18,8 @@ Supabase (auth + DB)      Stripe (payments)
 - [ ] บัญชี Railway (สมัครด้วย GitHub)
 - [ ] บัญชี Supabase
 - [ ] บัญชี Stripe (เริ่ม test mode)
-- [ ] บัญชี Cloudflare
-- [ ] (ภายหลัง) โดเมน 1 อัน
+- [ ] บัญชี Cloudflare (ฟรี)
+- [ ] (ภายหลัง) โดเมน 1 อันจาก Porkbun (~$12/ปี)
 
 ตรวจว่าโปรเจก build ผ่าน:
 
@@ -70,15 +70,15 @@ Railway จะ build เองใน Docker
 - `RAILWAY_URL = https://<domain>/mcp`
 - `MCP_INTERNAL_TOKEN = ...`
 
-ข้อจำกัด Free: RAM 0.5 GB, volume 0.5 GB, 1 replica, เครดิต $1/เดือน
-อย่าตั้ง replica มากกว่า 1 (volume ใช้หลาย replica ไม่ได้)
+> **Free:** RAM 0.5 GB, volume 0.5 GB, 1 replica, เครดิต $1/เดือน
+> อย่าตั้ง replica มากกว่า 1 (volume ใช้หลาย replica ไม่ได้)
 
 ---
 
 ## 3. Supabase — บัญชี + เครดิต
 
 1. สร้าง project ใหม่ (region ใกล้ผู้ใช้ เช่น Singapore)
-2. เปิด **SQL Editor** → วางทั้งไฟล์ `site/supabase/schema.sql` → Run
+2. **SQL Editor** → วางทั้งไฟล์ `site/supabase/schema.sql` → Run
 3. **Authentication → Providers → Email** เปิดไว้
    - ช่วงทดสอบแนะนำปิด “Confirm email” เพื่อสมัครแล้วเข้าได้ทันที
    - ถ้าเปิด confirm: ผู้ใช้ต้องกดลิงก์ในอีเมลก่อน
@@ -99,7 +99,9 @@ Railway จะ build เองใน Docker
 4. (ทางเลือก) Credit packs: 3 one-time prices $5/$19/$59
 5. Developers → API keys → เก็บ `Secret key` (`sk_test_...`)
 
-`STRIPE_PRICE_IDS` = `price_monthly,price_annual` (เรียง monthly ก่อน)
+```
+STRIPE_PRICE_IDS = price_monthly,price_annual
+```
 
 ---
 
@@ -110,40 +112,24 @@ Railway จะ build เองใน Docker
 ```bash
 npm i -g wrangler
 wrangler login
-```
-
-### 5.1 Billing / license worker
-
-```bash
 cd site
 
-# สร้าง KV สำหรับ license/OAuth
 wrangler kv namespace create LICENSES
-# คัดลอก id ไปใส่ site/wrangler.license.toml ช่อง id
+# คัดลอก id ไปใสet site/wrangler.license.toml ช่อง id
 
 wrangler deploy --config wrangler.license.toml
 
 wrangler secret put LICENSE_PRIVATE_KEY --config wrangler.license.toml
 #   วางเนื้อหาไฟล์ keys/license-private.pem ทั้งก้อน
 wrangler secret put STRIPE_SECRET_KEY --config wrangler.license.toml
-wrangler secret put STRIPE_WEBHOOK_SECRET --config wrangler.license.toml
-#   ยังไม่มีก็ข้ามไปก่อน แล้วกลับมาตอนข้อ 7
 wrangler secret put STRIPE_PRICE_IDS --config wrangler.license.toml
 wrangler secret put SUPABASE_URL --config wrangler.license.toml
 wrangler secret put SUPABASE_SERVICE_KEY --config wrangler.license.toml
 wrangler secret put RESEND_API_KEY --config wrangler.license.toml
 #   optional: อีเมลส่ง key
-# SITE_ORIGIN ไม่ต้องใช้ secret: แก้ใน site/wrangler.license.toml
-#   [vars] SITE_ORIGIN = "https://stockcash.pages.dev"
-#   แล้ว deploy ซ้ำ
-```
+wrangler secret put SITE_ORIGIN --config wrangler.license.toml
+#   เช่น https://stockcash.pages.dev (ยังไม่มีโดเมนก็ใช้ pages.dev)
 
-เก็บ `API_WORKER_URL` = URL ที่ wrangler แสดง เช่น
-`https://stockcash-license.<your-subdomain>.workers.dev`
-
-### 5.2 Gateway
-
-```bash
 wrangler kv namespace create LIMITS
 # ใส่ id ใน site/wrangler.gateway.toml
 
@@ -156,26 +142,29 @@ wrangler secret put MCP_BACKEND_URL --config wrangler.gateway.toml
 #   = https://<railway-domain>/mcp
 wrangler secret put MCP_INTERNAL_TOKEN --config wrangler.gateway.toml
 #   ตัวเดียวกับ Railway
+
+# แก้ SITE_ORIGIN ใน wrangler.gateway.toml ให้เป็น URL เว็บ
+# แล้ว deploy ซ้ำ
 ```
 
-แก้ `SITE_ORIGIN` ใน `site/wrangler.gateway.toml` ให้เป็น URL เว็บ
-แล้ว deploy ซ้ำ
-
-เก็บ `MCP_GATEWAY_URL` = `https://<worker>.workers.dev/mcp`
+เก็บ `API_WORKER_URL` = URL ที่ wrangler แสดง เช่น
+`https://stockcash-license.<your-subdomain>.workers.dev`
 
 ---
 
 ## 6. เว็บ (Cloudflare Pages)
 
 1. แก้ `site/config.js`:
-   ```js
-   window.STOCKCASH_CONFIG = {
-     SUPABASE_URL: "https://xxxx.supabase.co",
-     SUPABASE_ANON_KEY: "eyJ...",
-     WORKER_URL: "https://stockcash-license.<...>.workers.dev",
-     MCP_URL: "https://stockcash-mcp-gateway.<...>.workers.dev/mcp",
-   };
-   ```
+
+```js
+window.STOCKCASH_CONFIG = {
+  SUPABASE_URL: "https://xxxx.supabase.co",
+  SUPABASE_ANON_KEY: "eyJ...",
+  WORKER_URL: "https://stockcash-license.<...>.workers.dev",
+  MCP_URL: "https://stockcash-mcp-gateway.<...>.workers.dev/mcp",
+};
+```
+
 2. Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git**
 3. เลือก repo
    - Build command: **ว่าง**
@@ -187,7 +176,9 @@ wrangler secret put MCP_INTERNAL_TOKEN --config wrangler.gateway.toml
 ## 7. Stripe webhook
 
 1. Stripe → Developers → **Webhooks → Add endpoint**
-   `https://<license-worker-url>/webhook`
+   ```
+   https://<license-worker-url>/webhook
+   ```
 2. Events:
    - `checkout.session.completed`
    - `invoice.paid`
@@ -197,7 +188,6 @@ wrangler secret put MCP_INTERNAL_TOKEN --config wrangler.gateway.toml
    ```bash
    wrangler secret put STRIPE_WEBHOOK_SECRET --config wrangler.license.toml
    ```
-4. ทดสอบด้วยบัตร `4242 4242 4242 4242`, วันในอนาคต, CVC อะไรก็ได้
 
 ---
 
@@ -207,22 +197,23 @@ wrangler secret put MCP_INTERNAL_TOKEN --config wrangler.gateway.toml
 2. ต้องเห็น **API key** + **MCP URL**
 3. ติดตั้งใน Claude Code:
    ```bash
-   claude mcp add --transport http stockcash <MCP_GATEWAY_URL> \
+   claude mcp add --transport http stockcash <MCP_URL> \
      --header "Authorization: Bearer <API_KEY>"
    ```
 4. เรียก `demo_report` → ต้องได้รายงาน
-5. กด Upgrade → จ่ายบัตรทดสอบ → กลับ dashboard ต้องเป็น Pro + credits 1,000
-6. เรียก `portfolio_digest` → ต้องผ่าน (Free จะโดนบล็อก)
-7. ตรวจ `license {}` → ต้องเห็น hosted plan
+5. กด Upgrade → จ่ายบัตรทดสอบ `4242 4242 4242 4242`
+6. กลับ dashboard → ต้องเป็น Pro + credits 1,000
+7. เรียก `portfolio_digest` → ต้องผ่าน (Free จะโดนบล็อก)
+8. ตรวจ `license {}` → ต้องเห็น hosted plan
 
 ---
 
 ## 9. (ภายหลัง) ผูกโดเมน
 
-1. ซื้อโดเมนที่ Cloudflare Registrar
+1. ซื้อโดเมนที่ Porkbun
 2. Pages → Custom domain → `yourdomain.com`
 3. Worker gateway → Settings → Domains & Routes → `mcp.yourdomain.com`
-4. Worker license → `api.yourdomain.com`
+4. License worker → `api.yourdomain.com`
 5. แก้ค่าเหล่านี้เป็นโดเมนจริงแล้ว deploy ซ้ำ:
    - `site/config.js` (`WORKER_URL`, `MCP_URL`)
    - `wrangler.gateway.toml` `SITE_ORIGIN`
@@ -234,16 +225,14 @@ wrangler secret put MCP_INTERNAL_TOKEN --config wrangler.gateway.toml
 
 ## ปัญหาที่เจอบ่อย
 
-| อาการ | สาเหตุ/แก้ |
-| --- | --- |
-| Railway `/health` ไม่ขึ้น | ยัง build ไม่เสร็จ หรือ service ไม่ได้ listen `$PORT` (ดีไฟล์ Dockerfile ใช้ `$PORT` แล้ว) |
-| 401 จาก gateway | API key ผิด/ถูก rotate หรือลืม `Authorization: Bearer` |
+| อาการ | แก้ |
+|---|---|
+| Railway `/health` ไม่ขึ้น | build ยังไม่เสร็จ หรือ ดู logs |
+| 401 จาก gateway | key ผิด/ถูก rotate หรือลืม `Authorization: Bearer` |
 | 402 not enough credits | Free 20 เครดิตหมด หรือ Pro ยังไม่ sync — ดู dashboard |
-| 403/บล็อก portfolio | Free plan ไม่มี feature นี้ |
-| webhook ไม่ทำงาน | Secret ผิด, URL ผิด, หรือยังไม่ redeploy; ดู Stripe → Webhooks → attempts |
 | ปุ่ม Upgrade เงียบ | ยังไม่ตั้ง `WORKER_URL` ใน `site/config.js` หรือ `STRIPE_SECRET_KEY` ใน worker |
 | snapshot หายหลัง deploy | ไม่ได้ mount volume ที่ `/data` หรือ `STOCKCASH_HOME` ไม่ใช่ `/data` |
-| OAuth Claude web ไม่ผ่าน | ตรวจ `SUPABASE_ANON_KEY` ใน gateway + redirect URL ของ client |
+| webhook ไม่ทำงาน | secret/URL ผิด — ดู Stripe attempts |
 
 ---
 

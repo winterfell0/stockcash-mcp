@@ -58,7 +58,7 @@ create or replace function public.ensure_api_key()
 returns text
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   uid uuid := auth.uid();
@@ -93,7 +93,7 @@ create or replace function public.rotate_api_key()
 returns text
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   uid uuid := auth.uid();

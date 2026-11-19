@@ -1,4 +1,4 @@
-/* Dashboard: Supabase session, plan, credits, API key and install snippets. */
+/* Dashboard: Supabase session, plan, analyses, API key and install snippets. */
 (function () {
   "use strict";
 
@@ -92,7 +92,7 @@
 
     profile = profileResult.data || {
       plan: "free",
-      credits_total: 20,
+      credits_total: 5,
       credits_used: 0,
       period_end: null,
       stripe_customer_id: null,
@@ -126,18 +126,22 @@
         : "Pro purchases include a local key, emailed and mirrored here.";
     }
 
-    const total = profile.credits_total || 0;
+    const isPro = profile.plan === "pro";
+    const total = isPro ? null : 5;
     const used = profile.credits_used || 0;
-    const left = Math.max(0, total - used);
-    const pct = total > 0 ? Math.round((left / total) * 100) : 0;
+    const left = isPro ? null : Math.max(0, total - used);
+    const pct = isPro ? 100 : total > 0 ? Math.round((left / total) * 100) : 0;
 
-    setText("[data-plan-name]", profile.plan === "pro" ? "Pro — $19 / month" : "Free");
+    setText("[data-plan-name]", isPro ? "Pro — $19 / month" : "Free");
     const badge = document.querySelector("[data-plan-badge]");
     if (badge) {
       badge.textContent = profile.plan === "pro" ? "PRO" : "FREE";
       badge.className = profile.plan === "pro" ? "badge ok" : "badge free";
     }
-    setText("[data-credit-text]", `${left} of ${total} credits left`);
+    setText(
+      "[data-credit-text]",
+      isPro ? "Unlimited analyses" : `${left} of ${total} analyses left this month`,
+    );
     const bar = document.querySelector("[data-credit-bar]");
     if (bar) bar.style.width = Math.max(4, pct) + "%";
     setText(
@@ -157,7 +161,7 @@
       tbody.innerHTML = usage.data
         .map((row) => {
           const when = new Date(row.created_at).toISOString().slice(0, 16).replace("T", " ");
-          return `<tr><td>${when}</td><td><code>${row.tool}</code></td><td>${row.credits}</td></tr>`;
+          return `<tr><td>${when}</td><td><code>${row.tool}</code></td><td>${row.credits > 0 ? "1 analysis" : "free"}</td></tr>`;
         })
         .join("");
     }

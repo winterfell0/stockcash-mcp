@@ -10,6 +10,7 @@
   <meta property="og:type" content="website" />
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="demo.css" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -84,6 +85,102 @@
       </div>
     </div>
 
+    <section class="section" id="demo">
+      <div class="wrap">
+        <div class="eyebrow">See it work</div>
+        <h2 class="mb-2">Ask in plain words. Get a cash plan.</h2>
+        <p class="lead mb-3">Nothing to learn. Point your agent at the two CSV exports you already download, and it answers with the money — not a chart to interpret.</p>
+      </div>
+
+      <div class="scd-shell" data-scd>
+        <div class="scd-window">
+          <div class="scd-bar">
+            <div class="scd-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="scd-title">Claude · stockcash MCP</div>
+            <div class="scd-live"><b></b>Connected</div>
+          </div>
+
+          <div class="scd-body">
+            <div class="scd-user">
+              <span class="scd-ghost" aria-hidden="true">How much cash is stuck in my stock? I exported inventory.csv and orders.csv.</span>
+              <span class="scd-live-text" data-scd-prompt></span>
+            </div>
+
+            <div class="scd-card scd-item" data-scd-step data-hold="150">
+              <div class="scd-card-head">
+                <div class="scd-agent"><span class="scd-mark">sc</span>stockcash</div>
+                <span class="scd-pill">4 tools</span>
+              </div>
+              <div class="scd-tools">
+                <div class="scd-tool scd-item" data-scd-step data-hold="560">
+                  <span class="scd-check">✓</span>
+                  <span>
+                    <span class="scd-tool-name">validate_exports</span>
+                    <span class="scd-tool-note">2 files · 1,240 rows · 0 errors</span>
+                  </span>
+                </div>
+                <div class="scd-tool scd-item" data-scd-step data-hold="560">
+                  <span class="scd-check">✓</span>
+                  <span>
+                    <span class="scd-tool-name">analyze_inventory</span>
+                    <span class="scd-tool-note">$75,124 tied in stock</span>
+                  </span>
+                </div>
+                <div class="scd-tool scd-item" data-scd-step data-hold="560">
+                  <span class="scd-check">✓</span>
+                  <span>
+                    <span class="scd-tool-name">dead_stock_report</span>
+                    <span class="scd-tool-note">2 dead · 3 slow SKUs</span>
+                  </span>
+                </div>
+                <div class="scd-tool scd-item" data-scd-step data-hold="700">
+                  <span class="scd-check">✓</span>
+                  <span>
+                    <span class="scd-tool-name">reorder_plan</span>
+                    <span class="scd-tool-note">2 urgent · $26,551 needed</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <p class="scd-answer scd-item" data-scd-step data-hold="700">
+              Found <strong>$75,124</strong> tied up in stock. Five SKUs are dead or slowing — a
+              markdown ladder frees <span class="scd-money">$7,200</span> without selling below cost,
+              and two reorders are urgent before the next buy.
+            </p>
+
+            <div class="scd-item" data-scd-step data-hold="900">
+              <table class="scd-table">
+                <thead>
+                  <tr><th>SKU</th><th>Signal</th><th>Action</th><th>Cash</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>FT-208</td><td>96d no sale</td><td class="scd-act">Markdown 25%</td><td class="scd-cash">$2,100</td></tr>
+                  <tr><td>HM-102</td><td>71d no sale</td><td class="scd-act">Bundle deal</td><td class="scd-cash">$1,840</td></tr>
+                  <tr><td>GL-441</td><td>62d · 9 left</td><td class="scd-act">Markdown 15%</td><td class="scd-cash">$3,260</td></tr>
+                </tbody>
+              </table>
+              <div class="scd-more">+ 16 more SKUs in the full report</div>
+            </div>
+
+            <div class="scd-final scd-item" data-scd-step data-hold="400">
+              <span>Net cash plan</span>
+              <b>+$95,721</b>
+            </div>
+          </div>
+
+          <div class="scd-foot">
+            <span class="scd-hint" data-scd-credits>Unlimited</span>
+            <div class="scd-controls">
+              <button class="scd-btn" type="button" data-scd-replay>Replay</button>
+              <button class="scd-btn" type="button" data-scd-toggle>Pause</button>
+            </div>
+          </div>
+        </div>
+        <p class="small dim mt-2" style="text-align:center">Deterministic math on your own exports — the model never guesses a number.</p>
+      </div>
+    </section>
+
     <section class="section">
       <div class="wrap">
         <div class="eyebrow">Who it is for</div>
@@ -141,17 +238,17 @@
         <h2 class="mb-3">13 tools. One server.</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Tool</th><th>What it answers</th><th>Credits</th></tr></thead>
+            <thead><tr><th>Tool</th><th>What it answers</th><th>Counts as</th></tr></thead>
             <tbody>
-              <tr><td><code>analyze_inventory</code></td><td>Where is my cash stuck, and what do I do this week?</td><td>2</td></tr>
-              <tr><td><code>cash_summary</code></td><td>How much cash is tied, in one screen?</td><td>1</td></tr>
-              <tr><td><code>dead_stock_report</code></td><td>What is not selling, and how deep can I discount?</td><td>2</td></tr>
-              <tr><td><code>reorder_plan</code></td><td>What do I buy, when, and with how much cash?</td><td>2</td></tr>
-              <tr><td><code>bundle_ideas</code></td><td>How do I clear dead stock without giving it away?</td><td>2</td></tr>
-              <tr><td><code>trend_report</code></td><td>What just stopped selling? What is recovering?</td><td>1</td></tr>
-              <tr><td><code>snapshot</code> · <code>weekly_digest</code></td><td>What changed since last week?</td><td>1 · 3</td></tr>
-              <tr><td><code>portfolio_digest</code></td><td>Every store in one table.</td><td>5</td></tr>
-              <tr><td><code>validate_exports</code> · <code>demo_report</code> · <code>license</code></td><td>First run, no files, plan status.</td><td>0</td></tr>
+              <tr><td><code>analyze_inventory</code></td><td>Where is my cash stuck, and what do I do this week?</td><td>1 analysis</td></tr>
+              <tr><td><code>cash_summary</code></td><td>How much cash is tied, in one screen?</td><td>1 analysis</td></tr>
+              <tr><td><code>dead_stock_report</code></td><td>What is not selling, and how deep can I discount?</td><td>1 analysis</td></tr>
+              <tr><td><code>reorder_plan</code></td><td>What do I buy, when, and with how much cash?</td><td>1 analysis</td></tr>
+              <tr><td><code>bundle_ideas</code></td><td>How do I clear dead stock without giving it away?</td><td>1 analysis</td></tr>
+              <tr><td><code>trend_report</code></td><td>What just stopped selling? What is recovering?</td><td>1 analysis</td></tr>
+              <tr><td><code>snapshot</code> · <code>weekly_digest</code></td><td>What changed since last week?</td><td>1 analysis</td></tr>
+              <tr><td><code>portfolio_digest</code></td><td>Every store in one table.</td><td>1 analysis</td></tr>
+              <tr><td><code>validate_exports</code> · <code>demo_report</code> · <code>license</code></td><td>First run, no files, plan status.</td><td>free</td></tr>
             </tbody>
           </table>
         </div>
@@ -202,8 +299,8 @@ claude mcp add --transport http stockcash \
         <div class="eyebrow">One plan</div>
         <div class="hero-grid" style="gap:2.5rem;align-items:center">
           <div>
-            <h2 class="mb-2">Free to try.<br />$19 when it remembers.</h2>
-            <p class="lead mb-3">The paid boundary is state. Static reports are free on up to 50 SKUs. Pro adds snapshots, the weekly digest, the portfolio view, unlimited SKUs and 1,000 credits a month.</p>
+            <h2 class="mb-2">5 free analyses.<br />Then $19, unlimited.</h2>
+            <p class="lead mb-3">Five full analyses a month are free — enough to find real money in your own file. Pro removes every limit: unlimited analyses, unlimited SKUs, unlimited stores, snapshots, the weekly digest and the portfolio view, for $19 a month.</p>
             <div class="hero-cta">
               <a class="btn btn-primary" href="pricing.html">See what Pro includes</a>
               <a class="btn" href="dashboard.html">Open your dashboard</a>
@@ -211,8 +308,8 @@ claude mcp add --transport http stockcash \
           </div>
           <div class="panel">
             <div class="panel-body">
-<span class="k">free</span>     <span class="v">20 credits · 50 SKUs · 1 store</span>
-<span class="k">pro</span>      <span class="a">$19/mo · 1,000 credits · unlimited</span>
+<span class="k">free</span>     <span class="v">5 analyses/mo · 50 SKUs · 1 store</span>
+<span class="k">pro</span>      <span class="a">$19/mo · unlimited analyses · everything</span>
 <span class="k">gap</span>      <span class="v">snapshots · digest · portfolio</span>
 <span class="k">hosted</span>   <span class="v">mcp.yourdomain.com · key metered</span>
 <span class="k">local</span>    <span class="v">signed key · verified offline</span>
@@ -227,11 +324,11 @@ claude mcp add --transport http stockcash \
         <div class="eyebrow">FAQ</div>
         <h2 class="mb-3">Questions sellers ask.</h2>
         <details class="faq"><summary>Who is this for?</summary><p>Small Amazon FBA and Shopify / DTC sellers doing roughly $10k–$250k a month with 100–1,500 SKUs, plus agencies and VAs running several stores. It is built for people who buy inventory 30–60 days ahead and feel the cash gap. It is not for dropshippers or teams needing ERP/3PL integration.</p></details>
-        <details class="faq"><summary>Do you get access to my store or data?</summary><p>Local mode: no. The server reads CSVs you point it at and makes zero network calls; profiles and snapshots stay in <code>~/.stockcash-mcp/</code>. Hosted mode: your CSVs are sent over TLS to the hosted endpoint so it can answer, and the gateway meters credits. Choose local if the data must never leave your machine.</p></details>
+        <details class="faq"><summary>Do you get access to my store or data?</summary><p>Local mode: no. The server reads CSVs you point it at and makes zero network calls; profiles and snapshots stay in <code>~/.stockcash-mcp/</code>. Hosted mode: your CSVs are sent over TLS to the hosted endpoint so it can answer, and the gateway counts analyses for Free users. Choose local if the data must never leave your machine.</p></details>
         <details class="faq"><summary>Which platforms work?</summary><p>Any export with SKU, quantity, cost and price: Amazon, Shopify, Etsy, WooCommerce, Walmart, TikTok Shop or a spreadsheet. Aliases like <code>seller_sku</code>, <code>MSKU</code>, <code>ASIN</code>, <code>AFN Fulfillable Quantity</code> and <code>cogs</code> are detected.</p></details>
-        <details class="faq"><summary>What is a credit?</summary><p>One successful tool call. Quick calls cost 1, reports 2, a weekly digest 3, a portfolio digest 5. <code>demo_report</code>, <code>validate_exports</code>, <code>store_profile</code> and <code>license</code> are free. Failed calls cost nothing.</p></details>
+        <details class="faq"><summary>What counts as an analysis?</summary><p>One successful question answered. <code>validate_exports</code>, <code>license</code>, <code>demo_report</code> and <code>store_profile</code> are always free. A file that fails to parse, or a call that errors, costs nothing. Free includes 5 a month; Pro is unlimited.</p></details>
         <details class="faq"><summary>Do I need an account?</summary><p>Only for the hosted URL. Sign up, copy the API key, paste one endpoint. The local build needs no account: a signed license key is verified offline and works without a login.</p></details>
-        <details class="faq"><summary>Hosted or local — which should I pick?</summary><p>Hosted is a one-line install and metered server-side, so it is the easiest path and works from any machine. Local is a single binary on your machine, makes zero network calls, and is the right choice if exports must never leave your infrastructure. Both run the same 13 tools.</p></details>
+        <details class="faq"><summary>Hosted or local — which should I pick?</summary><p>Hosted is a one-line install and works from any machine, so it is the easiest path and works from any machine. Local is a single binary on your machine, makes zero network calls, and is the right choice if exports must never leave your infrastructure. Both run the same 13 tools.</p></details>
         <details class="faq"><summary>Does it model price elasticity?</summary><p>No, and the report says so. It shows the markdown ladder and the lift you would need. You step one tier at a time and re-run.</p></details>
       </div>
     </section>
@@ -256,7 +353,7 @@ claude mcp add --transport http stockcash \
           <p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers. Built by a solo developer.</p>
         </div>
         <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
-        <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Credits</a><a href="docs.html#privacy">Privacy</a></div></div>
+        <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Analyses</a><a href="docs.html#privacy">Privacy</a></div></div>
         <div><h4>Company</h4><div class="footer-links"><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.dev">Contact</a><a href="docs.html#license">Licensing</a></div></div>
       </div>
       <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span>Local mode: no data leaves your machine · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span></div>
@@ -264,5 +361,6 @@ claude mcp add --transport http stockcash \
   </footer>
 
   <script src="app.js"></script>
+  <script src="demo.js" defer></script>
 </body>
 </html>
