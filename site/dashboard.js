@@ -101,8 +101,8 @@
     const keyResult = await supabase.rpc("ensure_api_key");
     apiKey = keyResult.data || "";
     setValue("[data-api-key]", apiKey || "—");
-    setValue("[data-mcp-url]", config.MCP_URL || "https://mcp.yourdomain.com/mcp");
-    if (apiKey) installSnippets(apiKey, config.MCP_URL || "https://mcp.yourdomain.com/mcp");
+    setValue("[data-mcp-url]", config.MCP_URL || "https://mcp.stockcash.bond/mcp");
+    if (apiKey) installSnippets(apiKey, config.MCP_URL || "https://mcp.stockcash.bond/mcp");
 
     // Local (stdio) license mirrors the Pro purchase. RLS limits this to the
     // signed-in email, so one customer can never read another key.
@@ -174,7 +174,7 @@
     if (result.error) return toast(result.error.message, true);
     apiKey = result.data || "";
     setValue("[data-api-key]", apiKey);
-    installSnippets(apiKey, config.MCP_URL || "https://mcp.yourdomain.com/mcp");
+    installSnippets(apiKey, config.MCP_URL || "https://mcp.stockcash.bond/mcp");
     toast("New key generated.");
   });
 

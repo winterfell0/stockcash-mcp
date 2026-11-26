@@ -538,24 +538,32 @@ export function formatBriefReport(analysis: Analysis): string {
 /* -------------------------------------------------------------------------- */
 
 export function downsideScenario(analysis: Analysis, scenarioPct: number): string {
-  const { totals, plan, currency, settings, markdownPlan, reorderPlan } = analysis;
+  const { totals, plan, currency, skus, settings } = analysis;
 
-  // Apply scenario: reduce velocity by scenarioPct
-  const factor = 1 - scenarioPct / 100;
-  const newDeadCash = Math.round(totals.deadCash);
-  const newSlowCash = Math.round(totals.slowCash * factor);
-  const newOverstockCash = Math.round(totals.overstockCash * factor);
+  // A proper stress test: if velocity drops, days of cover increase
+  // => more SKUs become slow/overstock/dead => more cash trapped
+  // Recovery ceiling drops because harder to sell at markdowns
+  // Reorder capital may change (less velocity = longer cover needed)
+
+  const velocityFactor = 1 - scenarioPct / 100;
+  const coverFactor = 1 / velocityFactor; // inverse: slower sales = more days of cover
+
+  // Re-estimate sluggish cash: dead stays same, slow/overstock grow by cover factor
+  const newDeadCash = totals.deadCash;
+  const newSlowCash = Math.round(totals.slowCash * coverFactor);
+  const newOverstockCash = Math.round(totals.overstockCash * coverFactor);
   const newSluggishCash = newDeadCash + newSlowCash + newOverstockCash;
 
-  // Recalculate recovery ceiling with slower velocity
-  // (simplified: just scale the recovery ceiling)
-  const newRecoveryCeiling = Math.round(plan.recoveryCeiling * factor);
+  // Recovery ceiling drops: at same markdown tiers, slower velocity = less likely to clear
+  // We estimate by applying velocity factor to the recovery
+  const newRecoveryCeiling = Math.round(plan.recoveryCeiling * velocityFactor);
 
-  // Recalculate reorder plan - slower velocity means fewer reorders needed
-  const newReorderCapital = Math.round(plan.reorderCapital * factor);
+  // Reorder capital: with slower velocity, days of cover increase, so reorder point moves
+  // For simplicity, scale by cover factor (more stock needed to cover longer)
+  const newReorderCapital = Math.round(plan.reorderCapital * coverFactor);
 
   // Aged-inventory deadline check
-  const agedInSkus = analysis.skus.filter((s) => s.daysSinceLastSale !== null && s.daysSinceLastSale >= 270);
+  const agedInSkus = skus.filter((s) => s.daysSinceLastSale !== null && s.daysSinceLastSale >= 270);
   const agedInLines = agedInSkus.map((s) => {
     const days = s.daysSinceLastSale!;
     return `${s.sku}: ${days}d since last sale${days >= 271 ? ' — PAST 271d threshold ($5.45/cu ft)' : ' — approaching 271d threshold'}`;
@@ -566,16 +574,16 @@ export function downsideScenario(analysis: Analysis, scenarioPct: number): strin
     ``,
     `| Metric | Current | If sales slow ${scenarioPct}% |`,
     `| --- | --- | --- |`,
-    `| Sluggish cash | ${money(totals.sluggishCash, currency)} | ${money(newSluggishCash, currency)} |`,
-    `| Recovery ceiling | ${money(plan.recoveryCeiling, currency)} | ${money(newRecoveryCeiling, currency)} |`,
+    `| Sluggish cash (dead+slow+overstock) | ${money(totals.sluggishCash, currency)} | ${money(newSluggishCash, currency)} |`,
+    `| Recovery ceiling (net of fees) | ${money(plan.recoveryCeiling, currency)} | ${money(newRecoveryCeiling, currency)} |`,
     `| Reorder capital | ${money(plan.reorderCapital, currency)} | ${money(newReorderCapital, currency)} |`,
-    `| Net cash plan | ${money(plan.netCashPlan, currency)} | ${money(newRecoveryCeiling - newReorderCapital, currency)} |`,
+    `| Net cash plan (recovered − reorder) | ${money(plan.netCashPlan, currency)} | ${money(newRecoveryCeiling - newReorderCapital, currency)} |`,
     ``,
     agedInLines.length > 0
       ? `**Aged-inventory deadline watch:**\n${agedInLines.join('\n')}`
       : `No SKUs approaching the 271-day aged-inventory threshold.`,
     ``,
-    `> Use \`scenarioPct\` parameter to test different slowdowns. This is a stress test, not a forecast.`,
+    `> Stress test only — not a forecast. Assumes markdown tiers and fees unchanged.`,
   ].join('\n');
 }
 
@@ -699,8 +707,21 @@ export function formatCashSummary(analysis: Analysis): string {
 }
 
 export function formatPortfolioDigest(analysis: Analysis): string {
-  // Reuse the format from format-history.ts but add recovery receipt
-  return formatFullReport(analysis);
+  // This is called per-store by the portfolio_digest tool which aggregates results.
+  // Here we just return a compact summary suitable for the per-store row.
+  const { totals, plan, currency, skus } = analysis;
+  const dead = skus.filter((s) => s.status === 'dead').length;
+  const slow = skus.filter((s) => s.status === 'slow').length;
+  const overstock = skus.filter((s) => s.status === 'overstock').length;
+  const topAction = plan.recoveryCeiling > 0
+    ? `Markdown ${money(plan.recoveryCeiling, currency)} recoverable`
+    : plan.reorderCapital > 0
+      ? `Reorder ${money(plan.reorderCapital, currency)}`
+      : 'No action needed';
+
+  return [
+    `| store | ${money(totals.cashTied, currency)} | ${money(totals.deadCash, currency)} | ${dead} | ${slow} | ${overstock} | ${money(plan.recoveryCeiling, currency)} | ${money(plan.reorderCapital, currency)} | ${money(plan.netCashPlan, currency)} | ${topAction} |`,
+  ].join('\n');
 }
 
 export function formatJson(analysis: Analysis): string {

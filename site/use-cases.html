@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Use cases — stockcash</title>
+  <meta name="description" content="Real workflows for Amazon FBA and Shopify sellers: find dead stock, plan reorders, build markdown ladders, bundle slow movers, and track weekly changes." />
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <div class="nav-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="docs.html">Docs</a>
+        <a href="use-cases.html" class="active">Use cases</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="upload.html">Try free</a>
+        <a href="dashboard.html">Account</a>
+        <a href="login.html">Sign in</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-sm btn-primary" href="signup.html">Start free</a>
+        <button class="nav-toggle" aria-label="Menu" data-menu-toggle>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="wrap mobile-menu" data-menu><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="use-cases.html">Use cases</a><a href="calculator.html">Calculator</a><a href="upload.html">Try free</a><a href="dashboard.html">Account</a><a href="login.html">Sign in</a></div>
+  </nav>
+
+  <main id="main">
+    <section class="hero reveal" style="padding-bottom:3rem">
+      <div class="wrap narrow">
+        <img class="page-mark" src="assets/logo-mark.svg" alt="" width="52" height="52" />
+        <div class="eyebrow">Use cases</div>
+        <h1 style="margin-bottom:0.9rem">Workflows sellers run every week.</h1>
+        <p class="lead">Each card maps to a tool. Pick the one that matches your question — the agent calls the right tool and returns the decision.</p>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="wrap">
+        <div class="grid grid-2 reveal-stagger" style="gap:1.5rem">
+
+          <!-- Card 1: dead_stock_report - Glassmorphism -->
+          <article class="card-glass" style="display:flex;flex-direction:column;height:100%;padding:1.5rem">
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem">
+              <span class="badge-dot success">DS</span>
+              <div>
+                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">Find dead stock & markdown ladder</h2>
+                <p class="small dim mb-0"><code>dead_stock_report</code> — What is not selling, and how deep can I discount?</p>
+              </div>
+            </div>
+            <p class="small" style="color:var(--muted);flex:1">You have SKUs that haven't sold in 60+ days. You need to know which ones are truly dead vs. just slow, the exact break-even discount for each, and a stepwise ladder (20% → 25% → 30% → bundle → removal) so you never sell below cost.</p>
+            <div class="callout" style="margin-top:1rem;font-size:0.8rem">
+              <strong>Prompt:</strong> "Which SKUs are dead and what markdown ladder frees the most cash without selling below cost?"
+            </div>
+            <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+              <a class="btn btn-sm btn-gradient" href="upload.html"><span>Try it</span></a>
+              <a class="btn btn-sm btn-magnetic" href="docs.html#tools">Read docs</a>
+            </div>
+          </article>
+
+          <!-- Card 2: reorder_plan - Glassmorphism -->
+          <article class="card-glass" style="display:flex;flex-direction:column;height:100%;padding:1.5rem">
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem">
+              <span class="badge-dot success">RO</span>
+              <div>
+                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">Plan reorders with cash budget</h2>
+                <p class="small dim mb-0"><code>reorder_plan</code> — What do I buy, when, and with how much cash?</p>
+              </div>
+            </div>
+            <p class="small" style="color:var(--muted);flex:1">You know velocity and lead time. You need the exact reorder quantity per SKU, capped by your available cash. The tool applies your budget across SKUs by priority, marks deferred rows, and shows the net cash impact before you commit to the next buy.</p>
+            <div class="callout" style="margin-top:1rem;font-size:0.8rem">
+              <strong>Prompt:</strong> "I have $50k for restock. What do I order, when, and which SKUs get deferred?"
+            </div>
+            <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+              <a class="btn btn-sm btn-gradient" href="upload.html"><span>Try it</span></a>
+              <a class="btn btn-sm btn-magnetic" href="docs.html#tools">Read docs</a>
+            </div>
+          </article>
+
+          <!-- Card 3: analyze_inventory - Glassmorphism -->
+          <article class="card-glass" style="display:flex;flex-direction:column;height:100%;padding:1.5rem">
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem">
+              <span class="badge-dot success">AI</span>
+              <div>
+                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">Full cash decision in one call</h2>
+                <p class="small dim mb-0"><code>analyze_inventory</code> — Where is my cash stuck, and what do I do this week?</p>
+              </div>
+            </div>
+            <p class="small" style="color:var(--muted);flex:1">The composite tool. Returns cash tied, status breakdown (out/low/healthy/slow/overstock/dead), markdown ladder, urgent reorders, bundle ideas, and the net cash plan — all in one answer. The recommended weekly starting point.</p>
+            <div class="callout" style="margin-top:1rem;font-size:0.8rem">
+              <strong>Prompt:</strong> "Where is my cash stuck and what should I do this week? I have inventory.csv and orders.csv."
+            </div>
+            <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+              <a class="btn btn-sm btn-gradient" href="upload.html"><span>Try it</span></a>
+              <a class="btn btn-sm btn-magnetic" href="docs.html#tools">Read docs</a>
+            </div>
+          </article>
+
+          <!-- Card 4: bundle_ideas - Glassmorphism -->
+          <article class="card-glass" style="display:flex;flex-direction:column;height:100%;padding:1.5rem">
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem">
+              <span class="badge-dot success">BI</span>
+              <div>
+                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">Bundle dead stock with best sellers</h2>
+                <p class="small dim mb-0"><code>bundle_ideas</code> — How do I clear dead stock without giving it away?</p>
+              </div>
+            </div>
+            <p class="small" style="color:var(--muted);flex:1">Dead SKUs sit next to fast movers. The tool pairs them by capacity: min(dead units on hand, partner units sold in window). Shows the bundle price, the cash recovered, and the lift needed vs. selling dead stock alone.</p>
+            <div class="callout" style="margin-top:1rem;font-size:0.8rem">
+              <strong>Prompt:</strong> "What bundle deals can I run to clear FT-208 and HM-102 using my best sellers?"
+            </div>
+            <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+              <a class="btn btn-sm btn-gradient" href="upload.html"><span>Try it</span></a>
+              <a class="btn btn-sm btn-magnetic" href="docs.html#tools">Read docs</a>
+            </div>
+          </article>
+
+          <!-- Card 5: weekly_digest / portfolio_digest - Glassmorphism -->
+          <article class="card-glass" style="display:flex;flex-direction:column;height:100%;padding:1.5rem">
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem">
+              <span class="badge-dot success">WD</span>
+              <div>
+                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">Track what changed since last week</h2>
+                <p class="small dim mb-0"><code>weekly_digest</code> / <code>portfolio_digest</code> — What just stopped selling? What is recovering?</p>
+              </div>
+            </div>
+            <p class="small" style="color:var(--muted);flex:1">Separates "just stopped selling" (declining) from "dead for a year" (long-dead). Portfolio digest rolls up every store into one table: the single best move per client. Agencies run this Monday morning.</p>
+            <div class="callout" style="margin-top:1rem;font-size:0.8rem">
+              <strong>Prompt:</strong> "What changed since last week? Show me the portfolio digest across all stores."
+            </div>
+            <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+              <a class="btn btn-sm btn-gradient" href="upload.html"><span>Try it</span></a>
+              <a class="btn btn-sm btn-magnetic" href="docs.html#tools">Read docs</a>
+            </div>
+          </article>
+
+          <!-- Card 6: cash_summary (bonus - quick one-screen) - Glassmorphism -->
+          <article class="card-glass" style="display:flex;flex-direction:column;height:100%;padding:1.5rem">
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem">
+              <span class="badge-dot success">CS</span>
+              <div>
+                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">One-screen cash snapshot</h2>
+                <p class="small dim mb-0"><code>cash_summary</code> — How much cash is tied, in one screen?</p>
+              </div>
+            </div>
+            <p class="small" style="color:var(--muted);flex:1">When you just need the number. Returns cash tied, dead/slow/overstock totals, and the net cash plan in ≤12 lines. Free on both plans. Perfect for a quick Monday check before the full analysis.</p>
+            <div class="callout" style="margin-top:1rem;font-size:0.8rem">
+              <strong>Prompt:</strong> "How much cash is tied in my stock right now? Just the numbers."
+            </div>
+            <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+              <a class="btn btn-sm btn-gradient" href="upload.html"><span>Try it</span></a>
+              <a class="btn btn-sm btn-magnetic" href="docs.html#tools">Read docs</a>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Pro tip section - Glassmorphism -->
+        <div class="card-glass mt-4" style="padding:2rem">
+          <h3 style="margin:0 0 1rem">The recommended weekly loop</h3>
+          <pre class="code" style="margin:0"><span class="c"># Monday: baseline (once)</span>
+store_profile {action:"save", name:"main-store", inventoryPath:"...", ordersPath:"..."}
+snapshot      {store:"main-store"}
+
+<span class="c"># Every Monday</span>
+weekly_digest {store:"main-store"}
+
+<span class="c"># When you need a decision</span>
+analyze_inventory {store:"main-store", windowDays:90}
+
+<span class="c"># Agencies: portfolio view</span>
+portfolio_digest {}</pre>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section center reveal" style="text-align:center">
+      <div class="wrap narrow">
+        <h2 class="mb-2">Pick a workflow. Get the decision.</h2>
+        <p class="lead center mb-3">Start with the free tier — 5 analyses a month, no card required.</p>
+        <div class="hero-cta" style="justify-content:center">
+          <a class="btn btn-gradient btn-magnetic" href="signup.html"><span>Start free</span></a>
+          <a class="btn btn-magnetic" href="upload.html">Try without signup</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a><p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers.</p></div>
+        <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="use-cases.html">Use cases</a><a href="calculator.html">Calculator</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
+        <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Analyses</a><a href="docs.html#privacy">Privacy</a></div></div>
+        <div><h4>Company</h4><div class="footer-links"><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.dev">Contact</a><a href="docs.html#license">Licensing</a></div></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

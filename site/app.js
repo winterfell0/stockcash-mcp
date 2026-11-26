@@ -166,4 +166,60 @@
       toast("Preview: plan would fall back to Free when the period ends.");
     });
   });
+
+  /* ---------- scroll reveal animations ---------- */
+  var revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+
+  document.querySelectorAll(".reveal").forEach(function (el) {
+    revealObserver.observe(el);
+  });
+  document.querySelectorAll(".reveal-stagger").forEach(function (el) {
+    revealObserver.observe(el);
+  });
+
+  /* ---------- calculator KPI cards stagger ---------- */
+  var calcObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        var cards = entry.target.querySelectorAll(".kpi-card");
+        cards.forEach(function (card, i) {
+          setTimeout(function () { card.classList.add("animate-in"); }, i * 80);
+        });
+        var rows = entry.target.querySelectorAll("#ladder-rows tr");
+        rows.forEach(function (row, i) {
+          setTimeout(function () { row.classList.add("animate-in"); }, 200 + i * 60);
+        });
+        calcObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll("#results").forEach(function (el) {
+    calcObserver.observe(el);
+  });
+
+  /* ---------- feature list stagger ---------- */
+  var featureObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        var items = entry.target.querySelectorAll(".feature-list li");
+        items.forEach(function (item, i) {
+          setTimeout(function () {
+            item.style.opacity = "1";
+            item.style.transform = "translateX(0)";
+          }, i * 60);
+        });
+        featureObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll(".plan-side").forEach(function (el) {
+    featureObserver.observe(el);
+  });
 })();

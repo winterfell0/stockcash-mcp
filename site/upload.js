@@ -299,15 +299,63 @@
     }
   });
 
+  // Load golden fixtures as sample data
+  async function loadGoldenFixtures() {
+    try {
+      const [invRes, ordRes] = await Promise.all([
+        fetch("../examples/golden-inventory.csv"),
+        fetch("../examples/golden-orders.csv")
+      ]);
+      if (!invRes.ok || !ordRes.ok) throw new Error("Failed to load golden fixtures");
+      const invText = await invRes.text();
+      const ordText = await ordRes.text();
+      return { inventory: invText, orders: ordText };
+    } catch (e) {
+      // Fallback to demo_report tool if fixtures not accessible
+      return null;
+    }
+  }
+
   sampleBtn.addEventListener("click", async () => {
     clearError();
     setLoading(true);
     const apiKey = apiKeyInput.value.trim() || undefined;
     try {
-      const result = await runReport("demo", "demo_report", "full", "markdown", apiKey);
+      // Try loading golden fixtures first
+      const fixtures = await loadGoldenFixtures();
+      let datasetIdResult;
+      if (fixtures) {
+        datasetIdResult = await uploadFiles(
+          new Blob([fixtures.inventory], { type: "text/csv" }),
+          new Blob([fixtures.orders], { type: "text/csv" }),
+          apiKey
+        );
+      } else {
+        // Fallback to demo_report
+        const result = await runReport("demo", "demo_report", "full", "markdown", apiKey);
+        reportContent.innerHTML = renderMarkdown(result.report);
+        reportWrap.hidden = false;
+        datasetId = "demo";
+        setLoading(false);
+        return;
+      }
+
+      const result = await runReport(datasetIdResult, "cash_summary", "full", "markdown", apiKey);
       reportContent.innerHTML = renderMarkdown(result.report);
       reportWrap.hidden = false;
-      datasetId = "demo";
+      datasetId = datasetIdResult;
+
+      // Save to localStorage
+      const list = loadDatasetList();
+      list.unshift({
+        token: datasetIdResult,
+        invName: "golden-inventory.csv",
+        ordName: "golden-orders.csv",
+        date: new Date().toLocaleDateString(),
+      });
+      if (list.length > 10) list.length = 10;
+      saveDatasetList(list);
+      renderDatasetList();
     } catch (e) {
       showError(e.message);
     } finally {

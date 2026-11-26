@@ -29,7 +29,9 @@
     "license:issue": "tsx scripts/issue-license.ts",
     "site": "python3 -m http.server 4173 --directory site",
     "smoke:hosted": "node scripts/smoke-hosted.mjs",
-    "smoke:gateway": "node scripts/smoke-gateway.mjs"
+    "smoke:gateway": "node scripts/smoke-gateway.mjs",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler dev"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -38,7 +40,8 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "wrangler": "^4.168.0"
   },
   "engines": {
     "node": ">=20"

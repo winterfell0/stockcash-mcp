@@ -32,7 +32,7 @@ Every number is derived from your own rows with a formula you can check by hand.
 ## Install
 
 ```bash
-git clone <your-repo> stockcash-mcp
+git clone https://github.com/winterfell0/stockcash-mcp.git stockcash-mcp
 cd stockcash-mcp
 npm install
 npm run build
@@ -87,54 +87,22 @@ node dist/index.js --http --port 8787
 npm run demo          # prints a full report on a built-in demo store
 ```
 
-Or call the `demo_report` tool from your client. It can also write
-`demo-inventory.csv` and `demo-orders.csv` to a folder you choose, so you can
-run the real CSV path immediately.
-
 ---
 
 ## Tools
 
 | Tool | Use it when the seller asks |
 | --- | --- |
-| `analyze_inventory` | "Where is my cash stuck?" / full report |
 | `cash_summary` | "How much cash is in my inventory?" (one screen) |
 | `dead_stock_report` | "What isn't selling, and what should I discount?" |
 | `reorder_plan` | "What do I reorder, and how much cash do I need?" |
-| `bundle_ideas` | "How do I clear dead stock without giving it away?" |
-| `trend_report` | "What just stopped selling? What is recovering?" (no history needed) |
-| `store_profile` | "Remember this store so I don't paste paths every time" |
-| `snapshot` | "Save this run and tell me what changed" |
 | `weekly_digest` | "Give me Monday's one-page update" (saves a snapshot by default) |
-| `portfolio_digest` | "Show me every store at once" (multi-store) |
-| `license` | "What plan am I on? Activate my key" |
-| `validate_exports` | "It says a column is missing" / first run |
-| `demo_report` | "Show me what this does" (no files needed) |
 
-### The part a chat window cannot do: memory
+### Memory (Pro only)
 
-`trend_report` needs nothing but the CSVs — it splits the window in half and
-compares each SKU with itself, so it can tell **"just stopped selling"** apart
-from **"dead for a year"**.
+`weekly_digest` is the weekly job — it saves a snapshot and reports what changed since the last run.
 
-`store_profile` + `snapshot` + `weekly_digest` add the part that requires state:
-
-```text
-1. store_profile {"action":"save","name":"cedar-clay",
-                  "inventoryPath":"/data/inventory.csv",
-                  "ordersPath":"/data/orders.csv"}
-2. snapshot       {"store":"cedar-clay"}      → baseline
-3. weekly_digest  {"store":"cedar-clay"}      → "since last week: ..."
-```
-
-Profiles and snapshots are plain JSON under `~/.stockcash-mcp/` (override with
-`STOCKCASH_HOME`). Nothing leaves the machine, and `store_profile
-{"action":"delete","name":"cedar-clay","purgeHistory":true}` removes both.
-
-`portfolio_digest` puts every saved store in one table — cash tied, dead cash,
-dead SKUs, newly-dead count, change since that store's last snapshot, reorder
-capital and net plan — plus the single best move per store. Money is never summed
-across currencies.
+Pro features (snapshots, digests, profiles) are internal state. They live in `~/.stockcash-mcp/` for local builds, or in your Supabase account for hosted. Nothing leaves your machine or account.
 
 Every report accepts `format: "json"` for the full structured analysis, plus
 settings overrides (`windowDays`, `deadDays`, `leadTimeDays`, `markdownTiers`,
@@ -151,16 +119,16 @@ Data can be passed as **text** (`inventoryCsv`, `ordersCsv`) or as **file paths*
 The published product installs from a single endpoint:
 
 ```
-https://mcp.yourdomain.com/mcp
+https://mcp.stockcash.bond/mcp
 Authorization: Bearer sc_live_...
 ```
 
 ```
-claude mcp add --transport http stockcash https://mcp.yourdomain.com/mcp \
+claude mcp add --transport http stockcash https://mcp.stockcash.bond/mcp \
   --header "Authorization: Bearer sc_live_..."
 ```
 
-The hosted gateway authenticates the key, charges credits in Supabase, and
+The hosted gateway authenticates the key, meters analyses in Supabase, and
 forwards to the MCP backend; the backend refuses direct traffic without the
 internal token. Signup, sign-in, the API key and usage live in the dashboard.
 Local stdio with an offline license key still works for anyone who prefers it.
@@ -171,23 +139,17 @@ Deployment pieces live in `site/`: `mcp-gateway.js`, `license-worker.js`,
 Railway volume mounted at `/data`. You need one domain; `mcp.` and `api.` subdomains
 are free.
 
-## Plans, credits and activation
-
-Static analysis is free. The paid boundary is **state**: snapshots, digests and
-multi-store views.
+## Plans and activation
 
 | | Free | Pro |
 | --- | --- | --- |
-| Price | $0 | $19/mo (reg. $29) |
-| Credits / period | 20 | 1,000 |
-| SKUs | 50 | unlimited |
+| Price | $0 | $19/mo |
+| Analyses / month | 5 | unlimited |
+| SKUs | top 50 by cash tied | unlimited |
 | Store profiles | 1 | unlimited |
-| Snapshot + weekly digest | — | ✓ |
-| Portfolio digest | — | ✓ |
+| Weekly digest | — | ✓ |
 
-Credits: 1 for a quick call, 2 for a report, 3 for a weekly digest, 5 for a
-portfolio digest. `demo_report`, `validate_exports`, `store_profile` and
-`license` are free. Only successful calls are charged.
+Only successful calls are charged. The 4 core tools are always available.
 
 A license is a signed key, verified **offline** — no billing API is called at
 runtime. Stripe handles checkout, invoices and tax; our webhook signs the key.
@@ -198,7 +160,7 @@ Activate it once:
 ```
 
 or set `STOCKCASH_LICENSE` in the server environment. `license {}` shows the
-plan, credits, limits and period end. See the website in `site/` for the
+plan, limits and period end. See the website in `site/` for the
 pricing/docs pages and the payment-webhook worker that issues keys
 automatically.
 
@@ -236,7 +198,7 @@ duplicated order rows (same order id, SKU, date, units and revenue) are counted
 once. Inbound units are subtracted from reorder quantities, so a second purchase
 order is never recommended for stock already on its way.
 
-Not sure? Call `validate_exports` with the two files — it prints detected
+Not sure? The server auto-validates on every run — it prints detected
 columns, missing fields, parsed row counts, and SKUs that appear in orders but
 not in inventory.
 
@@ -360,7 +322,7 @@ A weekly digest looks like this:
 npm run typecheck     # tsc --noEmit
 npm test              # node:test via tsx (75 tests)
 npm run build         # dist/
-npm run smoke         # end-to-end stdio client against dist/ (13 tools)
+npm run smoke         # end-to-end stdio client against dist/ (4 tools)
 npm run smoke:hosted  # hosted headers, per-user state, plan gates
 npm run smoke:gateway # gateway OAuth, credits, refunds, limits
 npm run demo          # full report on demo data
@@ -379,7 +341,7 @@ src/
   money.ts          currency formatting
   demo.ts           deterministic demo store (32 SKUs)
   license.ts        offline license keys, plans, credits, local ledger
-  tools.ts          13 MCP tool definitions
+  tools.ts          4 MCP tool definitions
   server.ts         McpServer wiring
 site/               static landing, pricing, docs, account preview + worker
   index.ts          stdio / HTTP entry point

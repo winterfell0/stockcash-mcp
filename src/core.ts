@@ -76,6 +76,8 @@ export function resolveSettings(overrides: Partial<Settings> = {}): Settings {
   const cash = merged.availableCash;
   merged.availableCash = cash === null || !Number.isFinite(cash) ? null : Math.max(0, cash);
 
+  merged.feePct = bounded(merged.feePct ?? 0, 0, 0, 0.5);
+
   return merged;
 }
 
@@ -524,19 +526,22 @@ function buildMarkdownPlan(skus: SkuMetrics[], settings: Settings): MarkdownRow[
     (sku) => sku.status === 'dead' || sku.status === 'slow' || sku.status === 'overstock',
   );
 
+  const feeMultiplier = 1 - (settings.feePct ?? 0);
+
   return candidates
     .sort((a, b) => b.cashTied - a.cashTied)
     .map((sku) => {
       const unitsPerDayNeeded = sku.onHand / settings.targetClearDays;
       const tiers: MarkdownTier[] = settings.markdownTiers.map((discount) => {
-        const unitRevenue = round2(sku.price * (1 - discount));
-        const grossProfitPerUnit = round2(unitRevenue - sku.unitCost);
-        const revenueIfCleared = round2(sku.onHand * unitRevenue);
+        const unitRevenueGross = round2(sku.price * (1 - discount));
+        const unitRevenueNet = round2(unitRevenueGross * feeMultiplier);
+        const grossProfitPerUnit = round2(unitRevenueNet - sku.unitCost);
+        const revenueIfCleared = round2(sku.onHand * unitRevenueNet);
         return {
           discount,
-          unitRevenue,
+          unitRevenue: unitRevenueNet,
           grossProfitPerUnit,
-          belowCost: sku.unitCost > 0 ? unitRevenue < sku.unitCost : false,
+          belowCost: sku.unitCost > 0 ? unitRevenueNet < sku.unitCost : false,
           revenueIfCleared,
           profitVsCostIfCleared: round2(revenueIfCleared - sku.cashTied),
           unitsPerDayNeeded: round2(unitsPerDayNeeded),
@@ -683,19 +688,22 @@ function buildBundles(skus: SkuMetrics[], settings: Settings): BundleIdea[] {
       .sort((a, b) => b.score - a.score)
       .slice(0, settings.maxBundlePartners);
 
+    const feeMultiplier = 1 - (settings.feePct ?? 0);
+
     for (const { partner, sameCategory } of ranked) {
       const listSum = deadSku.price + partner.price;
       if (listSum <= 0) continue;
 
-      const bundlePrice = round2(listSum * (1 - settings.bundleDiscount));
+      const bundlePriceGross = round2(listSum * (1 - settings.bundleDiscount));
+      const bundlePriceNet = round2(bundlePriceGross * feeMultiplier);
       const bundleGrossProfit = round2(
-        bundlePrice - deadSku.unitCost - partner.unitCost,
+        bundlePriceNet - deadSku.unitCost - partner.unitCost,
       );
       const bundleCapacity = Math.min(deadSku.onHand, Math.floor(partner.unitsSold));
       if (bundleCapacity <= 0) continue;
 
       const deadShare = deadSku.price / listSum;
-      const cashUnlockable = round2(bundleCapacity * bundlePrice * deadShare);
+      const cashUnlockable = round2(bundleCapacity * bundlePriceNet * deadShare);
 
       bundles.push({
         deadSku: deadSku.sku,
@@ -706,7 +714,7 @@ function buildBundles(skus: SkuMetrics[], settings: Settings): BundleIdea[] {
         partnerTitle: partner.title,
         partnerUnitsSold: partner.unitsSold,
         bundleCapacity,
-        bundlePrice,
+        bundlePrice: bundlePriceNet,
         bundleGrossProfit,
         cashUnlockable,
         sameCategory,

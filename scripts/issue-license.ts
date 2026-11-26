@@ -54,9 +54,10 @@ async function main(): Promise<void> {
   }
 
   const now = Date.now();
+  const planCredits = PLANS[plan].monthlyAnalyses ?? 0;
   const credits = Number.isFinite(Number(creditsArg))
     ? Number(creditsArg)
-    : PLANS[plan].monthlyCredits + (Number.isFinite(topup) ? topup : 0);
+    : planCredits + (Number.isFinite(topup) ? topup : 0);
 
   const payload: LicensePayload = {
     v: 1,

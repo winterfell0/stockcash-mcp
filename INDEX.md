@@ -1,7 +1,7 @@
 # INDEX — stockcash-mcp
 
-**สถานะล่าสุด:** 2026-11-20 · **version:** 0.7.0 (S1 เสร็จ · กำลังเข้าสู่ S2)
-**สรุปสั้น:** S1 **เสร็จสิ้นและ LIVE แล้ว** — Parser รับ tab/semicolon/pipe · Pricing เป็น Free 5 analyses/mo + Pro $19 ไม่จำกัด (ไม่มี credit เหลือบนเว็บ) · Gateway รองรับ `?key=` bridge + refund failed calls + uptime cron · Resend domain verified · Workers/Pages/Railway ตัว production ทุกตัว · ผลิตภัณฑ์พร้อมขายเบื้องต้น · **กำลังจะเริ่ม S2 (Recovery Receipt + provenance + 4 visible tools)**
+**สถานะล่าสุด:** 2026-11-20 · **version:** 0.7.0 (S1/S2/S3 **เสร็จ · Live production** · S4 **in progress**)
+**สรุปสั้น:** **S1-S3 เสร็จสิ้นและ LIVE แล้ว** — S1: Parser auto-delimiter + Free/Pro pricing + Gateway + uptime · S2: Recovery Receipt + Provenance + 4 visible tools + downside/aged-inventory · S3: **Web upload page (upload.html) + COGS memory (Shopify `Cost per item`, Amazon `variant_sku`) + datasetId flow + guest 5/day limit + Privacy update** · ทุกตัว production บน Railway/Workers/Pages · **S4: Landing/Marketing assets (Spectre anatomy) — in progress**
 
 ---
 
@@ -10,13 +10,13 @@
 | สปรินต์ | ธีม | สถานะ | เกณฑ์ผ่าน |
 |---|---|---|---|
 | **S1** (สัปดาห์ 1) | **ขายได้ทางเทคนิค** | ✅ **เสร็จ 2026-11-19** | Amazon `.txt` ผ่าน · ไม่มีคำว่า credit · ฟรีครั้งที่ 6 ถูกปฏิเสธชัด (HTTP 402) · จ่ายแล้วมีเมลใน 10 วิ · ระบบล่มมีคนรู้ |
-| **S2** (สัปดาห์ 2) | **เห็นคุณค่าใน 1 หน้า** | 🟡 **กำลังจะเริ่ม** | Output ≤12 บรรทัด + `detail:"full"` · 4 tools visible · Recovery Receipt · Provenance ทุกตัวเลข · ladder + downside + aged-inventory math · `npm test` เขียว |
-| **S3** (สัปดาห์ 3) | **คนไม่เทคนิคใช้ได้** | ⬜ รอ S2 | Upload page + `datasetId` · ร้านตัวอย่างไม่สมัคร · COGS memory (Shopify auto-read `Cost per item`) · Privacy Policy ใหม่ |
-| **S4** (สัปดาห์ 4) | **ที่ให้การตลาดยิง** | ⬜ รอ S3 | Landing ตาม Spectre anatomy (hero + demo artifact + Connect 30s + walkthrough + founding price) · Docs sidebar + FAQ + Use cases + Calculator SEO + Golden fixtures |
+| **S2** (สัปดาห์ 2) | **เห็นคุณค่าใน 1 หน้า** | ✅ **เสร็จ 2026-11-19** (commit `55adeaa`) | Output ≤12 บรรทัด + `detail:"full"` · 4 tools visible · Recovery Receipt · Provenance ทุกตัวเลข · ladder + downside + aged-inventory math · `npm test` 85/85 เขียว |
+| **S3** (สัปดาห์ 3) | **คนไม่เทคนิคใช้ได้** | ✅ **เสร็จ 2026-11-20** | **Upload page live** (`https://stockcash.bond/upload.html`) · Drop 2 CSVs → cash numbers < 5 นาที · `datasetId` flow · Guest 5/day · COGS fallback (Shopify `cost_per_item`, `item_cost` + Amazon `variant_sku`) · `npm test` 98/98 เขียว |
+| **S4** (สัปดาห์ 4) | **ที่ให้การตลาดยิง** | 🟡 **In progress** | Landing ตาม Spectre anatomy (hero + demo artifact + Connect 30s + walkthrough + founding price) · Docs sidebar + FAQ + Use cases + Calculator SEO + Golden fixtures |
 
 ---
 
-## 2. สิ่งที่ LIVE และทำงานจริง (S1 complete)
+## 2. สิ่งที่ LIVE และทำงานจริง (S1-S3 complete)
 
 ### Core fixes
 - **Parser**: `parseCsv()` auto-detect `\t` `;` `|` `,` + Excel `sep=X` · `delimiterHint()` เปลี่ยนเป็น auto-fix แทนบอกให้แปลงเอง
@@ -24,6 +24,7 @@
 - **Gateway** (`site/mcp-gateway.js`): Pro ไม่ charge · `?key=` bridge · failed call ไม่นับครั้ง · rate limit 120/min · cron `*/5 * * * *` uptime alert → `petchag7@gmail.com`
 - **Email**: Resend domain `stockcash.bond` **verified** (4 DNS records) · test email delivered
 - **Security**: Exposed API key หมุนใหม่ (SHA-256, show once) · GitHub + Cloudflare token หมุนใหม่แล้ว (เก่าต้อง revoke)
+- **S3**: Upload page (`upload.html`) + `/api/upload` + `/api/report` + `/api/dataset/delete` · Guest 5/day via KV · dataset auto-expire 30 days · COGS fallback (Shopify `cost_per_item`/`item_cost` + Amazon `variant_sku`)
 
 ### Deployed & verified
 | Component | URL | Status |
@@ -32,6 +33,10 @@
 | License Worker | `https://api.stockcash.bond` | ✅ health 200, Stripe webhook OK |
 | Pages Site | `https://stockcash.bond` | ✅ new copy live (no "credit") |
 | Railway Backend | `https://stockcash-mcp-production.up.railway.app` | ✅ builds from GitHub `main` |
+| **Upload Page (S3)** | `https://stockcash.bond/upload.html` | ✅ drag-drop → cash numbers < 5 min |
+| **API /api/upload** | `https://mcp.stockcash.bond/api/upload` | ✅ accepts CSV, returns datasetId |
+| **API /api/report** | `https://mcp.stockcash.bond/api/report` | ✅ returns cash_summary/dead_stock/reorder |
+| **API /api/dataset/delete** | `https://mcp.stockcash.bond/api/dataset/delete` | ✅ guest + authenticated |
 
 ### Production QA (all green)
 - `tools/list` → 13 tools
@@ -39,6 +44,10 @@
 - `?key=` bridge → works
 - Free 6th call → HTTP 402 with upgrade message
 - Failed call → refund verified (credits_used unchanged)
+- **S3: Upload page** → drop Amazon TSV + Shopify CSV → cash numbers < 5 min
+- **S3: Guest flow** → 5 analyses/day limit via KV, dataset auto-expire 30 days
+- **S3: COGS fallback** → Shopify `cost_per_item`/`item_cost` + Amazon `variant_sku` auto-detected
+- **Tests**: `npm test` 98/98 pass · `npm run typecheck` clean · `npm run build` clean
 
 ---
 
@@ -64,18 +73,21 @@
 
 ---
 
-## 5. ถัดไป — S2 (เริ่มตอนนี้)
+## 5. ถัดไป — S4 (Landing/Marketing — In Progress)
 
-**เป้าหมาย:** 1 call = 1 หน้า = 1 การตัดสินใจ + เงินที่ได้คืน · ทุกตัวเลขตรวจย้อนได้
+**เป้าหมาย:** Spectre anatomy landing + Use cases + Calculator SEO + Golden fixtures
 
-| ไฟล์ | งาน |
-|---|---|
-| `src/format.ts` | Recovery Receipt block (เงินจม → ทำอะไร → ได้คืน → เหลือบนโต๊ะ) · Provenance (สมมติฐาน + บรรทัดคำนวณ + แถวที่ตัดออก) · Output contract ≤12 บรรทัด + `detail:"full"` |
-| `src/core.ts` | เงินคืนต่อขั้น ladder (20/25/30% → bundle → removal) · Downside scenario (`scenarioPct`) · Aged-inventory deadline math (วันที่ 14 cut-off, $5.45/cu ft) |
-| `src/tools.ts` | 4 tools visible (`cash_summary`, `dead_stock_report`, `reorder_plan`, `portfolio_digest`) · Description ใหม่: มีชื่อไฟล์ + ตัวเลขเงิน + ใช้เมื่อไหร่ |
-| `tests/` | Update tests ให้ผ่าน output ใหม่ |
+| ไฟล์ | งาน | สถานะ |
+|---|---|---|
+| `site/index.html` | Spectre anatomy: 6 blocks (Hero + URL box, Demo artifact, 6 benefits, Connect 30s, Video, Walkthrough 4 steps + all tools grouped) | ✅ Done |
+| `site/use-cases.html` | 5 cards (dead_stock_report, reorder_plan, analyze_inventory, bundle_ideas, weekly/portfolio_digest) — topic = tool name for SEO | ✅ Done |
+| `site/calculator.html` | Single-SKU calculator: cash tied, break-even, reorder qty, markdown ladder — client-side, no server | ✅ Done |
+| `examples/golden-inventory.csv` + `golden-orders.csv` | Golden fixtures: 18 SKUs with dead/slow/overstock/healthy mix — for demo + tests | ✅ Done |
+| `site/upload.js` | Load golden fixtures as sample data (fallback to demo_report) | ✅ Done |
+| `site/demo.js` | Artifact download button (markdown ladder CSV) | ⬜ Pending |
+| **Deploy** | `npx wrangler pages deploy site --project-name stockcash` | ⬜ Needs CLOUDFLARE_API_TOKEN |
 
-**เกณฑ์ S2 done:** `npm test` เขียว · 5 manual cases ผ่าน (Amazon TSV, Shopify CSV, broken file, big store, small store)
+**เกณฑ์ S4 done:** All pages live on `stockcash.bond` · Demo artifact downloads CSV · Calculator works offline · Golden fixtures load on upload page
 
 ---
 
@@ -90,23 +102,29 @@
 
 ```
 src/
-  csv.ts           parser (auto delimiter) + aliases + dates/numbers + returns + dedup
-  core.ts          สูตรทั้งหมด + status/trend + plan/budget + ladder + downside + aged-inventory
+  csv.ts           parser (auto delimiter) + aliases (Shopify variant_sku, cost_per_item) + dates/numbers + returns + dedup
+  core.ts          สูตรทั้งหมด + status/trend + plan/budget + ladder + downside + aged-inventory + unitCostFallback
   license.ts       plans (Free 5 / Pro unlimited), analysisCost, consumeAnalyses, Ed25519
   format.ts        รายงาน markdown + Recovery Receipt + provenance + 12-line contract
-  tools.ts         13 MCP tools (4 visible) + metering wrapper (analysis-based)
+  tools.ts         13 MCP tools (4 visible) + metering wrapper (analysis-based) + datasetId branch
+  datasets.ts      (NEW S3) load/delete/purge datasets via Supabase REST
   index.ts         stdio / HTTP entry + internal token
 site/
-  index.html       hero + demo (artifact) + connect 30s + walkthrough + pricing
+  index.html       Hero + URL box + Demo artifact + 6 benefits + Connect 30s + Video + Walkthrough 4 steps + all tools grouped
   pricing.html     Free 5 / Pro unlimited + founding price + FAQ
   docs.html        sidebar + FAQ + analyses & limits table
-  upload.html      (S3) drag-drop + instant validation
-  dashboard.js     upload + "1 next task" + dataset list
-  mcp-gateway.js   API key / ?key / charge / refund / uptime cron
+  upload.html      (S3) drag-drop 2 CSVs → cash numbers < 5 min + rerun buttons + demo data
+  upload.js        (NEW S3) client logic: upload, report, delete, session, localStorage + golden fixtures
+  dashboard.js     upload + "1 next task" + dataset list + ensure_api_key pattern
+  mcp-gateway.js   API key / ?key / charge / refund / uptime cron + /api/* routes + purge expired
   license-worker.js  Stripe → license key + email (key + receipt + 3 steps)
   config.js        SUPABASE_URL, ANON_KEY, WORKER_URL, MCP_URL (real values)
-tests/             85 tests (csv, core, format, license, hosted) — all green
-keys/railway.env   secrets (chmod 600, gitignored)
+  use-cases.html   (S4) 5 cards, topic = tool name for SEO + teaches tool selection
+  calculator.html  (S4) Single-SKU calculator: cash tied, break-even, reorder, markdown ladder
+examples/
+  golden-inventory.csv   (S4) 18 SKUs: dead, slow, overstock, healthy, out of stock
+  golden-orders.csv      (S4) 90 days of orders matching golden inventory
+tests/             98 tests (csv, core, format, license, hosted, datasets) — all green
 ```
 
 ---
@@ -115,7 +133,7 @@ keys/railway.env   secrets (chmod 600, gitignored)
 
 ```bash
 npm run typecheck        # tsc --noEmit
-npm test                 # 85 tests (node --import tsx --test tests/*.test.ts)
+npm test                 # 98 tests (node --import tsx --test tests/*.test.ts)
 npm run build            # tsc
 node --check site/*.js   # syntax check worker/site JS
 ```

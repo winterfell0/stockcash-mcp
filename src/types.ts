@@ -315,6 +315,8 @@ export type Settings = {
   availableCash: number | null;
   /** Fallback unit cost for SKUs missing cost data. null = disabled. */
   unitCostFallback: number | null;
+  /** Marketplace fee percentage (e.g., 0.15 for 15% Amazon referral + FBA fees). Applied to recovery revenue. Default 0 for backward compatibility. */
+  feePct: number;
 };
 
 export type AnalyzeInput = {

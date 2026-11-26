@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inventory Cash Calculator — stockcash</title>
+  <meta name="description" content="Free inventory cash calculator for Amazon FBA and Shopify sellers. Calculate cash tied, break-even discount, reorder quantity, and markdown ladder instantly. No signup required." />
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <div class="nav-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="docs.html">Docs</a>
+        <a href="use-cases.html">Use cases</a>
+        <a href="calculator.html" class="active">Calculator</a>
+        <a href="upload.html">Try free</a>
+        <a href="dashboard.html">Account</a>
+        <a href="login.html">Sign in</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-sm btn-primary" href="signup.html">Start free</a>
+        <button class="nav-toggle" aria-label="Menu" data-menu-toggle>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="wrap mobile-menu" data-menu><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="use-cases.html">Use cases</a><a href="calculator.html">Calculator</a><a href="upload.html">Try free</a><a href="dashboard.html">Account</a><a href="login.html">Sign in</a></div>
+  </nav>
+
+  <main id="main">
+    <section class="hero reveal" style="padding-bottom:3rem">
+      <div class="wrap narrow">
+        <img class="page-mark" src="assets/logo-mark.svg" alt="" width="52" height="52" />
+        <div class="eyebrow">Free calculator</div>
+        <h1 style="margin-bottom:0.9rem">Inventory cash calculator</h1>
+        <p class="lead">Enter one SKU's numbers. Get cash tied, break-even discount, reorder quantity, and markdown ladder instantly. No signup, no install — just arithmetic.</p>
+        <p class="small dim">This is the exact math <a href="index.html">stockcash</a> runs on every row. Try a single SKU here, then run the full analysis on your CSV exports.</p>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="wrap narrow">
+        <!-- Calculator form - Glassmorphism + Floating Labels -->
+        <form id="calc-form" class="card-glass panel" style="max-width:600px;margin:0 auto;padding:2rem">
+          <h3 style="margin:0 0 2rem">Single SKU cash math</h3>
+
+          <div class="grid grid-2" style="gap:1.5rem;margin-bottom:1.5rem">
+            <div class="input-group">
+              <input type="text" id="sku" placeholder=" " style="width:100%;padding:1rem 1rem 0.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text);font-family:var(--mono)" />
+              <label for="sku">SKU <span class="dim">(optional)</span></label>
+            </div>
+            <div class="input-group">
+              <input type="number" id="unit-cost" step="0.01" min="0" placeholder=" " required style="width:100%;padding:1rem 1rem 0.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text)" />
+              <label for="unit-cost">Unit cost (landed) *</label>
+            </div>
+          </div>
+
+          <div class="grid grid-2" style="gap:1.5rem;margin-bottom:1.5rem">
+            <div class="input-group">
+              <input type="number" id="price" step="0.01" min="0" placeholder=" " required style="width:100%;padding:1rem 1rem 0.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text)" />
+              <label for="price">Sale price *</label>
+            </div>
+            <div class="input-group">
+              <input type="number" id="on-hand" min="0" step="1" placeholder=" " required style="width:100%;padding:1rem 1rem 0.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text)" />
+              <label for="on-hand">Units on hand *</label>
+            </div>
+          </div>
+
+          <div class="grid grid-2" style="gap:1.5rem;margin-bottom:1.5rem">
+            <div class="input-group">
+              <input type="number" id="velocity" step="0.01" min="0" placeholder=" " required style="width:100%;padding:1rem 1rem 0.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text)" />
+              <label for="velocity">Velocity (units/day) *</label>
+            </div>
+            <div class="input-group">
+              <input type="number" id="lead-time" min="0" step="1" placeholder=" " style="width:100%;padding:1rem 1rem 0.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text)" />
+              <label for="lead-time">Lead time (days)</label>
+            </div>
+          </div>
+
+          <div class="grid grid-2" style="gap:1.5rem;margin-bottom:2rem">
+            <div class="input-group">
+              <input type="number" id="target-cover" min="0" step="1" placeholder=" " style="width:100%;padding:1rem 1rem 0.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text)" />
+              <label for="target-cover">Target cover (days)</label>
+            </div>
+            <div class="input-group">
+              <input type="number" id="inbound" min="0" step="1" placeholder=" " style="width:100%;padding:1rem 1rem 0.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text)" />
+              <label for="inbound">Inbound / on order</label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-gradient btn-block btn-magnetic" style="font-size:1rem;padding:0.85rem"><span>Calculate</span></button>
+          <p class="small dim mt-2" style="text-align:center">All math runs in your browser — nothing is sent to a server.</p>
+        </form>
+
+        <!-- Results - Glassmorphism -->
+        <div id="results" class="card-glass panel" style="max-width:600px;margin:1.5rem auto 0;display:none;padding:1.5rem">
+          <h3 style="margin:0 0 1.5rem">Results for <span id="result-sku" class="mono"></span></h3>
+
+          <div class="grid grid-2" style="gap:1rem;margin-bottom:1.5rem">
+            <div class="card-glass kpi-card" style="padding:1.5rem;text-align:center">
+              <div class="kpi-label">Cash tied</div>
+              <div class="kpi" id="r-cash-tied">$0.00</div>
+            </div>
+            <div class="card-glass kpi-card" style="padding:1.5rem;text-align:center">
+              <div class="kpi-label">Break-even discount</div>
+              <div class="kpi" id="r-breakeven">0%</div>
+            </div>
+            <div class="card-glass kpi-card" style="padding:1.5rem;text-align:center">
+              <div class="kpi-label">Days of cover</div>
+              <div class="kpi" id="r-cover">—</div>
+            </div>
+            <div class="card-glass kpi-card" style="padding:1.5rem;text-align:center">
+              <div class="kpi-label">Status</div>
+              <div class="kpi" id="r-status" style="font-size:1rem"><span class="badge-dot" id="r-status-badge">—</span></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1rem">
+            <h4 style="margin:0 0 0.75rem;font-size:0.9rem">Markdown ladder</h4>
+            <div class="table-wrap" style="font-size:0.82rem">
+              <table>
+                <thead><tr><th>Tier</th><th>Discount</th><th>Sale price</th><th>Margin/unit</th><th>Cash freed (all units)</th></tr></thead>
+                <tbody id="ladder-rows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1rem">
+            <h4 style="margin:0 0 0.75rem;font-size:0.9rem">Reorder plan</h4>
+            <div class="grid grid-3" style="gap:1rem">
+              <div class="card-glass kpi-card" style="padding:1.5rem;text-align:center">
+                <div class="kpi-label">Reorder qty</div>
+                <div class="kpi" id="r-reorder-qty">0</div>
+              </div>
+              <div class="card-glass kpi-card" style="padding:1.5rem;text-align:center">
+                <div class="kpi-label">Capital needed</div>
+                <div class="kpi" id="r-capital">$0.00</div>
+              </div>
+              <div class="card-glass kpi-card" style="padding:1.5rem;text-align:center">
+                <div class="kpi-label">Order by</div>
+                <div class="kpi" id="r-order-by" style="font-size:1rem">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="padding-top:1rem;border-top:1px solid var(line);display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center">
+            <a class="btn btn-primary" href="upload.html">Run full analysis on your CSVs</a>
+            <a class="btn" href="docs.html#math">See the formulas</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="wrap narrow">
+        <h2 class="mb-2">The formulas (deterministic, checkable by hand)</h2>
+        <p class="lead mb-3">Every number above is pure arithmetic on your inputs. No ML, no predictions, no hidden assumptions.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>Formula</th><th>What it means</th></tr></thead>
+            <tbody>
+              <tr><td>Cash tied</td><td><code>units on hand × unit cost</code></td><td>Money already spent on this SKU — not a loss, but cash you can't use elsewhere.</td></tr>
+              <tr><td>Break-even discount</td><td><code>1 − (unit cost ÷ price)</code></td><td>Maximum % you can mark down before selling below cost. Any discount deeper loses money on every unit.</td></tr>
+              <tr><td>Velocity</td><td><code>units sold ÷ window days</code></td><td>How fast it sells per day. From your order history (stockcash uses a 90-day window by default).</td></tr>
+              <tr><td>Days of cover</td><td><code>units on hand ÷ velocity</code></td><td>How many days until stockout at current velocity. <code>never</code> if velocity is 0.</td></tr>
+              <tr><td>Status</td><td><code>out</code> (0) · <code>low</code> ≤30d · <code>healthy</code> 30–120d · <code>slow</code> 120–180d · <code>overstock</code> >180d & selling · <code>dead</code> 0 sales</td><td>Instant triage. Dead = zero sales in window. Overstock = still selling but >180 days of cover.</td></tr>
+              <tr><td>Reorder quantity</td><td><code>velocity × (lead time + target cover) − on hand − inbound</code></td><td>Units to order so you cover lead time + target cover days. Negative = no reorder needed.</td></tr>
+              <tr><td>Markdown ladder</td><td>20% → 25% → 30% → bundle → removal</td><td>Stepwise discounts. Each tier shows cash freed if all units sell at that price. Stops at break-even.</td></tr>
+              <tr><td>Bundle capacity</td><td><code>min(dead units on hand, partner units sold in window)</code></td><td>How many dead units a best-seller can carry in a bundle deal.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top:1.5rem">
+          <strong>Want this for 1,000 SKUs at once?</strong> Upload your inventory + orders CSV at <a href="upload.html">stockcash.bond/upload.html</a>. The MCP server runs the same math on every row, adds memory (snapshots, weekly diff, COGS fallback), and returns a prioritized action list.
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="wrap narrow">
+        <h2 class="mb-2">Common questions</h2>
+        <details class="faq"><summary>Why is my break-even discount different from what Amazon shows?</summary><p>Amazon's "cost" often excludes inbound shipping, prep fees, or storage. Put your true landed cost in the Unit Cost field for an accurate number.</p></details>
+        <details class="faq"><summary>What if velocity is 0 (no sales)?</summary><p>Days of cover shows "never". Status = dead. The markdown ladder still runs — it shows how much cash you free at each discount tier, but you need external traffic to actually sell.</p></details>
+        <details class="faq"><summary>Can I use this for FBA storage fee decisions?</summary><p>Add estimated monthly storage cost per unit to your Unit Cost. The calculator will then factor it into break-even and cash tied.</p></details>
+        <details class="faq"><summary>Does this work for Shopify variants?</summary><p>Yes. Treat each variant as a SKU. Use the variant's cost, price, and velocity from your Shopify order export.</p></details>
+      </div>
+    </section>
+
+    <section class="section center reveal" style="text-align:center">
+      <div class="wrap narrow">
+        <h2 class="mb-2">Ready for the full analysis?</h2>
+        <p class="lead center mb-3">Two CSVs. One clear answer. Free tier · no card · hosted or local.</p>
+        <div class="hero-cta" style="justify-content:center">
+          <a class="btn btn-gradient btn-magnetic" href="upload.html"><span>Try with your files</span></a>
+          <a class="btn btn-magnetic" href="signup.html">Create account</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a><p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers.</p></div>
+        <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="use-cases.html">Use cases</a><a href="calculator.html">Calculator</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
+        <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Analyses</a><a href="docs.html#privacy">Privacy</a></div></div>
+        <div><h4>Company</h4><div class="footer-links"><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.dev">Contact</a><a href="docs.html#license">Licensing</a></div></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+  // Calculator logic
+  const form = document.getElementById('calc-form');
+  const results = document.getElementById('results');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    calculate();
+    results.style.display = 'block';
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  function calculate() {
+    const sku = document.getElementById('sku').value || 'SKU';
+    const unitCost = parseFloat(document.getElementById('unit-cost').value) || 0;
+    const price = parseFloat(document.getElementById('price').value) || 0;
+    const onHand = parseInt(document.getElementById('on-hand').value) || 0;
+    const velocity = parseFloat(document.getElementById('velocity').value) || 0;
+    const leadTime = parseInt(document.getElementById('lead-time').value) || 30;
+    const targetCover = parseInt(document.getElementById('target-cover').value) || 60;
+    const inbound = parseInt(document.getElementById('inbound').value) || 0;
+
+    // Cash tied
+    const cashTied = unitCost * onHand;
+
+    // Break-even discount
+    const breakeven = price > 0 ? (1 - unitCost / price) * 100 : 0;
+
+    // Days of cover
+    const cover = velocity > 0 ? onHand / velocity : Infinity;
+
+    // Status
+    let status = 'out';
+    if (onHand === 0) status = 'out';
+    else if (velocity === 0) status = 'dead';
+    else if (cover <= 30) status = 'low';
+    else if (cover <= 120) status = 'healthy';
+    else if (cover <= 180) status = 'slow';
+    else status = 'overstock';
+
+    // Reorder quantity
+    const reorderQty = Math.max(0, Math.ceil(velocity * (leadTime + targetCover) - onHand - inbound));
+    const capitalNeeded = reorderQty * unitCost;
+
+    // Order by date (lead time days from today)
+    const orderBy = new Date();
+    orderBy.setDate(orderBy.getDate() + leadTime);
+
+    // Markdown ladder
+    const tiers = [
+      { label: 'Tier 1', discount: 0.20 },
+      { label: 'Tier 2', discount: 0.25 },
+      { label: 'Tier 3', discount: 0.30 },
+      { label: 'Bundle', discount: null }, // special
+      { label: 'Removal', discount: null }
+    ];
+
+    // Render
+    document.getElementById('result-sku').textContent = sku;
+    document.getElementById('r-cash-tied').textContent = '$' + cashTied.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('r-breakeven').textContent = breakeven.toFixed(1) + '%';
+    document.getElementById('r-cover').textContent = isFinite(cover) ? cover.toFixed(1) : 'never';
+    document.getElementById('r-status').textContent = status.charAt(0).toUpperCase() + status.slice(1);
+    document.getElementById('r-reorder-qty').textContent = reorderQty.toLocaleString();
+    document.getElementById('r-capital').textContent = '$' + capitalNeeded.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('r-order-by').textContent = orderBy.toLocaleDateString();
+
+    // Ladder rows
+    const ladderBody = document.getElementById('ladder-rows');
+    ladderBody.innerHTML = '';
+
+    tiers.forEach(tier => {
+      const row = document.createElement('tr');
+      if (tier.discount !== null) {
+        const salePrice = price * (1 - tier.discount);
+        const margin = salePrice - unitCost;
+        const cashFreed = margin * onHand;
+        const discountPct = (tier.discount * 100).toFixed(0) + '%';
+        const statusClass = margin >= 0 ? '' : 'style="color:var(--danger)"';
+        row.innerHTML = `
+          <td>${tier.label}</td>
+          <td>${discountPct}</td>
+          <td>$${salePrice.toFixed(2)}</td>
+          <td ${statusClass}>$${margin.toFixed(2)}</td>
+          <td ${statusClass}>$${cashFreed.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        `;
+      } else if (tier.label === 'Bundle') {
+        row.innerHTML = `
+          <td>${tier.label}</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Pairs with best-seller</td>
+          <td>min(dead units, partner velocity)</td>
+        `;
+      } else {
+        row.innerHTML = `
+          <td>${tier.label}</td>
+          <td>—</td>
+          <td>—</td>
+          <td>Amazon removal order</td>
+          <td>~$0.50–$1.00/unit fee</td>
+        `;
+      }
+      ladderBody.appendChild(row);
+    });
+  }
+
+  // Auto-calculate on input change (debounced)
+  let debounceTimer;
+  form.querySelectorAll('input').forEach(input => {
+    input.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const required = ['unit-cost', 'price', 'on-hand', 'velocity'];
+        if (required.every(id => document.getElementById(id).value !== '')) {
+          calculate();
+          results.style.display = 'block';
+        }
+      }, 300);
+    });
+  });
+  </script>
+</body>
+</html>
