@@ -165,6 +165,12 @@
         })
         .join("");
     }
+
+    // Show onboarding CTA for first-time users (no usage yet)
+    const onboardingCta = document.getElementById("onboarding-cta");
+    if (onboardingCta && (!usage.data || usage.data.length === 0)) {
+      onboardingCta.style.display = "block";
+    }
   }
 
   document.querySelector("[data-rotate]")?.addEventListener("click", async () => {
