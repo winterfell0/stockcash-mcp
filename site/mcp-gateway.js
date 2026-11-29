@@ -31,9 +31,9 @@ const UNMETERED_TOOLS = new Set([
 const FREE_ANALYSES = 5;
 
 const PLAN_LIMITS = {
-  free: { features: "reports,trend,json", maxSkus: "unlimited", maxStores: "1" },
+  free: { features: "reports,json", maxSkus: "unlimited", maxStores: "1" },
   pro: {
-    features: "reports,trend,snapshot,digest,portfolio,json",
+    features: "reports,reorder,digest,json",
     maxSkus: "unlimited",
     maxStores: "unlimited",
   },

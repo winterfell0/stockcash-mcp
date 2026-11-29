@@ -311,7 +311,7 @@
       const ordText = await ordRes.text();
       return { inventory: invText, orders: ordText };
     } catch (e) {
-      // Fallback to demo_report tool if fixtures not accessible
+      // Sample CSVs live in /examples; if they cannot be fetched, the caller shows an error.
       return null;
     }
   }
@@ -323,22 +323,16 @@
     try {
       // Try loading golden fixtures first
       const fixtures = await loadGoldenFixtures();
-      let datasetIdResult;
-      if (fixtures) {
-        datasetIdResult = await uploadFiles(
-          new Blob([fixtures.inventory], { type: "text/csv" }),
-          new Blob([fixtures.orders], { type: "text/csv" }),
-          apiKey
-        );
-      } else {
-        // Fallback to demo_report
-        const result = await runReport("demo", "demo_report", "full", "markdown", apiKey);
-        reportContent.innerHTML = renderMarkdown(result.report);
-        reportWrap.hidden = false;
-        datasetId = "demo";
+      if (!fixtures) {
+        showError("Could not load the sample CSVs. Upload your own inventory and orders files instead.");
         setLoading(false);
         return;
       }
+      const datasetIdResult = await uploadFiles(
+        new Blob([fixtures.inventory], { type: "text/csv" }),
+        new Blob([fixtures.orders], { type: "text/csv" }),
+        apiKey
+      );
 
       const result = await runReport(datasetIdResult, "cash_summary", "full", "markdown", apiKey);
       reportContent.innerHTML = renderMarkdown(result.report);

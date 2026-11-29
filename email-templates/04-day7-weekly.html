@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a1a; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <div style="text-align: center; margin-bottom: 30px;">
+    <img src="https://stockcash.bond/assets/logo-mark.svg" alt="stockcash" width="48" height="48" style="display: inline-block;">
+    <h1 style="margin: 10px 0 0; font-size: 24px;">stockcash — Weekly Digest</h1>
+  </div>
+
+  <p>Hi,</p>
+
+  <p>Here's what changed in your inventory this week:</p>
+
+  <div style="background: #f5f5f5; border-radius: 8px; padding: 20px; margin: 20px 0;">
+    <p style="margin: 0 0 10px;"><strong>Cash tied:</strong> ${{cash_tied}}</p>
+    <p style="margin: 0 0 10px;"><strong>Dead stock:</strong> ${{dead_cash}} ({{dead_skus}} SKUs)</p>
+    <p style="margin: 0 0 10px;"><strong>Slow/Overstock:</strong> ${{slow_cash}} / ${{overstock_cash}}</p>
+    <p style="margin: 0;"><strong>Net cash plan:</strong> <span style="color: {{net_color}};"><strong>${{net_cash}}</strong></span></p>
+  </div>
+
+  <h3>Top moves this week</h3>
+  <ul>
+    {{#each top_moves}}
+    <li>{{sku}}: {{action}} — ${{cash_impact}}</li>
+    {{/each}}
+  </ul>
+
+  <p style="text-align: center; margin: 30px 0;">
+    <a href="https://stockcash.bond/dashboard.html" style="background: #c6f24e; color: #000; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">View Full Dashboard →</a>
+  </p>
+
+  <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
+  <p style="font-size: 12px; color: #999;">This is your weekly digest (Pro feature). <a href="https://stockcash.bond/dashboard.html">Manage preferences</a>.</p>
+  <p style="font-size: 12px; color: #999;">stockcash · <a href="https://stockcash.bond">stockcash.bond</a></p>
+</body>
+</html>

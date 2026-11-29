@@ -11,6 +11,7 @@
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="demo.css" />
+  <script defer data-domain="stockcash.bond" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -67,7 +68,7 @@
 
           <!-- Demo panel (artifact preview) - Glassmorphism -->
           <div class="card-glass panel" aria-label="Example report" style="padding:0">
-            <div class="panel-head"><span>analyze_inventory</span><span>90d · USD</span></div>
+            <div class="panel-head"><span>cash_summary</span><span>90d · USD</span></div>
             <div class="panel-body">
 <span class="c"># two csv files, deterministic math</span>
 <span class="k">cash tied</span>        <span class="v">$75,124</span>
@@ -126,28 +127,21 @@
             <div class="scd-card scd-item" data-scd-step data-hold="150">
               <div class="scd-card-head">
                 <div class="scd-agent"><span class="scd-mark">sc</span>stockcash</div>
-                <span class="scd-pill">4 tools used</span>
+                <span class="scd-pill">3 tools used</span>
               </div>
               <div class="scd-tools">
                 <div class="scd-tool scd-item" data-scd-step data-hold="560">
                   <span class="scd-check">✓</span>
                   <span>
-                    <span class="scd-tool-name">validate_exports</span>
-                    <span class="scd-tool-note">2 files · 1,240 rows · 0 errors</span>
-                  </span>
-                </div>
-                <div class="scd-tool scd-item" data-scd-step data-hold="560">
-                  <span class="scd-check">✓</span>
-                  <span>
-                    <span class="scd-tool-name">analyze_inventory</span>
-                    <span class="scd-tool-note">$75,124 tied in stock</span>
+                    <span class="scd-tool-name">cash_summary</span>
+                    <span class="scd-tool-note">1,240 SKUs · $75,124 tied</span>
                   </span>
                 </div>
                 <div class="scd-tool scd-item" data-scd-step data-hold="560">
                   <span class="scd-check">✓</span>
                   <span>
                     <span class="scd-tool-name">dead_stock_report</span>
-                    <span class="scd-tool-note">2 dead · 3 slow SKUs</span>
+                    <span class="scd-tool-note">2 dead · 3 slow · $7,200 freed</span>
                   </span>
                 </div>
                 <div class="scd-tool scd-item" data-scd-step data-hold="700">
@@ -207,10 +201,10 @@
         <div class="grid grid-3 reveal-stagger">
           <div class="card-glass cell"><div class="num">01</div><h3>Two files, no integrations</h3><p>Amazon, Shopify, Etsy, Walmart — any CSV export works. No OAuth, no keys.</p></div>
           <div class="card-glass cell"><div class="num">02</div><h3>Formula on the page</h3><p>Velocity, cover, break-even, reorder qty = arithmetic on your rows. Checkable by hand.</p></div>
-          <div class="card-glass cell"><div class="num">03</div><h3>Memory a chat lacks</h3><p>Profiles, snapshots, weekly diff. Separates "just stopped" from "dead a year."</p></div>
+          <div class="card-glass cell"><div class="num">03</div><h3>Memory a chat lacks</h3><p>Saved COGS, weekly diff. Separates "just stopped" from "dead a year."</p></div>
           <div class="card-glass cell"><div class="num">04</div><h3>No Seller Central password</h3><p>No OAuth, no standing access. Local mode = zero network calls.</p></div>
           <div class="card-glass cell"><div class="num">05</div><h3>Fair metering</h3><p>Failed parse = free. Error = no charge. Free: 5/mo. Pro: $19 unlimited.</p></div>
-          <div class="card-glass cell"><div class="num">06</div><h3>History is your moat</h3><p>Amazon reports expire ~30 days. Your snapshots + COGS memory = proprietary.</p></div>
+          <div class="card-glass cell"><div class="num">06</div><h3>History is your moat</h3><p>Amazon reports expire ~30 days. Your saved COGS and weekly diffs = proprietary.</p></div>
         </div>
         <p class="small dim mt-2">Not for dropshippers or ERP/3PL needs. If you don't export CSVs, this won't fit.</p>
       </div>
@@ -359,16 +353,16 @@ claude mcp add --transport http stockcash \
                   <span class="sud-pill">~15 seconds</span>
                 </div>
                 <div class="sud-terminal">
-                  <span class="sud-prompt">$</span> <span class="sud-cmd" data-sud-type='analyze_inventory {"windowDays":90}'>Running analyze_inventory...</span>
+                  <span class="sud-prompt">$</span> <span class="sud-cmd" data-sud-type='cash_summary {"inventoryCsv":"...","ordersCsv":"..."}'>Running cash_summary...</span>
                 </div>
               </div>
 
               <div class="sud-card sud-item" data-sud-step data-hold="800">
                 <div class="sud-tools">
-                  <div class="sud-tool"><span class="sud-check">✓</span><span><span class="sud-tool-name">validate_exports</span><span class="sud-tool-note">2 files · 1,240 rows · 0 errors</span></span></div>
-                  <div class="sud-tool"><span class="sud-check">✓</span><span><span class="sud-tool-name">analyze_inventory</span><span class="sud-tool-note">$75,124 tied in stock</span></span></div>
-                  <div class="sud-tool"><span class="sud-check">✓</span><span><span class="sud-tool-name">dead_stock_report</span><span class="sud-tool-note">2 dead · 3 slow SKUs</span></span></div>
+                  <div class="sud-tool"><span class="sud-check">✓</span><span><span class="sud-tool-name">cash_summary</span><span class="sud-tool-note">1,240 SKUs · $75,124 tied</span></span></div>
+                  <div class="sud-tool"><span class="sud-check">✓</span><span><span class="sud-tool-name">dead_stock_report</span><span class="sud-tool-note">2 dead · 3 slow · $7,200 freed</span></span></div>
                   <div class="sud-tool"><span class="sud-check">✓</span><span><span class="sud-tool-name">reorder_plan</span><span class="sud-tool-note">2 urgent · $26,551 needed</span></span></div>
+                  <div class="sud-tool"><span class="sud-check">✓</span><span><span class="sud-tool-name">weekly_digest</span><span class="sud-tool-note">cash tied −$2,300 vs last week</span></span></div>
                 </div>
               </div>
 
@@ -379,7 +373,7 @@ claude mcp add --transport http stockcash \
 
               <div class="sud-card sud-item" data-sud-step data-hold="600">
                 <div class="sud-message">
-                  <strong>Done.</strong> Your first cash decision is ready. Want to go deeper? Run <code>weekly_digest</code> next Monday or <code>portfolio_digest</code> for all stores.
+                  <strong>Done.</strong> Your first cash decision is ready. Want to keep it current? Run <code>weekly_digest</code> next Monday — it shows what changed since this report.
                 </div>
               </div>
             </div>
@@ -409,83 +403,84 @@ claude mcp add --transport http stockcash \
           <div class="card-glass walkthrough-step" style="padding:1.5rem">
             <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
               <div style="width:36px;height:36px;border-radius:50%;background:rgba(198,242,78,0.15);border:1px solid rgba(198,242,78,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">01</div>
-              <h3 style="margin:0">Check your files first</h3>
+              <h3 style="margin:0">One-screen cash picture</h3>
             </div>
-            <p class="small dim mb-2">Validate structure, headers, and row counts before spending an analysis.</p>
+            <p class="small dim mb-2">Free. One call totals what your inventory is holding and how much of it has stopped moving.</p>
             <pre class="code"><span class="c"># Prompt</span>
 "How much cash is stuck in my stock?
 I exported inventory.csv and orders.csv."
 
 <span class="c"># Tool called</span>
-validate_exports {"inventoryCsv":"...", "ordersCsv":"..."}
+cash_summary {"inventoryCsv":"...", "ordersCsv":"..."}
 
 <span class="c"># Result</span>
-2 files · 1,240 rows · 0 errors
-Detected: Amazon TSV + Shopify CSV</pre>
+$75,124 tied across 1,240 SKUs
+2 dead · 3 slow · 14 overstock
+Top 20% of SKUs hold 78% of the cash
+Assumed fee 0% (set your own)</pre>
           </div>
 
           <div class="card-glass walkthrough-step" style="padding:1.5rem">
             <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
               <div style="width:36px;height:36px;border-radius:50%;background:rgba(198,242,78,0.15);border:1px solid rgba(198,242,78,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">02</div>
-              <h3 style="margin:0">Full cash decision</h3>
+              <h3 style="margin:0">What is actually dead</h3>
             </div>
-            <p class="small dim mb-2">One call returns the complete plan: cash tied, dead/slow/overstock, markdown ladder, reorders.</p>
+            <p class="small dim mb-2">Free. Separates "just stopped selling" from "dead for a year", then shows how deep you can discount before you hit cost.</p>
             <pre class="code"><span class="c"># Prompt</span>
-"Where is my cash stuck and what should I
-do this week?"
+"Which SKUs are dead and how deep
+can I discount?"
 
-<span class="c"># Tools called (composite)</span>
-analyze_inventory {"windowDays":90}
+<span class="c"># Tool called</span>
 dead_stock_report {"thresholdDays":60}
-reorder_plan {"targetCoverDays":60, "availableCash":50000}
 
 <span class="c"># Result</span>
-$75,124 tied · 2 dead · 3 slow · 14 overstock
-Markdown ladder frees $7,200
-2 urgent reorders · $26,551 needed
-Net cash plan: +$95,721</pre>
+FT-208  103d no sale   $4,120 tied
+KL-901  0 sales 60d    $1,880 tied
+Markdown ladder: 20% → 25% → 30%
+Floor is unit cost — never below
+Frees ~$7,200 over 3 weeks</pre>
           </div>
 
           <div class="card-glass walkthrough-step" style="padding:1.5rem">
             <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
               <div style="width:36px;height:36px;border-radius:50%;background:rgba(198,242,78,0.15);border:1px solid rgba(198,242,78,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">03</div>
-              <h3 style="margin:0">See what changed</h3>
+              <h3 style="margin:0">What to reorder, and with how much cash</h3>
             </div>
-            <p class="small dim mb-2">Weekly digest separates "just stopped selling" from "dead for a year".</p>
+            <p class="small dim mb-2">Pro. Turns sales velocity into a buy list that fits the cash you actually have.</p>
             <pre class="code"><span class="c"># Prompt</span>
-"What changed since last week?"
+"What should I reorder this month
+with $50,000?"
 
-<span class="c"># Tools called</span>
-snapshot {"store":"main-store"}
-weekly_digest {"store":"main-store"}
+<span class="c"># Tool called</span>
+reorder_plan {"targetCoverDays":60,
+              "availableCash":50000}
 
 <span class="c"># Result</span>
-FT-208: 96d → 103d no sale (declining)
-HM-102: sold 4 units this week (recovering)
-New dead: KL-901 (0 sales 60d)
-Net change: -$2,300 cash tied</pre>
+2 urgent · 4 soon · 9 later
+HM-102  order 480 units  $12,900
+GL-441  order 220 units   $8,600
+Fits budget: $21,500 of $50,000
+Cash left for next buy: $28,500</pre>
           </div>
 
           <div class="card-glass walkthrough-step" style="padding:1.5rem">
             <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
               <div style="width:36px;height:36px;border-radius:50%;background:rgba(198,242,78,0.15);border:1px solid rgba(198,242,78,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">04</div>
-              <h3 style="margin:0">Portfolio view (agencies)</h3>
+              <h3 style="margin:0">What changed since last week</h3>
             </div>
-            <p class="small dim mb-2">One table with the single best move for every client store.</p>
+            <p class="small dim mb-2">Pro. Re-run the same files and see only the delta — so you know whether the plan is working.</p>
             <pre class="code"><span class="c"># Prompt</span>
-"Show me the portfolio digest."
+"What changed since last week?"
 
 <span class="c"># Tool called</span>
-portfolio_digest {}
+weekly_digest {}
 
 <span class="c"># Result</span>
-| Store | Cash tied | Best move | Cash impact |
-|-------|-----------|-----------|-------------|
-| cedar-clay | $41,200 | Markdown FT-208 25% | +$2,100 |
-| pine-bark | $18,700 | Reorder HM-102 | -$3,400 |
-| oak-leaf | $52,100 | Bundle GL-441 + KL-901 | +$1,840 |
-
-Total actionable: +$5,340 this week</pre>
+FT-208: 96d → 103d no sale (worse)
+HM-102: sold 4 units this week (moving)
+New dead: KL-901 (0 sales 60d)
+Cash tied: $75,124 → $72,824 (−$2,300)
+Best move this week: markdown FT-208 25%</pre>
           </div>
         </div>
 
@@ -530,7 +525,7 @@ Total actionable: +$5,340 this week</pre>
           <div class="card-glass cell">
             <div class="num">AGENCIES / VAs</div>
             <h3>Running 5–30 stores</h3>
-            <p>Save a profile per store, run a weekly digest, and open one portfolio table with the single best move for every client. No client login required.</p>
+            <p>Run the same two exports per client store, keep one weekly digest per store, and never ask for a client login.</p>
           </div>
         </div>
         <p class="small dim mt-2">Not for dropshippers with no owned inventory, or teams that need ERP / 3PL integration. If you don't export CSVs, this will not fit.</p>
@@ -544,7 +539,7 @@ Total actionable: +$5,340 this week</pre>
         <div class="hero-grid reveal-stagger" style="gap:2.5rem;align-items:center">
           <div>
             <h2 class="mb-2">5 free analyses.<br />Then $19, unlimited.</h2>
-            <p class="lead mb-3">Five full analyses a month are free — enough to find real money in your own file. Pro removes every limit: unlimited analyses, unlimited SKUs, unlimited stores, snapshots, the weekly digest and the portfolio view, for $19 a month.</p>
+            <p class="lead mb-3">Five full analyses a month are free — enough to find real money in your own file. Pro removes every limit: unlimited analyses, unlimited SKUs, unlimited stores, the reorder plan and the weekly digest, for $19 a month.</p>
             <div class="hero-cta">
               <a class="btn btn-gradient btn-magnetic" href="pricing.html"><span>See what Pro includes</span></a>
               <a class="btn btn-magnetic" href="dashboard.html">Open your dashboard</a>
@@ -554,7 +549,7 @@ Total actionable: +$5,340 this week</pre>
             <div class="panel-body">
 <span class="k">free</span>     <span class="v">5 analyses/mo · top 50 SKUs by cash tied · 1 store</span>
 <span class="k">pro</span>      <span class="a">$19/mo · unlimited analyses · everything</span>
-<span class="k">gap</span>      <span class="v">snapshots · digest · portfolio</span>
+<span class="k">gap</span>      <span class="v">reorder_plan · weekly_digest</span>
 <span class="k">hosted</span>   <span class="v">mcp.stockcash.bond · key metered</span>
 <span class="k">local</span>    <span class="v">signed key · verified offline</span>
             </div>
@@ -569,9 +564,9 @@ Total actionable: +$5,340 this week</pre>
         <div class="eyebrow">FAQ</div>
         <h2 class="mb-3">Questions sellers ask.</h2>
         <details class="faq"><summary>Who is this for?</summary><p>Small Amazon FBA and Shopify / DTC sellers doing roughly $10k–$250k a month with 100–1,500 SKUs, plus agencies and VAs running several stores. It is built for people who buy inventory 30–60 days ahead and feel the cash gap. It is not for dropshippers or teams needing ERP/3PL integration.</p></details>
-        <details class="faq"><summary>Do you get access to my store or data?</summary><p>Local mode: no. The server reads CSVs you point it at and makes zero network calls; profiles and snapshots stay in <code>~/.stockcash-mcp/</code>. Hosted mode: your CSVs are sent over TLS to the hosted endpoint so it can answer, and the gateway counts analyses for Free users. Choose local if the data must never leave your machine.</p></details>
+        <details class="faq"><summary>Do you get access to my store or data?</summary><p>Local mode: no. The server reads CSVs you point it at and makes zero network calls; saved thresholds and run history stay in <code>~/.stockcash-mcp/</code>. Hosted mode: your CSVs are sent over TLS to the hosted endpoint so it can answer, and the gateway counts analyses for Free users. Choose local if the data must never leave your machine.</p></details>
         <details class="faq"><summary>Which platforms work?</summary><p>Any export with SKU, quantity, cost and price: Amazon, Shopify, Etsy, WooCommerce, Walmart, TikTok Shop or a spreadsheet. Aliases like <code>seller_sku</code>, <code>MSKU</code>, <code>ASIN</code>, <code>AFN Fulfillable Quantity</code> and <code>cogs</code> are detected.</p></details>
-        <details class="faq"><summary>What counts as an analysis?</summary><p>One successful question answered. <code>validate_exports</code>, <code>license</code>, <code>demo_report</code> and <code>store_profile</code> are always free. A file that fails to parse, or a call that errors, costs nothing. Free includes 5 a month; Pro is unlimited.</p></details>
+        <details class="faq"><summary>What counts as an analysis?</summary><p>One successful question answered. A file that fails to parse, or a call that errors, costs nothing. Free includes 5 a month; Pro is unlimited.</p></details>
         <details class="faq"><summary>Do I need an account?</summary><p>Only for the hosted URL. Sign up, copy the API key, paste one endpoint. The local build needs no account: a signed license key is verified offline and works without a login.</p></details>
         <details class="faq"><summary>Hosted or local — which should I pick?</summary><p>Hosted is a one-line install and works from any machine, so it is the easiest path and works from any machine. Local is a single binary on your machine, makes zero network calls, and is the right choice if exports must never leave your infrastructure. Both run the same 4 tools.</p></details>
         <details class="faq"><summary>Does it model price elasticity?</summary><p>No, and the report says so. It shows the markdown ladder and the lift you would need. You step one tier at a time and re-run.</p></details>
@@ -579,6 +574,21 @@ Total actionable: +$5,340 this week</pre>
     </section>
 
     <!-- Final CTA -->
+    <section class="section reveal" id="free-report">
+      <div class="wrap narrow">
+        <div class="card-glass" style="padding:2rem">
+          <div class="eyebrow">Not ready to install anything?</div>
+          <h2 style="margin:0 0 0.6rem">Send your two CSVs. Get one report back free.</h2>
+          <p class="lead mb-3">Email your Amazon inventory export and order export. I run them through the same four tools and send back one dead-stock report within 24 hours — the numbers, the markdown ladder, and what to reorder. No card, no signup, no call.</p>
+          <div class="hero-cta">
+            <a class="btn btn-gradient btn-magnetic" href="mailto:hello@stockcash.dev?subject=Free%20dead-stock%20report&body=Hi%20—%20I%27d%20like%20the%20free%20report.%20Two%20CSV%20files%20attached.%0A%0AStore%20type%3A%20Amazon%20FBA%20%2F%20Shopify%0AApprox%20SKU%20count%3A%20"><span>Email my files</span></a>
+            <a class="btn btn-magnetic" href="dashboard.html">Or upload it yourself</a>
+          </div>
+          <p class="small dim mt-2">One free report per store. Your files are deleted after the report is sent.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="section center reveal" style="text-align:center">
       <div class="wrap narrow">
         <h2 class="mb-2">Two CSVs. One clear answer.</h2>
@@ -649,4 +659,4 @@ OP-777,150d · 11 left,Removal order,$2,100,30%,0%,11,0`;
   });
   </script>
 </body>
-</html>
+</html><!-- deploy 1795976517 -->

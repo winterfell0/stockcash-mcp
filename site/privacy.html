@@ -26,10 +26,10 @@
       <p>When you use the <a href="upload.html">web upload</a> feature, your two CSV files (inventory + orders) are stored in Supabase for up to 30 days so you can re-run reports without re-uploading. You can delete them anytime from the upload page. The files are only used to produce the reports you request and are never sold, shared, or used for any other purpose.</p>
 
       <h3 class="mt-2">Local mode</h3>
-      <p>When you run the server yourself, your CSV files, store profiles, snapshots and analysis ledger stay on your machine under <code>~/.stockcash-mcp/</code>. The local server makes no network calls. We never see your data.</p>
+      <p>When you run the server yourself, your CSV files, saved thresholds and analysis ledger stay on your machine under <code>~/.stockcash-mcp/</code>. The local server makes no network calls. We never see your data.</p>
 
       <h3 class="mt-2">Hosted mode</h3>
-      <p>When you use <code>mcp.stockcash.bond</code>, the CSV content you send is processed in memory by the hosted server to produce the report. We do not write your raw CSV files to storage and do not log request bodies. Store profiles and snapshots you create through hosted tools are stored on the hosted server, isolated per account, so a weekly digest can work; delete them with <code>store_profile</code>.</p>
+      <p>When you use <code>mcp.stockcash.bond</code>, the CSV content you send is processed in memory by the hosted server to produce the report. We do not write your raw CSV files to storage and do not log request bodies. Saved thresholds and your last run are stored on the hosted server, isolated per account, so a weekly digest can work; ask us to delete them any time.</p>
 
       <h3 class="mt-2">What we store for accounts</h3>
       <ul>
@@ -49,7 +49,7 @@
       </ul>
 
       <h3 class="mt-2">Retention and deletion</h3>
-      <p>Account data is kept while the account exists. Email <a class="accent" href="mailto:hello@stockcash.dev">hello@stockcash.dev</a> to delete an account; we remove profiles, keys, usage and hosted snapshots, and cancel the Stripe subscription. Licence keys already issued stop working at their printed period end.</p>
+      <p>Account data is kept while the account exists. Email <a class="accent" href="mailto:hello@stockcash.dev">hello@stockcash.dev</a> to delete an account; we remove saved thresholds, keys, usage and hosted run history, and cancel the Stripe subscription. Licence keys already issued stop working at their printed period end.</p>
 
       <h3 class="mt-2">No tracking</h3>
       <p>The marketing site uses no cookies, analytics or third-party scripts. The sign-in pages load Supabase’s client library from a public CDN.</p>

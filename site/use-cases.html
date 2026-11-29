@@ -85,18 +85,18 @@
             </div>
           </article>
 
-          <!-- Card 3: analyze_inventory - Glassmorphism -->
+          <!-- Card 3: dead_stock_report - Glassmorphism -->
           <article class="card-glass" style="display:flex;flex-direction:column;height:100%;padding:1.5rem">
             <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem">
-              <span class="badge-dot success">AI</span>
+              <span class="badge-dot success">DS</span>
               <div>
-                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">Full cash decision in one call</h2>
-                <p class="small dim mb-0"><code>analyze_inventory</code> — Where is my cash stuck, and what do I do this week?</p>
+                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">What is actually dead</h2>
+                <p class="small dim mb-0"><code>dead_stock_report</code> — Which SKUs stopped selling, and how deep can I discount?</p>
               </div>
             </div>
-            <p class="small" style="color:var(--muted);flex:1">The composite tool. Returns cash tied, status breakdown (out/low/healthy/slow/overstock/dead), markdown ladder, urgent reorders, bundle ideas, and the net cash plan — all in one answer. The recommended weekly starting point.</p>
+            <p class="small" style="color:var(--muted);flex:1">Separates "just stopped selling" from "dead for a year", then builds a markdown ladder with a floor at unit cost — so you never sell below what you paid. Shows the cash each step frees and how long it takes.</p>
             <div class="callout" style="margin-top:1rem;font-size:0.8rem">
-              <strong>Prompt:</strong> "Where is my cash stuck and what should I do this week? I have inventory.csv and orders.csv."
+              <strong>Prompt:</strong> "Which SKUs are dead and what markdown clears them without going below cost?"
             </div>
             <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
               <a class="btn btn-sm btn-gradient" href="upload.html"><span>Try it</span></a>
@@ -104,18 +104,18 @@
             </div>
           </article>
 
-          <!-- Card 4: bundle_ideas - Glassmorphism -->
+          <!-- Card 4: reorder_plan - Glassmorphism -->
           <article class="card-glass" style="display:flex;flex-direction:column;height:100%;padding:1.5rem">
             <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem">
-              <span class="badge-dot success">BI</span>
+              <span class="badge-dot success">RP</span>
               <div>
-                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">Bundle dead stock with best sellers</h2>
-                <p class="small dim mb-0"><code>bundle_ideas</code> — How do I clear dead stock without giving it away?</p>
+                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">What to reorder, with the cash you have</h2>
+                <p class="small dim mb-0"><code>reorder_plan</code> — What do I buy next, and can I afford it?</p>
               </div>
             </div>
-            <p class="small" style="color:var(--muted);flex:1">Dead SKUs sit next to fast movers. The tool pairs them by capacity: min(dead units on hand, partner units sold in window). Shows the bundle price, the cash recovered, and the lift needed vs. selling dead stock alone.</p>
+            <p class="small" style="color:var(--muted);flex:1">Turns sales velocity into a buy list ranked urgent / soon / later, then fits it to the cash you pass in. You see units, cost, what fits the budget and what is left for the next buy.</p>
             <div class="callout" style="margin-top:1rem;font-size:0.8rem">
-              <strong>Prompt:</strong> "What bundle deals can I run to clear FT-208 and HM-102 using my best sellers?"
+              <strong>Prompt:</strong> "What should I reorder with $50,000, and what is left over?"
             </div>
             <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
               <a class="btn btn-sm btn-gradient" href="upload.html"><span>Try it</span></a>
@@ -123,18 +123,18 @@
             </div>
           </article>
 
-          <!-- Card 5: weekly_digest / portfolio_digest - Glassmorphism -->
+          <!-- Card 5: weekly_digest - Glassmorphism -->
           <article class="card-glass" style="display:flex;flex-direction:column;height:100%;padding:1.5rem">
             <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem">
               <span class="badge-dot success">WD</span>
               <div>
                 <h2 style="margin:0 0 0.25rem;font-size:1.2rem">Track what changed since last week</h2>
-                <p class="small dim mb-0"><code>weekly_digest</code> / <code>portfolio_digest</code> — What just stopped selling? What is recovering?</p>
+                <p class="small dim mb-0"><code>weekly_digest</code> — What just stopped selling? What is recovering?</p>
               </div>
             </div>
-            <p class="small" style="color:var(--muted);flex:1">Separates "just stopped selling" (declining) from "dead for a year" (long-dead). Portfolio digest rolls up every store into one table: the single best move per client. Agencies run this Monday morning.</p>
+            <p class="small" style="color:var(--muted);flex:1">Re-run the same exports and get only the delta: what got worse, what moved, what became newly dead, and how much cash tied changed. Agencies run one digest per client store every Monday.</p>
             <div class="callout" style="margin-top:1rem;font-size:0.8rem">
-              <strong>Prompt:</strong> "What changed since last week? Show me the portfolio digest across all stores."
+              <strong>Prompt:</strong> "What changed since last week? What is the best move this week?"
             </div>
             <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
               <a class="btn btn-sm btn-gradient" href="upload.html"><span>Try it</span></a>
@@ -147,7 +147,7 @@
             <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem">
               <span class="badge-dot success">CS</span>
               <div>
-                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">One-screen cash snapshot</h2>
+                <h2 style="margin:0 0 0.25rem;font-size:1.2rem">One-screen cash picture</h2>
                 <p class="small dim mb-0"><code>cash_summary</code> — How much cash is tied, in one screen?</p>
               </div>
             </div>
@@ -166,18 +166,17 @@
         <!-- Pro tip section - Glassmorphism -->
         <div class="card-glass mt-4" style="padding:2rem">
           <h3 style="margin:0 0 1rem">The recommended weekly loop</h3>
-          <pre class="code" style="margin:0"><span class="c"># Monday: baseline (once)</span>
-store_profile {action:"save", name:"main-store", inventoryPath:"...", ordersPath:"..."}
-snapshot      {store:"main-store"}
+          <pre class="code" style="margin:0"><span class="c"># Monday: the picture</span>
+cash_summary {inventoryCsv:"...", ordersCsv:"..."}
 
-<span class="c"># Every Monday</span>
-weekly_digest {store:"main-store"}
+<span class="c"># What to clear, and how deep you can discount</span>
+dead_stock_report {thresholdDays:60}
 
-<span class="c"># When you need a decision</span>
-analyze_inventory {store:"main-store", windowDays:90}
+<span class="c"># What to buy with the cash you have</span>
+reorder_plan {targetCoverDays:60, availableCash:50000}
 
-<span class="c"># Agencies: portfolio view</span>
-portfolio_digest {}</pre>
+<span class="c"># Next Monday: only the delta</span>
+weekly_digest {}</pre>
         </div>
 
       </div>

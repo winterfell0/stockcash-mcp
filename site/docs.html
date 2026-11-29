@@ -57,7 +57,7 @@
           <div class="eyebrow">Documentation</div>
           <h1 style="font-size:2.4rem;margin-bottom:1rem">Two CSVs in. Cash decisions out.</h1>
           <p>stockcash is an MCP server for small Amazon FBA and Shopify / DTC sellers (roughly $10k–$250k/month, 100–1,500 SKUs) and for agencies running several stores. It reads your own inventory and order exports, runs deterministic arithmetic, and returns markdown or JSON. In local mode it makes <strong>zero network calls</strong> while analysing and stores its memory on your machine.</p>
-          <div class="callout">New here? Ask your agent for <code>demo_report</code> first. It needs no files and prints a full 32-SKU report so you can judge the output.</div>
+          <div class="callout">New here? Open the <a href="dashboard.html">dashboard</a> and upload your two CSVs — the Free plan runs <code>cash_summary</code> on them and needs no card.</div>
         </section>
 
         <section class="doc-section" id="quickstart">
@@ -65,10 +65,10 @@
           <ol>
             <li>Install and build (Node 20+).</li>
             <li>Add the server to your MCP client.</li>
-            <li>Call <code>validate_exports</code> with your two files.</li>
-            <li>Call <code>analyze_inventory</code>, then decide what to mark down and reorder.</li>
+            <li>Call <code>cash_summary</code> with your two files.</li>
+            <li>Call <code>dead_stock_report</code>, then decide what to mark down and reorder.</li>
           </ol>
-          <pre class="code">git clone &lt;your-repo&gt; stockcash-mcp
+          <pre class="code">git clone https://github.com/winterfell0/stockcash-mcp stockcash-mcp
 cd stockcash-mcp
 npm install
 npm run build
@@ -89,7 +89,7 @@ npm run demo</pre>
   --header "Authorization: Bearer sc_live_..."</pre>
           <p class="small dim">JSON clients use the same URL with a header. Get the key from your dashboard. Hosted calls are metered against your account.</p>
           <p class="small dim">Claude web/mobile: add the same URL and approve the OAuth prompt after signing in. CLI clients can keep using the API key header.</p>
-          <p class="small dim">Hosted tools cannot read paths on your computer. Send the CSV content as <code>inventoryCsv</code> / <code>ordersCsv</code> text; store profiles keep thresholds and snapshot history, not file paths.</p>
+          <p class="small dim">Hosted tools cannot read paths on your computer. Send the CSV content as <code>inventoryCsv</code> / <code>ordersCsv</code> text. The server keeps your thresholds and your last run, so <code>weekly_digest</code> can show what changed.</p>
 
           <h3>Local — stdio</h3>
           <h3>Claude Desktop / Cursor / most clients</h3>
@@ -118,7 +118,7 @@ npm run demo</pre>
 node dist/index.js --http --port 8787
 <span class="c"># POST http://127.0.0.1:8787/mcp   (stateless Streamable HTTP)</span>
 <span class="c"># GET  http://127.0.0.1:8787/health</span></pre>
-          <p class="small dim">The local build needs no key on the Free plan (5 analyses a month). Paste a license key only when you want unlimited analyses, snapshots, the digest or the portfolio view. The hosted URL is separate and always authenticated with an API key.</p>
+          <p class="small dim">The local build needs no key on the Free plan (5 analyses a month). Paste a license key only when you want unlimited analyses, the reorder plan or the weekly digest. The hosted URL is separate and always authenticated with an API key.</p>
         </section>
 
         <section class="doc-section" id="tools">
@@ -127,27 +127,19 @@ node dist/index.js --http --port 8787
             <table>
               <thead><tr><th>Tool</th><th>Counts as</th><th>Free</th><th>Pro</th></tr></thead>
               <tbody>
-                <tr><td><code>demo_report</code></td><td>free</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>validate_exports</code></td><td>free</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>store_profile</code></td><td>free</td><td>1 store</td><td>∞</td></tr>
-                <tr><td><code>license</code></td><td>free</td><td>✓</td><td>✓</td></tr>
                 <tr><td><code>cash_summary</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>trend_report</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>snapshot</code></td><td>1 analysis</td><td>—</td><td>✓</td></tr>
-                <tr><td><code>analyze_inventory</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
                 <tr><td><code>dead_stock_report</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
                 <tr><td><code>reorder_plan</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>bundle_ideas</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
-                <tr><td><code>weekly_digest</code></td><td>1 analysis</td><td>—</td><td>✓</td></tr>
-                <tr><td><code>portfolio_digest</code></td><td>1 analysis</td><td>—</td><td>✓</td></tr>
+                <tr><td><code>weekly_digest</code></td><td>1 analysis</td><td>✓</td><td>✓</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="small mt-2"><code>validate_exports</code>, <code>license</code>, <code>demo_report</code> and <code>store_profile</code> never count. Every other tool counts as one analysis per successful answer; a file that fails to parse costs nothing. Pro is unlimited.</p>
+          <p class="small mt-2">Every tool counts as one analysis per successful answer; a file that fails to parse costs nothing. Free includes 5 a month, Pro is unlimited. Free analyses the top 50 SKUs by cash tied and says so in the output.</p>
           <h3>The recommended weekly loop</h3>
-          <pre class="code">store_profile {action:"save", name:"cedar-clay", inventoryPath:"...", ordersPath:"..."}
-snapshot      {store:"cedar-clay"}      <span class="c"># once, baseline</span>
-weekly_digest {store:"cedar-clay"}      <span class="c"># every Monday</span></pre>
+          <pre class="code">cash_summary      {inventoryCsv:"...", ordersCsv:"..."}  <span class="c"># Monday: the picture</span>
+dead_stock_report {thresholdDays:60}                    <span class="c"># what to mark down</span>
+reorder_plan      {targetCoverDays:60, availableCash:50000}
+weekly_digest     {}                                    <span class="c"># next Monday: the delta</span></pre>
         </section>
 
         <section class="doc-section" id="csv">
@@ -267,17 +259,17 @@ license {"action":"deactivate"}</pre>
           <ul>
             <li>Inputs are files you download from your own store. Nothing is scraped.</li>
             <li>The server makes <strong>zero network calls</strong> — no API keys to leak.</li>
-            <li>Profiles, snapshots and analysis ledgers are plain JSON under <code>~/.stockcash-mcp/</code>. Read, back up or delete them yourself.</li>
+            <li>Saved thresholds and analysis ledgers are plain JSON under <code>~/.stockcash-mcp/</code>. Read, back up or delete them yourself.</li>
             <li>No third-party accounts, no OAuth, no ToS surface, no regulated data.</li>
           </ul>
         </section>
 
         <section class="doc-section" id="troubleshooting">
           <h2>Troubleshooting</h2>
-          <details class="faq"><summary>“Required column sku not found”</summary><p>Call <code>validate_exports</code>. It prints every header detected, which canonical column each maps to, and the first parsed rows. Tab, semicolon and pipe separated files are detected automatically; if a file still lands in one column, email it to us and we will add the format.</p></details>
+          <details class="faq"><summary>“Required column sku not found”</summary><p>Check the header row first: the parser prints every header it detected, which canonical column each maps to, and the first parsed rows. Tab, semicolon and pipe separated files are detected automatically; if a file still lands in one column, email it to us and we will add the format.</p></details>
           <details class="faq"><summary>Everything shows as dead</summary><p>Usually the two files do not share an identifier (inventory uses SKU, orders use ASIN). The first insight warns when zero order rows matched. Check <code>ordersWithoutInventory</code> in the same report.</p></details>
           <details class="faq"><summary>“You have used all 5 free analyses”</summary><p>Free includes 5 full analyses a month. Upgrade to Pro ($19/month, unlimited) from the dashboard, or wait for next month's reset. A file that fails to parse never counts.</p></details>
-          <details class="faq"><summary>“The Free plan does not include snapshot”</summary><p>That is the paid boundary: state. Static analysis is free; remembering last week needs Pro. The error names the required feature.</p></details>
+          <details class="faq"><summary>“The Free plan does not include weekly_digest”</summary><p>That is the paid boundary: a one-off answer is free; remembering last week needs Pro. The error names the required feature.</p></details>
           <details class="faq"><summary>A number looks wrong</summary><p>Open the full report: it prints every formula and every assumption, plus parsing notes with row numbers. Cash tied is on-hand × unit cost; if your cost column includes fees, the number includes them.</p></details>
         </section>
       </div>

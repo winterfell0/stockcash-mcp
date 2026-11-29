@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pricing — stockcash</title>
-  <meta name="description" content="One plan: Pro at $19/month with unlimited analyses, SKUs and stores, snapshots and weekly diffs. Free tier: 5 full analyses a month." />
+  <meta name="description" content="One plan: Pro at $19/month with unlimited analyses, SKUs and stores, the reorder plan and the weekly digest. Free tier: 5 full analyses a month." />
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -36,7 +36,7 @@
         <img class="page-mark" src="assets/logo-mark.svg" alt="" width="52" height="52" />
         <div class="eyebrow">Pricing</div>
         <h1 style="margin-bottom:0.9rem">One plan. All of it.</h1>
-        <p class="lead">Built for solo Amazon FBA and Shopify sellers, and for agencies running several stores. Free to try on your own CSVs; Pro unlocks the part that remembers — snapshots, the weekly digest and every store.</p>
+        <p class="lead">Built for solo Amazon FBA and Shopify sellers, and for agencies running several stores. Free to try on your own CSVs; Pro unlocks the part that keeps you current — the reorder plan, the weekly digest and every store.</p>
         <div class="billing-toggle mt-3" data-billing-toggle>
           <button class="active" data-billing="monthly">Monthly</button>
           <button data-billing="annual">Annual · 2 months free</button>
@@ -55,7 +55,7 @@
               <span class="price-was" data-was data-monthly="$29" data-annual="$290">$29</span>
             </div>
             <div class="price-note" data-plan-note>Founding price, locked while subscribed.</div>
-            <p class="small mt-3">Unlimited analyses, unlimited SKUs, unlimited stores. Every tool, including the portfolio view. Cancel anytime.</p>
+            <p class="small mt-3">Unlimited analyses, unlimited SKUs, unlimited stores. All four tools: cash summary, dead stock, reorder plan and weekly digest. Cancel anytime.</p>
             <a class="btn btn-primary btn-block mt-2" href="signup.html">Get Pro</a>
             <p class="small dim mt-2">No account or password. Checkout returns a signed license key by email.</p>
           </div>
@@ -113,9 +113,9 @@
             <table>
               <thead><tr><th>What you do</th><th>Free</th><th>Pro</th></tr></thead>
               <tbody>
-                <tr><td>Check a file before you analyse it (<code>validate_exports</code>)</td><td>Free</td><td>Free</td></tr>
+                <tr><td>One-screen cash picture (<code>cash_summary</code>)</td><td>5 / month</td><td>Unlimited</td></tr>
                 <tr><td>Ask how much cash is stuck, what to discount, when to reorder</td><td>1 analysis</td><td>Unlimited</td></tr>
-                <tr><td>Weekly digest, snapshots, portfolio across stores</td><td>—</td><td>Unlimited</td></tr>
+                <tr><td>Reorder plan and weekly digest across stores</td><td>—</td><td>Unlimited</td></tr>
               </tbody>
             </table>
           </div>
@@ -135,7 +135,7 @@
         <h2 class="mb-3">Before you pay.</h2>
         <details class="faq" open><summary>What happens after I pay?</summary><p>Stripe confirms the payment and calls our webhook. You get an email with your Pro key and your API key, plus three steps to the first analysis. Pro is unlimited from that moment; the dashboard shows the same key any time.</p></details>
         <details class="faq"><summary>What if I cancel?</summary><p>Pro stays active until the end of the period you paid for, then drops to Free: 5 full analyses a month, top 50 SKUs by cash tied, one store. Nothing is deleted.</p></details>
-        <details class="faq"><summary>What happens if I cancel?</summary><p>Your key stays valid until the period end printed on it, then the server falls back to Free. Your CSVs, snapshots and JSON are untouched.</p></details>
+        <details class="faq"><summary>What happens if I cancel?</summary><p>Your key stays valid until the period end printed on it, then the server falls back to Free. Your saved data and JSON are untouched.</p></details>
         <details class="faq"><summary>Can I use one license on two machines?</summary><p>Yes, for the same person. The license is a signed key, not a device lock. Teams should buy a license per person.</p></details>
         <details class="faq"><summary>Refunds?</summary><p>14 days, no questions, if the tool did not produce a usable report on your exports. Reply to the receipt.</p></details>
         <details class="faq"><summary>Can I pay with Stripe?</summary><p>Yes. Checkout, subscriptions, invoices and tax are handled through Stripe. The license key is issued by our webhook, not by Stripe.</p></details>
