@@ -283,4 +283,43 @@
       setTimeout(function () { location.assign(btn.href); }, reduce ? 0 : 380);
     });
   });
+
+  /* ---------- polish: scroll progress, sticky CTA, back-to-top, nav shadow ---------- */
+  var spBar = document.querySelector(".scroll-progress");
+  var spNav = document.querySelector(".nav");
+  var spSticky = document.querySelector(".sticky-cta");
+  var spTop = document.querySelector(".back-top");
+  var spFooter = document.querySelector(".footer");
+  var spTicking = false;
+
+  function spUpdate() {
+    var y = window.scrollY || document.documentElement.scrollTop || 0;
+    var docH = document.documentElement.scrollHeight - window.innerHeight;
+    if (spBar) spBar.style.transform = "scaleX(" + (docH > 0 ? Math.min(1, y / docH) : 0) + ")";
+    if (spNav) spNav.classList.toggle("scrolled", y > 8);
+    if (spSticky) {
+      var showSticky = y > 620;
+      if (spFooter) {
+        var fr = spFooter.getBoundingClientRect();
+        if (fr.top < window.innerHeight - 40) showSticky = false;
+      }
+      spSticky.classList.toggle("show", showSticky);
+    }
+    if (spTop) spTop.classList.toggle("show", y > 900);
+    spTicking = false;
+  }
+
+  function spRequest() {
+    if (!spTicking) { spTicking = true; requestAnimationFrame(spUpdate); }
+  }
+
+  window.addEventListener("scroll", spRequest, { passive: true });
+  window.addEventListener("resize", spRequest, { passive: true });
+  spUpdate();
+
+  if (spTop) {
+    spTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
+  }
 })();
