@@ -46,9 +46,9 @@
       <div class="wrap">
         <div class="hero-grid reveal">
           <div>
-            <div class="status-line"><span class="status-dot"></span> LIVE — For Amazon FBA & Shopify sellers · v0.6.0</div>
-            <h1>Find the cash<br />hiding in your stock.</h1>
-            <p class="lead">MCP server for sellers ($10k–$250k/mo, 100–1,500 SKUs). Two CSVs in → cash decisions out. Hosted or local.</p>
+            <div class="status-line"><span class="status-dot"></span> For Amazon FBA & Shopify sellers · v0.6.0</div>
+            <h1>How much cash is<br />sitting in your stock?</h1>
+            <p class="lead">Two CSV exports in. A clear cash plan out — what's dead, what to mark down, what to reorder, and with how much money. No store login. No integrations.</p>
 
             <!-- URL box + copy button (Spectre style) - Floating label -->
             <div class="install-box input-group" style="margin-top:1.5rem">
@@ -101,6 +101,58 @@
         </div>
       </div>
     </div>
+
+    <!-- HOW IT WORKS — 3 simple steps -->
+    <section class="section reveal">
+      <div class="wrap">
+        <div class="eyebrow">How it works</div>
+        <h2 class="mb-2">Three steps. One cash plan.</h2>
+        <p class="lead mb-3">If you can export a CSV, you can use this. No Seller Central password, no OAuth, no setup call.</p>
+        <div class="steps reveal-stagger">
+          <div class="step">
+            <div class="step-num">01 / EXPORT</div>
+            <h3>Send two CSVs</h3>
+            <p>Download your inventory ledger and order report. Drag both into the free tool, or paste them into your AI agent. Column names are detected automatically.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">02 / ANALYSE</div>
+            <h3>See where cash is stuck</h3>
+            <p>stockcash totals what you have tied up, flags the SKUs that stopped selling, and shows how deep you can discount before you hit cost.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">03 / ACT</div>
+            <h3>Get this week's plan</h3>
+            <p>A markdown ladder, a buy list that fits your cash, and a weekly diff so you know whether it worked. Each step checkable by hand.</p>
+          </div>
+        </div>
+        <div class="hero-cta mt-4">
+          <a class="btn btn-gradient btn-magnetic" href="upload.html"><span>Try it free with your files</span></a>
+          <a class="btn btn-magnetic" href="docs.html#quickstart">Read the 2-minute guide</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEFORE / AFTER — comparison table -->
+    <section class="section reveal">
+      <div class="wrap">
+        <div class="eyebrow">The difference</div>
+        <h2 class="mb-2">Spreadsheet guesswork vs a cash decision.</h2>
+        <p class="lead mb-3">Same two exports. Here is what changes when the math is done for you.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th></th><th>Before — spreadsheets & gut feel</th><th>After — stockcash</th></tr></thead>
+            <tbody>
+              <tr><td>How much cash is tied up</td><td>"Somewhere in the ledger"</td><td>$75,124, with the top 20% of SKUs holding 78%</td></tr>
+              <tr><td>Which SKUs are truly dead</td><td>Scrolling through columns, guessing</td><td>2 dead · 3 slow · flagged with days since last sale</td></tr>
+              <tr><td>How deep to discount</td><td>"Maybe 20%?" — hope it doesn't lose money</td><td>Ladder 20% → 25% → 30%, floor = your unit cost</td></tr>
+              <tr><td>What to reorder</td><td>Buy list built on a hunch</td><td>2 urgent · 4 soon, sized to the cash you actually have</td></tr>
+              <tr><td>Did it work?</td><td>Rebuild the sheet from scratch</td><td>Weekly digest: cash tied −$2,300 vs last week</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small dim mt-2">Numbers are from a worked example on 1,240 SKUs — deterministic arithmetic on exported rows, not a forecast.</p>
+      </div>
+    </section>
 
     <!-- BLOCK 2: Demo = finished work (Spectre: prompt → 4 TOOLS USED → summary with real numbers → table + Download artifact) -->
     <section class="section reveal" id="demo">
@@ -532,29 +584,33 @@ Best move this week: markdown FT-208 25%</pre>
       </div>
     </section>
 
-    <!-- One plan section (kept from original) - Glassmorphism -->
-    <section class="section reveal">
+    <!-- Pricing — three clear ways to start -->
+    <section class="section reveal" id="plans">
       <div class="wrap">
-        <div class="eyebrow">One plan</div>
-        <div class="hero-grid reveal-stagger" style="gap:2.5rem;align-items:center">
-          <div>
-            <h2 class="mb-2">5 free analyses.<br />Then $19, unlimited.</h2>
-            <p class="lead mb-3">Five full analyses a month are free — enough to find real money in your own file. Pro removes every limit: unlimited analyses, unlimited SKUs, unlimited stores, the reorder plan and the weekly digest, for $19 a month.</p>
-            <div class="hero-cta">
-              <a class="btn btn-gradient btn-magnetic" href="pricing.html"><span>See what Pro includes</span></a>
-              <a class="btn btn-magnetic" href="dashboard.html">Open your dashboard</a>
-            </div>
+        <div class="eyebrow">Pricing</div>
+        <h2 class="mb-2">Start free. Upgrade when it pays you back.</h2>
+        <p class="lead mb-3">One SKU marked down correctly usually covers a year of Pro. No card to try, cancel anytime.</p>
+        <div class="grid grid-3 reveal-stagger">
+          <div class="card-glass cell">
+            <div class="num">FREE</div>
+            <h3 style="font-size:1.6rem;letter-spacing:-0.04em">$0 <span class="small dim" style="letter-spacing:0">/ forever</span></h3>
+            <p>5 full analyses a month · top 50 SKUs by cash tied · 1 store · cash_summary + dead_stock_report. A file that fails to parse is never charged.</p>
+            <a class="btn btn-sm btn-block mt-2" href="signup.html">Start free</a>
           </div>
-          <div class="card-glass panel">
-            <div class="panel-body">
-<span class="k">free</span>     <span class="v">5 analyses/mo · top 50 SKUs by cash tied · 1 store</span>
-<span class="k">pro</span>      <span class="a">$19/mo · unlimited analyses · everything</span>
-<span class="k">gap</span>      <span class="v">reorder_plan · weekly_digest</span>
-<span class="k">hosted</span>   <span class="v">mcp.stockcash.bond · key metered</span>
-<span class="k">local</span>    <span class="v">signed key · verified offline</span>
-            </div>
+          <div class="card-glass cell" style="border-color:rgba(198,242,78,0.45)">
+            <div class="num accent">PRO — MOST POPULAR</div>
+            <h3 style="font-size:1.6rem;letter-spacing:-0.04em">$19 <span class="small dim" style="letter-spacing:0">/ month</span></h3>
+            <p>Unlimited analyses, unlimited SKUs, unlimited stores. All four tools: cash_summary, dead_stock_report, reorder_plan, weekly_digest. Cancel anytime.</p>
+            <a class="btn btn-sm btn-shimmer btn-block mt-2" href="signup.html">Get Pro</a>
+          </div>
+          <div class="card-glass cell">
+            <div class="num">ONE-TIME AUDIT</div>
+            <h3 style="font-size:1.6rem;letter-spacing:-0.04em">$49 <span class="small dim" style="letter-spacing:0">/ once</span></h3>
+            <p>Send your two CSVs. I run the full four-tool audit and send back the report — no subscription, no account. Good if you just want a one-off answer.</p>
+            <a class="btn btn-sm btn-block mt-2" href="#free-report">Get a one-time audit</a>
           </div>
         </div>
+        <p class="small dim mt-2">Prices in USD. Stripe checkout, 14-day refund if the report did not work on your exports. <a href="pricing.html" style="color:var(--accent)">Full pricing detail →</a></p>
       </div>
     </section>
 
