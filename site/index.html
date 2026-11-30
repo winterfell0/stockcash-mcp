@@ -185,8 +185,8 @@
               <div><div class="num" id="calc-dead">$23,040</div><small>dead stock at 8% (illustrative)</small></div>
               <div><div class="num" id="calc-ratio">101×</div><small>your Pro cost for a year ($228)</small></div>
             </div>
-            <a class="btn btn-gradient btn-magnetic btn-block mt-3" href="#free-report"><span>Get the real numbers — free</span></a>
-            <p class="small dim mt-2">Free tier covers your top 50 SKUs by cash tied.</p>
+            <a id="calc-cta" class="btn btn-gradient btn-magnetic btn-block mt-3" href="calculator.html"><span>Calculate one SKU in detail — free</span></a>
+            <p class="small dim mt-2">Your estimate carries over. Or <a href="#free-report" style="color:var(--accent)">have us run your CSVs free →</a></p>
           </div>
         </div>
         <p class="small dim mt-2"><strong>How we count:</strong> cash tied = SKUs × avg units × avg unit cost. Dead stock uses an illustrative 8% assumption — your real report uses actual days since last sale. An estimate from your inputs, not a forecast.</p>
@@ -207,6 +207,13 @@
         document.getElementById('calc-tied').textContent = money(tied);
         document.getElementById('calc-dead').textContent = money(dead);
         document.getElementById('calc-ratio').textContent = (ratio < 10 ? ratio.toFixed(1) : Math.round(ratio)) + '×';
+        var cost = +c.value, units = +u.value;
+        var q = 'cost=' + cost + '&units=' + units +
+                '&price=' + (cost * 2.5).toFixed(2) +
+                '&velocity=' + (units / 60).toFixed(2) +
+                '&skus=' + (+s.value);
+        var cta = document.getElementById('calc-cta');
+        if (cta) cta.href = 'calculator.html?' + q;
       }
       [s, u, c].forEach(function (el) { el.addEventListener('input', update); });
       update();

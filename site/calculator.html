@@ -49,6 +49,7 @@
         <!-- Calculator form - Glassmorphism + Floating Labels -->
         <form id="calc-form" class="card-glass panel" style="max-width:600px;margin:0 auto;padding:2rem">
           <h3 style="margin:0 0 2rem">Single SKU cash math</h3>
+          <p id="prefill-note" class="small" style="display:none;margin:-1rem 0 1.5rem;padding:0.7rem 0.9rem;border:1px solid var(--line);border-radius:8px;color:var(--accent)">Prefilled from your homepage estimate. Sale price = 2.5× unit cost and velocity = units ÷ 60 days are illustrative — change them to your real numbers.</p>
 
           <div class="grid grid-2" style="gap:1.5rem;margin-bottom:1.5rem">
             <div class="input-group">
@@ -326,6 +327,36 @@
       ladderBody.appendChild(row);
     });
   }
+
+  // Carry over values from the homepage cash calculator
+  (function prefillFromQuery() {
+    var q = new URLSearchParams(location.search);
+    var map = {
+      'unit-cost': 'cost',
+      'price': 'price',
+      'on-hand': 'units',
+      'velocity': 'velocity'
+    };
+    var filled = false;
+    Object.keys(map).forEach(function (id) {
+      var v = q.get(map[id]);
+      if (v !== null && v !== '') {
+        var el = document.getElementById(id);
+        if (el) { el.value = v; filled = true; }
+      }
+    });
+    var sku = q.get('skus');
+    if (sku !== null && document.getElementById('sku').value === '') {
+      document.getElementById('sku').value = 'Est. ' + sku + ' SKUs';
+    }
+    if (filled) {
+      var note = document.getElementById('prefill-note');
+      if (note) note.style.display = 'block';
+      calculate();
+      results.style.display = 'block';
+      results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  })();
 
   // Auto-calculate on input change (debounced)
   let debounceTimer;
