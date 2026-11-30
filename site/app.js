@@ -291,6 +291,8 @@
   var spTop = document.querySelector(".back-top");
   var spFooter = document.querySelector(".footer");
   var spTicking = false;
+  var spDismissed = false;
+  try { spDismissed = sessionStorage.getItem("sc_sticky_dismissed") === "1"; } catch (e) {}
 
   function spUpdate() {
     var y = window.scrollY || document.documentElement.scrollTop || 0;
@@ -298,7 +300,7 @@
     if (spBar) spBar.style.transform = "scaleX(" + (docH > 0 ? Math.min(1, y / docH) : 0) + ")";
     if (spNav) spNav.classList.toggle("scrolled", y > 8);
     if (spSticky) {
-      var showSticky = y > 620;
+      var showSticky = y > 620 && !spDismissed;
       if (spFooter) {
         var fr = spFooter.getBoundingClientRect();
         if (fr.top < window.innerHeight - 40) showSticky = false;
@@ -321,5 +323,16 @@
     spTop.addEventListener("click", function () {
       window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     });
+  }
+
+  if (spSticky) {
+    var spClose = spSticky.querySelector(".sticky-close");
+    if (spClose) {
+      spClose.addEventListener("click", function () {
+        spDismissed = true;
+        spSticky.classList.remove("show");
+        try { sessionStorage.setItem("sc_sticky_dismissed", "1"); } catch (e) {}
+      });
+    }
   }
 })();

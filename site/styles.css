@@ -1469,6 +1469,14 @@ html {
 .sticky-cta .sticky-text { font-size: 0.82rem; color: var(--muted); line-height: 1.25; }
 .sticky-cta .sticky-text strong { color: var(--fg); font-weight: 600; }
 .sticky-cta .btn { white-space: nowrap; }
+.sticky-close {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  background: transparent; border: 1px solid var(--line); color: var(--dim);
+  font-size: 15px; line-height: 1; padding: 0;
+  transition: border-color 0.2s, color 0.2s;
+}
+.sticky-close:hover { border-color: var(--accent); color: var(--accent); }
 .back-top {
   position: fixed; right: 18px; bottom: 18px; z-index: 89;
   width: 44px; height: 44px; border-radius: 50%;
