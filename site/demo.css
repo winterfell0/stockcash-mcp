@@ -12,7 +12,7 @@
   border-radius: 14px;
   overflow: hidden;
   box-shadow:
-    0 60px 140px -70px rgba(198, 242, 78, 0.28),
+    0 60px 140px -70px rgba(94, 234, 212, 0.28),
     0 0 0 1px rgba(255, 255, 255, 0.02) inset;
 }
 
@@ -49,8 +49,8 @@
   font-size: 0.64rem;
   letter-spacing: 0.04em;
   color: var(--accent);
-  border: 1px solid rgba(198, 242, 78, 0.28);
-  background: rgba(198, 242, 78, 0.07);
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  background: rgba(94, 234, 212, 0.07);
   padding: 0.12rem 0.48rem;
   border-radius: 999px;
 }
@@ -70,8 +70,8 @@
   position: relative;
   align-self: flex-end;
   max-width: min(560px, 88%);
-  background: rgba(198, 242, 78, 0.1);
-  border: 1px solid rgba(198, 242, 78, 0.22);
+  background: rgba(94, 234, 212, 0.1);
+  border: 1px solid rgba(94, 234, 212, 0.22);
   border-radius: 12px 12px 3px 12px;
   padding: 0.6rem 0.8rem;
   font-size: 0.88rem;
@@ -116,8 +116,8 @@
 .scd-mark {
   width: 18px; height: 18px;
   border-radius: 50%;
-  background: rgba(198, 242, 78, 0.15);
-  border: 1px solid rgba(198, 242, 78, 0.3);
+  background: rgba(94, 234, 212, 0.15);
+  border: 1px solid rgba(94, 234, 212, 0.3);
   display: grid; place-items: center;
   font-size: 0.55rem;
   color: var(--accent);
@@ -155,10 +155,10 @@
   margin-top: 1px;
   border-radius: 50%;
   display: grid; place-items: center;
-  background: rgba(198, 242, 78, 0.14);
+  background: rgba(94, 234, 212, 0.14);
   color: var(--accent);
   font-size: 0.55rem;
-  border: 1px solid rgba(198, 242, 78, 0.3);
+  border: 1px solid rgba(94, 234, 212, 0.3);
 }
 .scd-tool-name {
   font-family: var(--mono);
@@ -212,8 +212,8 @@
   justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
-  background: linear-gradient(90deg, rgba(198, 242, 78, 0.12), rgba(198, 242, 78, 0.03));
-  border: 1px solid rgba(198, 242, 78, 0.22);
+  background: linear-gradient(90deg, rgba(94, 234, 212, 0.12), rgba(94, 234, 212, 0.03));
+  border: 1px solid rgba(94, 234, 212, 0.22);
   border-radius: 10px;
   padding: 0.55rem 0.75rem;
 }

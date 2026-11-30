@@ -222,4 +222,65 @@
   document.querySelectorAll(".plan-side").forEach(function (el) {
     featureObserver.observe(el);
   });
+
+  /* ---------- Deliberate motion: magnetic CTA, ripple, hero glow ---------- */
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) {
+    document.querySelectorAll(".btn-magnetic").forEach(function (btn) {
+      var raf = 0;
+      btn.addEventListener("pointermove", function (e) {
+        if (e.pointerType === "touch") return;
+        var r = btn.getBoundingClientRect();
+        var x = (e.clientX - r.left - r.width / 2) / (r.width / 2);
+        var y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function () {
+          btn.style.setProperty("--mx", (x * 4).toFixed(2) + "px");
+          btn.style.setProperty("--my", (y * 3).toFixed(2) + "px");
+        });
+      });
+      btn.addEventListener("pointerleave", function () {
+        cancelAnimationFrame(raf);
+        btn.style.removeProperty("--mx");
+        btn.style.removeProperty("--my");
+      });
+    });
+    document.querySelectorAll(".btn-cta").forEach(function (btn) {
+      btn.addEventListener("pointerdown", function (e) {
+        var r = btn.getBoundingClientRect();
+        btn.style.setProperty("--rx", (e.clientX - r.left) + "px");
+        btn.style.setProperty("--ry", (e.clientY - r.top) + "px");
+        btn.classList.remove("rippling");
+        void btn.offsetWidth;
+        btn.classList.add("rippling");
+      });
+      btn.addEventListener("animationend", function () { btn.classList.remove("rippling"); });
+    });
+    var hero = document.querySelector(".hero");
+    if (hero) {
+      var hr = 0;
+      hero.addEventListener("pointermove", function (e) {
+        if (e.pointerType === "touch") return;
+        var r = hero.getBoundingClientRect();
+        var x = e.clientX - r.left, y = e.clientY - r.top;
+        cancelAnimationFrame(hr);
+        hr = requestAnimationFrame(function () {
+          hero.style.setProperty("--gx", x + "px");
+          hero.style.setProperty("--gy", y + "px");
+        });
+      }, { passive: true });
+    }
+  }
+  document.querySelectorAll("[data-cta-loader]").forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
+      if (btn.dataset.busy) return;
+      var label = btn.querySelector("span");
+      if (!label) return;
+      e.preventDefault();
+      btn.dataset.busy = "1";
+      btn.setAttribute("aria-busy", "true");
+      label.textContent = "One moment…";
+      setTimeout(function () { location.assign(btn.href); }, reduce ? 0 : 380);
+    });
+  });
 })();

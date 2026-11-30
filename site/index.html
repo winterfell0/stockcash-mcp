@@ -61,7 +61,7 @@
             </div>
 
             <div class="hero-cta" style="margin-top:1.2rem">
-              <a class="btn btn-gradient btn-magnetic" href="signup.html"><span>Start free</span></a>
+              <a class="btn btn-cta btn-magnetic" href="signup.html" data-cta-loader><span>Start free</span></a>
               <a class="btn btn-shimmer" href="upload.html">Try without signup</a>
               <a class="btn btn-magnetic" href="docs.html#install">Install the MCP</a>
             </div>
@@ -128,7 +128,7 @@
           </div>
         </div>
         <div class="hero-cta mt-4">
-          <a class="btn btn-gradient btn-magnetic" href="upload.html"><span>Try it free with your files</span></a>
+          <a class="btn btn-cta btn-magnetic" href="upload.html"><span>Try it free with your files</span></a>
           <a class="btn btn-magnetic" href="docs.html#quickstart">Read the 2-minute guide</a>
         </div>
       </div>
@@ -185,37 +185,52 @@
               <div><div class="num" id="calc-dead">$23,040</div><small>dead stock at 8% (illustrative)</small></div>
               <div><div class="num" id="calc-ratio">101×</div><small>your Pro cost for a year ($228)</small></div>
             </div>
-            <a id="calc-cta" class="btn btn-gradient btn-magnetic btn-block mt-3" href="calculator.html"><span>Calculate one SKU in detail — free</span></a>
+            <div class="cash-bar" id="cash-bar" role="img" aria-label="Illustrative cash composition from your inputs"><i></i><i></i><i></i></div>
+            <div class="cash-legend"><span>dead <b>8%</b></span><span>slow <b>14%</b></span><span>moving <b>78%</b></span></div>
+            <a id="calc-cta" class="btn btn-cta btn-magnetic btn-block mt-3" href="calculator.html" data-cta-loader><span>Calculate one SKU in detail — free</span></a>
             <p class="small dim mt-2">Your estimate carries over. Or <a href="#free-report" style="color:var(--accent)">have us run your CSVs free →</a></p>
           </div>
         </div>
-        <p class="small dim mt-2"><strong>How we count:</strong> cash tied = SKUs × avg units × avg unit cost. Dead stock uses an illustrative 8% assumption — your real report uses actual days since last sale. An estimate from your inputs, not a forecast.</p>
+        <p class="small dim mt-2"><strong>How we count:</strong> cash tied = SKUs × avg units × avg unit cost. Dead stock uses an illustrative 8% and slow stock 14% assumption — your real report uses actual days since last sale. An estimate from your inputs, not a forecast.</p>
       </div>
     </section>
     <script>
     (function () {
       var s = document.getElementById('calc-skus'), u = document.getElementById('calc-units'), c = document.getElementById('calc-cost');
       if (!s || !u || !c) return;
-      function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
-      function update() {
-        var tied = (+s.value) * (+u.value) * (+c.value);
-        var dead = tied * 0.08;
-        var ratio = dead / 228;
-        document.getElementById('calc-skus-out').textContent = (+s.value).toLocaleString('en-US');
-        document.getElementById('calc-units-out').textContent = (+u.value).toLocaleString('en-US');
-        document.getElementById('calc-cost-out').textContent = '$' + c.value;
-        document.getElementById('calc-tied').textContent = money(tied);
-        document.getElementById('calc-dead').textContent = money(dead);
-        document.getElementById('calc-ratio').textContent = (ratio < 10 ? ratio.toFixed(1) : Math.round(ratio)) + '×';
-        var cost = +c.value, units = +u.value;
-        var q = 'cost=' + cost + '&units=' + units +
-                '&price=' + (cost * 2.5).toFixed(2) +
-                '&velocity=' + (units / 60).toFixed(2) +
-                '&skus=' + (+s.value);
-        var cta = document.getElementById('calc-cta');
-        if (cta) cta.href = 'calculator.html?' + q;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var money = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+      function fill(el) {
+        var min = +el.min || 0, max = +el.max || 100;
+        el.style.setProperty('--fill', ((((+el.value - min) / (max - min)) * 100)) + '%');
       }
-      [s, u, c].forEach(function (el) { el.addEventListener('input', update); });
+      function num(el, to, fmt) {
+        if (!el) return;
+        if (reduce || !el.dataset.v) { el.textContent = fmt(to); el.dataset.v = to; return; }
+        var from = +el.dataset.v, t0 = performance.now(); el.dataset.v = to;
+        cancelAnimationFrame(el._raf);
+        (function tick(t) {
+          var p = Math.min(1, (t - t0) / 260), e = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmt(from + (to - from) * e);
+          if (p < 1) el._raf = requestAnimationFrame(tick);
+        })(t0);
+      }
+      function update() {
+        var skus = +s.value, units = +u.value, cost = +c.value;
+        var tied = skus * units * cost, dead = tied * 0.08, slow = tied * 0.14, healthy = tied - dead - slow;
+        num(document.getElementById('calc-skus-out'), skus, function (v) { return Math.round(v).toLocaleString('en-US'); });
+        num(document.getElementById('calc-units-out'), units, function (v) { return Math.round(v).toLocaleString('en-US'); });
+        num(document.getElementById('calc-cost-out'), cost, function (v) { return '$' + Math.round(v); });
+        num(document.getElementById('calc-tied'), tied, money);
+        num(document.getElementById('calc-dead'), dead, money);
+        num(document.getElementById('calc-ratio'), dead / 228, function (v) { return (v < 10 ? v.toFixed(1) : Math.round(v)) + '×'; });
+        var segs = document.querySelectorAll('#cash-bar i');
+        [dead, slow, healthy].forEach(function (v, i) { if (segs[i]) segs[i].style.setProperty('--w', v / tied); });
+        var cta = document.getElementById('calc-cta');
+        if (cta) cta.href = 'calculator.html?cost=' + cost + '&units=' + units +
+          '&price=' + (cost * 2.5).toFixed(2) + '&velocity=' + (units / 60).toFixed(2) + '&skus=' + skus;
+      }
+      [s, u, c].forEach(function (el) { el.addEventListener('input', function () { fill(el); update(); }); fill(el); });
       update();
     })();
     </script>
@@ -534,7 +549,7 @@ claude mcp add --transport http stockcash \
         <div class="reveal-stagger" style="display:grid;gap:1.5rem;margin-bottom:2rem">
           <div class="card-glass walkthrough-step" style="padding:1.5rem">
             <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
-              <div style="width:36px;height:36px;border-radius:50%;background:rgba(198,242,78,0.15);border:1px solid rgba(198,242,78,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">01</div>
+              <div style="width:36px;height:36px;border-radius:50%;background:rgba(94,234,212,0.15);border:1px solid rgba(94,234,212,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">01</div>
               <h3 style="margin:0">One-screen cash picture</h3>
             </div>
             <p class="small dim mb-2">Free. One call totals what your inventory is holding and how much of it has stopped moving.</p>
@@ -554,7 +569,7 @@ Assumed fee 0% (set your own)</pre>
 
           <div class="card-glass walkthrough-step" style="padding:1.5rem">
             <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
-              <div style="width:36px;height:36px;border-radius:50%;background:rgba(198,242,78,0.15);border:1px solid rgba(198,242,78,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">02</div>
+              <div style="width:36px;height:36px;border-radius:50%;background:rgba(94,234,212,0.15);border:1px solid rgba(94,234,212,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">02</div>
               <h3 style="margin:0">What is actually dead</h3>
             </div>
             <p class="small dim mb-2">Free. Separates "just stopped selling" from "dead for a year", then shows how deep you can discount before you hit cost.</p>
@@ -575,7 +590,7 @@ Frees ~$7,200 over 3 weeks</pre>
 
           <div class="card-glass walkthrough-step" style="padding:1.5rem">
             <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
-              <div style="width:36px;height:36px;border-radius:50%;background:rgba(198,242,78,0.15);border:1px solid rgba(198,242,78,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">03</div>
+              <div style="width:36px;height:36px;border-radius:50%;background:rgba(94,234,212,0.15);border:1px solid rgba(94,234,212,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">03</div>
               <h3 style="margin:0">What to reorder, and with how much cash</h3>
             </div>
             <p class="small dim mb-2">Pro. Turns sales velocity into a buy list that fits the cash you actually have.</p>
@@ -597,7 +612,7 @@ Cash left for next buy: $28,500</pre>
 
           <div class="card-glass walkthrough-step" style="padding:1.5rem">
             <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
-              <div style="width:36px;height:36px;border-radius:50%;background:rgba(198,242,78,0.15);border:1px solid rgba(198,242,78,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">04</div>
+              <div style="width:36px;height:36px;border-radius:50%;background:rgba(94,234,212,0.15);border:1px solid rgba(94,234,212,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">04</div>
               <h3 style="margin:0">What changed since last week</h3>
             </div>
             <p class="small dim mb-2">Pro. Re-run the same files and see only the delta — so you know whether the plan is working.</p>
@@ -677,7 +692,7 @@ Best move this week: markdown FT-208 25%</pre>
             <p>5 full analyses a month · top 50 SKUs by cash tied · 1 store · cash_summary + dead_stock_report. A file that fails to parse is never charged.</p>
             <a class="btn btn-sm btn-block mt-2" href="signup.html">Start free</a>
           </div>
-          <div class="card-glass cell" style="border-color:rgba(198,242,78,0.45)">
+          <div class="card-glass cell" style="border-color:rgba(94,234,212,0.45)">
             <div class="num accent">PRO — MOST POPULAR</div>
             <h3 style="font-size:1.6rem;letter-spacing:-0.04em">$19 <span class="small dim" style="letter-spacing:0">/ month</span></h3>
             <p>Unlimited analyses, unlimited SKUs, unlimited stores. All four tools: cash_summary, dead_stock_report, reorder_plan, weekly_digest. Cancel anytime.</p>
@@ -718,7 +733,7 @@ Best move this week: markdown FT-208 25%</pre>
           <p class="lead mb-3">Email your Amazon inventory export and order export. I run them through the same four tools and send back one dead-stock report within 24 hours — the numbers, the markdown ladder, and what to reorder. No card, no signup, no call.</p>
           <p class="small mb-2">Want it to stay current every week? The reorder plan and weekly digest come with <a href="pricing.html#plan" style="color:var(--accent)">Pro — $19/month</a>, cancel anytime. The first report is still free.</p>
           <div class="hero-cta">
-            <a class="btn btn-gradient btn-magnetic" href="mailto:hello@stockcash.dev?subject=Free%20dead-stock%20report&body=Hi%20—%20I%27d%20like%20the%20free%20report.%20Two%20CSV%20files%20attached.%0A%0AStore%20type%3A%20Amazon%20FBA%20%2F%20Shopify%0AApprox%20SKU%20count%3A%20"><span>Email my files</span></a>
+            <a class="btn btn-cta btn-magnetic" href="mailto:hello@stockcash.dev?subject=Free%20dead-stock%20report&body=Hi%20—%20I%27d%20like%20the%20free%20report.%20Two%20CSV%20files%20attached.%0A%0AStore%20type%3A%20Amazon%20FBA%20%2F%20Shopify%0AApprox%20SKU%20count%3A%20"><span>Email my files</span></a>
             <a class="btn btn-magnetic" href="dashboard.html">Or upload it yourself</a>
           </div>
           <p class="small dim mt-2">One free report per store. Your files are deleted after the report is sent.</p>
@@ -731,7 +746,7 @@ Best move this week: markdown FT-208 25%</pre>
         <h2 class="mb-2">Two CSVs. One clear answer.</h2>
         <p class="lead center mb-3">Start on the free plan. Upgrade only when you want it to remember.</p>
         <div class="hero-cta" style="justify-content:center">
-          <a class="btn btn-gradient btn-magnetic" href="signup.html"><span>Start free</span></a>
+          <a class="btn btn-cta btn-magnetic" href="signup.html"><span>Start free</span></a>
           <a class="btn btn-magnetic" href="docs.html#install">Install</a>
         </div>
       </div>
