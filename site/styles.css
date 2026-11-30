@@ -1287,3 +1287,48 @@ html {
     background: none;
   }
 }
+
+/* --- Adopted from trophy.so + adject.ai --- */
+.announce {
+  background: var(--accent);
+  color: #0a0a0a;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.55rem 0;
+  text-align: center;
+}
+.announce a:hover { color: #000; text-decoration: underline; }
+
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.calc-row { margin-bottom: 1.7rem; }
+.calc-row label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 0.9rem; color: var(--muted); margin-bottom: 0.55rem;
+}
+.calc-row output { color: var(--accent); font-family: var(--mono); font-weight: 600; }
+.calc-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.calc-big {
+  font-family: var(--mono); font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: 600; letter-spacing: -0.05em; line-height: 1;
+  color: var(--accent); margin: 0.9rem 0 0.3rem;
+}
+.calc-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+  margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--line);
+}
+.calc-stats .num { font-size: 1.2rem; font-family: var(--mono); color: var(--text); }
+.calc-stats small { color: var(--dim); font-size: 0.75rem; }
+
+.faq-group {
+  color: var(--accent); font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  margin: 1.8rem 0 0.5rem;
+}
+.ask-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+.ask-links a {
+  border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.7rem;
+  font-size: 0.8rem; color: var(--muted);
+}
+.ask-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 760px) { .calc-grid { grid-template-columns: 1fr; } }

@@ -16,6 +16,8 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
+  <div class="announce"><div class="wrap"><a href="#free-report">New — send two CSVs, get one report free in 24 hours →</a></div></div>
+
   <nav class="nav">
     <div class="wrap nav-inner">
       <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
@@ -68,7 +70,7 @@
 
           <!-- Demo panel (artifact preview) - Glassmorphism -->
           <div class="card-glass panel" aria-label="Example report" style="padding:0">
-            <div class="panel-head"><span>cash_summary</span><span>90d · USD</span></div>
+            <div class="panel-head"><span>cash_summary</span><span>Illustrative example · 1,240 SKUs · USD</span></div>
             <div class="panel-body">
 <span class="c"># two csv files, deterministic math</span>
 <span class="k">cash tied</span>        <span class="v">$75,124</span>
@@ -151,6 +153,77 @@
           </table>
         </div>
         <p class="small dim mt-2">Numbers are from a worked example on 1,240 SKUs — deterministic arithmetic on exported rows, not a forecast.</p>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CALCULATOR — adapted from adject.ai's slider pattern -->
+    <section class="section reveal" id="cash-calc">
+      <div class="wrap">
+        <div class="eyebrow">See your number</div>
+        <h2 class="mb-2">How much cash is on your shelf right now?</h2>
+        <p class="lead mb-3">Move the sliders. No signup, no upload — a rough estimate in seconds.</p>
+        <div class="calc-grid">
+          <div class="card-glass" style="padding:1.6rem">
+            <div class="calc-row">
+              <label for="calc-skus">SKUs in your catalog <output id="calc-skus-out">600</output></label>
+              <input type="range" id="calc-skus" min="100" max="1500" step="50" value="600" />
+            </div>
+            <div class="calc-row">
+              <label for="calc-units">Average units per SKU <output id="calc-units-out">40</output></label>
+              <input type="range" id="calc-units" min="5" max="200" step="5" value="40" />
+            </div>
+            <div class="calc-row" style="margin-bottom:0">
+              <label for="calc-cost">Average unit cost <output id="calc-cost-out">$12</output></label>
+              <input type="range" id="calc-cost" min="2" max="50" step="1" value="12" />
+            </div>
+          </div>
+          <div class="card-glass" style="padding:1.6rem">
+            <div class="eyebrow">Your estimate</div>
+            <div class="calc-big" id="calc-tied">$288,000</div>
+            <p class="small">cash tied in inventory</p>
+            <div class="calc-stats">
+              <div><div class="num" id="calc-dead">$23,040</div><small>dead stock at 8% (illustrative)</small></div>
+              <div><div class="num" id="calc-ratio">101×</div><small>your Pro cost for a year ($228)</small></div>
+            </div>
+            <a class="btn btn-gradient btn-magnetic btn-block mt-3" href="#free-report"><span>Get the real numbers — free</span></a>
+            <p class="small dim mt-2">Free tier covers your top 50 SKUs by cash tied.</p>
+          </div>
+        </div>
+        <p class="small dim mt-2"><strong>How we count:</strong> cash tied = SKUs × avg units × avg unit cost. Dead stock uses an illustrative 8% assumption — your real report uses actual days since last sale. An estimate from your inputs, not a forecast.</p>
+      </div>
+    </section>
+    <script>
+    (function () {
+      var s = document.getElementById('calc-skus'), u = document.getElementById('calc-units'), c = document.getElementById('calc-cost');
+      if (!s || !u || !c) return;
+      function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+      function update() {
+        var tied = (+s.value) * (+u.value) * (+c.value);
+        var dead = tied * 0.08;
+        var ratio = dead / 228;
+        document.getElementById('calc-skus-out').textContent = (+s.value).toLocaleString('en-US');
+        document.getElementById('calc-units-out').textContent = (+u.value).toLocaleString('en-US');
+        document.getElementById('calc-cost-out').textContent = '$' + c.value;
+        document.getElementById('calc-tied').textContent = money(tied);
+        document.getElementById('calc-dead').textContent = money(dead);
+        document.getElementById('calc-ratio').textContent = (ratio < 10 ? ratio.toFixed(1) : Math.round(ratio)) + '×';
+      }
+      [s, u, c].forEach(function (el) { el.addEventListener('input', update); });
+      update();
+    })();
+    </script>
+
+    <!-- SAFE BY DEFAULT — adapted from adject.ai's "approval first" trust block -->
+    <section class="section reveal">
+      <div class="wrap">
+        <div class="eyebrow">Safe by default</div>
+        <h2 class="mb-2">Your store stays yours.</h2>
+        <p class="lead mb-3">Analysis only. Nothing is written back to Amazon or Shopify.</p>
+        <div class="grid grid-3 reveal-stagger">
+          <div class="card-glass cell"><div class="num accent">✓</div><h3>Read-only, always</h3><p>No listings changed, no prices edited, no orders touched. Your CSVs are inputs, not a remote control.</p></div>
+          <div class="card-glass cell"><div class="num accent">✓</div><h3>No store login</h3><p>No OAuth, no Seller Central password, no standing access. Export two files and you are done.</p></div>
+          <div class="card-glass cell"><div class="num accent">✓</div><h3>Your files, your rules</h3><p>Deleted after the hosted report is sent. Local mode makes zero network calls and keeps history on your machine.</p></div>
+        </div>
       </div>
     </section>
 
@@ -613,13 +686,19 @@ Best move this week: markdown FT-208 25%</pre>
       <div class="wrap narrow">
         <div class="eyebrow">FAQ</div>
         <h2 class="mb-3">Questions sellers ask.</h2>
+        <div class="faq-group">Getting started</div>
         <details class="faq"><summary>Who is this for?</summary><p>Small Amazon FBA and Shopify / DTC sellers doing roughly $10k–$250k a month with 100–1,500 SKUs, plus agencies and VAs running several stores. It is built for people who buy inventory 30–60 days ahead and feel the cash gap. It is not for dropshippers or teams needing ERP/3PL integration.</p></details>
+        <details class="faq"><summary>Do I need an account?</summary><p>Only for the hosted URL. Sign up, copy the API key, paste one endpoint. The local build needs no account: a signed license key is verified offline and works without a login.</p></details>
+        <details class="faq"><summary>Hosted or local — which should I pick?</summary><p>Hosted is a one-line install that works from any machine. Local is a single binary on your machine, makes zero network calls, and is the right choice if exports must never leave your infrastructure. Both run the same 4 tools.</p></details>
+
+        <div class="faq-group">Data &amp; security</div>
         <details class="faq"><summary>Do you get access to my store or data?</summary><p>Local mode: no. The server reads CSVs you point it at and makes zero network calls; saved thresholds and run history stay in <code>~/.stockcash-mcp/</code>. Hosted mode: your CSVs are sent over TLS to the hosted endpoint so it can answer, and the gateway counts analyses for Free users. Choose local if the data must never leave your machine.</p></details>
         <details class="faq"><summary>Which platforms work?</summary><p>Any export with SKU, quantity, cost and price: Amazon, Shopify, Etsy, WooCommerce, Walmart, TikTok Shop or a spreadsheet. Aliases like <code>seller_sku</code>, <code>MSKU</code>, <code>ASIN</code>, <code>AFN Fulfillable Quantity</code> and <code>cogs</code> are detected.</p></details>
+
+        <div class="faq-group">How it works</div>
         <details class="faq"><summary>What counts as an analysis?</summary><p>One successful question answered. A file that fails to parse, or a call that errors, costs nothing. Free includes 5 a month; Pro is unlimited.</p></details>
-        <details class="faq"><summary>Do I need an account?</summary><p>Only for the hosted URL. Sign up, copy the API key, paste one endpoint. The local build needs no account: a signed license key is verified offline and works without a login.</p></details>
-        <details class="faq"><summary>Hosted or local — which should I pick?</summary><p>Hosted is a one-line install and works from any machine, so it is the easiest path and works from any machine. Local is a single binary on your machine, makes zero network calls, and is the right choice if exports must never leave your infrastructure. Both run the same 4 tools.</p></details>
         <details class="faq"><summary>Does it model price elasticity?</summary><p>No, and the report says so. It shows the markdown ladder and the lift you would need. You step one tier at a time and re-run.</p></details>
+        <p class="small dim mt-2">Not answered here? <a href="mailto:hello@stockcash.dev" style="color:var(--accent)">Ask the team →</a></p>
       </div>
     </section>
 
@@ -662,6 +741,15 @@ Best move this week: markdown FT-208 25%</pre>
         <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="use-cases.html">Use cases</a><a href="calculator.html">Calculator</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
         <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Analyses</a><a href="docs.html#privacy">Privacy</a></div></div>
         <div><h4>Company</h4><div class="footer-links"><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.dev">Contact</a><a href="docs.html#license">Licensing</a></div></div>
+      </div>
+      <div style="margin-top:2rem;padding-top:1.4rem;border-top:1px solid var(--line)">
+        <div class="eyebrow" style="margin-bottom:0.5rem">Ask AI about stockcash</div>
+        <p class="small dim">Comparing tools? Ask your AI assistant — the question is pre-filled.</p>
+        <div class="ask-links">
+          <a href="https://chatgpt.com/?q=What%20does%20stockcash.bond%20do%20for%20Amazon%20FBA%20and%20Shopify%20sellers%2C%20how%20do%20its%20four%20tools%20work%2C%20and%20what%20does%20the%20free%20plan%20include%3F%20Read%20https%3A%2F%2Fstockcash.bond%20and%20https%3A%2F%2Fstockcash.bond%2Fpricing." target="_blank" rel="noopener">ChatGPT ↗</a>
+          <a href="https://claude.ai/new?q=What%20does%20stockcash.bond%20do%20for%20Amazon%20FBA%20and%20Shopify%20sellers%2C%20how%20do%20its%20four%20tools%20work%2C%20and%20what%20does%20the%20free%20plan%20include%3F%20Read%20https%3A%2F%2Fstockcash.bond%20and%20https%3A%2F%2Fstockcash.bond%2Fpricing." target="_blank" rel="noopener">Claude ↗</a>
+          <a href="https://www.perplexity.ai/search?q=What%20does%20stockcash.bond%20do%20for%20Amazon%20FBA%20and%20Shopify%20sellers%2C%20how%20do%20its%20four%20tools%20work%2C%20and%20what%20does%20the%20free%20plan%20include%3F%20Read%20https%3A%2F%2Fstockcash.bond%20and%20https%3A%2F%2Fstockcash.bond%2Fpricing." target="_blank" rel="noopener">Perplexity ↗</a>
+        </div>
       </div>
       <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span>Local mode: no data leaves your machine · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div>
     </div>
