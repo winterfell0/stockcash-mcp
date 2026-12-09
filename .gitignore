@@ -15,3 +15,6 @@ keys/
 .dev.vars*
 !.dev.vars.example
 !.env.example
+
+# local deploy configs (contain real ids/keys)
+site/.deploy.*.toml
