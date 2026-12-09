@@ -528,6 +528,8 @@ export default {
         method: "POST",
         headers: {
           "content-type": "application/json",
+          // Browsers send `*/*`, which the MCP backend rejects.
+          accept: "application/json, text/event-stream",
           "x-internal-token": env.MCP_INTERNAL_TOKEN,
           // CRITICAL: guest x-stockcash-user MUST be the dataset row's real UUID id
           "x-stockcash-user": userId || datasetId,
@@ -684,7 +686,9 @@ export default {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          accept: request.headers.get("accept") || "application/json, text/event-stream",
+          // The browser sends `*/*`, which the MCP backend rejects. Always ask
+          // for both content types this gateway knows how to handle.
+          accept: "application/json, text/event-stream",
           ...(request.headers.get("mcp-session-id")
             ? { "mcp-session-id": request.headers.get("mcp-session-id") }
             : {}),

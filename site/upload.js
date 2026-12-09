@@ -2,7 +2,10 @@
 (function () {
   "use strict";
 
-  const WORKER_URL = window.StockcashConfig?.WORKER_URL || "https://api.stockcash.bond";
+  const WORKER_URL =
+    window.StockcashConfig?.GATEWAY_URL ||
+    window.StockcashConfig?.WORKER_URL ||
+    "https://mcp.stockcash.bond";
   const SUPABASE_URL = window.StockcashConfig?.SUPABASE_URL || "https://gxunyurokttfdfjubmni.supabase.co";
   const ANON_KEY = window.StockcashConfig?.SUPABASE_ANON_KEY || "sb_publishable_eDo0pEYlXQSRWOiOmrNEqg_a5VFnH5N";
 

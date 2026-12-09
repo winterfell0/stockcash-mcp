@@ -89,7 +89,7 @@
     let session;
 
     async function approve() {
-      const response = await fetch(`${A.config.WORKER_URL}/oauth/approve`, {
+      const response = await fetch(`${A.config.GATEWAY_URL || A.config.WORKER_URL}/oauth/approve`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ token: session.access_token, query }),
