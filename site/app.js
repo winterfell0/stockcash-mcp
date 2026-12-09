@@ -32,7 +32,7 @@
         node.textContent =
           mode === "annual"
             ? "Two months free. Billed once a year."
-            : "Founding price, locked while subscribed.";
+            : "One price. No seat fees, no usage meters.";
       });
     });
   });

@@ -478,13 +478,18 @@ export default {
     const type = event.type || "";
     const object = event.data?.object || {};
 
-    // Stripe retries webhooks. Process each event id once.
+    // Stripe retries webhooks. Only a fully processed event is marked done, so a
+    // retry after a failure re-runs the issuance instead of being discarded.
     const eventId = typeof event.id === "string" ? event.id : "";
     if (eventId) {
       const seen = await env.LICENSES.get(`evt:${eventId}`);
-      if (seen) return json({ ok: true, action: "duplicate_event" });
-      await env.LICENSES.put(`evt:${eventId}`, "1", { expirationTtl: 7 * 24 * 3600 });
+      if (seen === "done") return json({ ok: true, action: "duplicate_event" });
     }
+    const markDone = async () => {
+      if (eventId) {
+        await env.LICENSES.put(`evt:${eventId}`, "done", { expirationTtl: 7 * 24 * 3600 });
+      }
+    };
 
     // Subscription ended: issue nothing. The current key expires on its own.
     if (type === "customer.subscription.deleted") {
@@ -498,23 +503,37 @@ export default {
           customerId: object.customer || null,
         });
       }
+      await markDone();
       return json({ ok: true, action: "no_key_issued" });
     }
 
-    // Remember which account a subscription belongs to, for renewals.
+    // Remember which account a subscription belongs to, for renewals, and issue
+    // the key right away so the buyer is never left waiting on invoice.paid.
     if (type === "checkout.session.completed" && object.mode === "subscription") {
       const userId = object.client_reference_id || object.metadata?.user_id || "";
       const sub = object.subscription || "";
+      const email = (object.customer_details?.email || object.customer_email || "").toLowerCase();
       if (userId && sub) {
         await env.LICENSES.put(`sub_user:${sub}`, userId);
         await upsertProfile(env, {
           userId,
-          email: object.customer_details?.email || object.customer_email || "",
+          email,
           plan: "pro",
           periodEnd: new Date(Date.now() + 31 * DAY).toISOString(),
           customerId: object.customer || null,
         });
+        const existingRaw = await env.LICENSES.get(`lic:${sub}`);
+        if (!existingRaw && email) {
+          await issue(env, {
+            sub,
+            email,
+            credits: PLAN.credits,
+            periodEnd: new Date(Date.now() + 31 * DAY).toISOString(),
+            customerId: object.customer || null,
+          });
+        }
       }
+      await markDone();
       return json({ ok: true, action: "subscription_linked" });
     }
 
@@ -560,6 +579,7 @@ export default {
         customerId: object.customer || null,
       });
 
+      await markDone();
       return json({ ok: true, key, plan: payload.plan, periodEnd: payload.periodEnd });
     }
 
@@ -601,6 +621,7 @@ export default {
           updated_at: new Date().toISOString(),
         }),
       ]);
+      await markDone();
       return json({ ok: true, key, action: "topup", credits: payload.credits });
     }
 
