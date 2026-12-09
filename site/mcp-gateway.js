@@ -29,6 +29,44 @@ const UNMETERED_TOOLS = new Set([
 ]);
 
 const FREE_ANALYSES = 5;
+const FREE_DAILY = FREE_ANALYSES;
+// Backstop so a single IP cannot farm the guest allowance by clearing storage.
+const GUEST_IP_DAILY = 15;
+
+/** YYYYMMDD in the customer's timezone (Thailand), not UTC. */
+function dayKeyNow() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  return parts.replace(/-/g, "");
+}
+
+/**
+ * Counts one use against a daily allowance. Keyed by browser or account,
+ * never by dataset, so uploading a new file does not reset the count.
+ */
+async function consumeDaily(env, counterKey, limit) {
+  const current = env.LIMITS ? await env.LIMITS.get(counterKey) : null;
+  const count = current ? parseInt(current, 10) : 0;
+  if (count >= limit) return { ok: false, remaining: 0 };
+  if (env.LIMITS) {
+    await env.LIMITS.put(counterKey, String(count + 1), { expirationTtl: 48 * 3600 });
+  }
+  return { ok: true, remaining: limit - count - 1 };
+}
+
+/** Gives a daily use back when the report itself failed. */
+async function refundDaily(env, counterKey) {
+  if (!env.LIMITS || !counterKey) return;
+  const current = await env.LIMITS.get(counterKey);
+  const count = current ? parseInt(current, 10) : 0;
+  if (count > 0) {
+    await env.LIMITS.put(counterKey, String(count - 1), { expirationTtl: 48 * 3600 });
+  }
+}
 
 const PLAN_LIMITS = {
   free: { features: "reports,json", maxSkus: "unlimited", maxStores: "1" },
@@ -92,7 +130,7 @@ function cors(env) {
   return {
     "access-control-allow-origin": env.SITE_ORIGIN || "*",
     "access-control-allow-methods": "GET, POST, OPTIONS",
-    "access-control-allow-headers": "authorization, content-type, accept, mcp-session-id",
+    "access-control-allow-headers": "authorization, content-type, accept, mcp-session-id, x-stockcash-device",
     "access-control-expose-headers": "mcp-session-id",
   };
 }
@@ -418,38 +456,61 @@ export default {
       }
 
       let owner_email = null;
+      let userId = null;
       let plan = "free";
       let limits = PLAN_LIMITS.free;
-      let analysesRemaining = 5;
+      let analysesRemaining = FREE_DAILY;
       let isGuest = true;
 
       if (apiKey) {
         const account = await resolveKey(env, apiKey);
         if (account) {
           owner_email = account.email || null;
+          userId = account.user_id || null;
           plan = account.plan === "pro" ? "pro" : "free";
           limits = PLAN_LIMITS[plan];
           isGuest = false;
         }
       }
 
-      // Guest rate limiting: 5/day via KV
-      if (isGuest) {
-        const dayKey = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-        const kvKey = `guest:${datasetId}:${dayKey}`;
-        const current = env.LIMITS ? await env.LIMITS.get(kvKey) : null;
-        const count = current ? parseInt(current, 10) : 0;
-        if (count >= 5) {
+      // Daily allowance, enforced per visitor/account rather than per dataset.
+      const meteredTool = Boolean(tool) && !UNMETERED_TOOLS.has(tool);
+      const dayKey = dayKeyNow();
+      let dailyCounterKey = null;
+      if (isGuest && meteredTool) {
+        const deviceId = (request.headers.get("x-stockcash-device") || "").trim().slice(0, 64);
+        const ip = request.headers.get("cf-connecting-ip") || "unknown";
+        dailyCounterKey = `guest:${deviceId || ip}:${dayKey}`;
+        const perVisitor = await consumeDaily(env, dailyCounterKey, FREE_DAILY);
+        let perIp = { ok: true, remaining: FREE_DAILY };
+        if (deviceId) {
+          perIp = await consumeDaily(env, `guestip:${ip}:${dayKey}`, GUEST_IP_DAILY);
+        }
+        if (!perVisitor.ok || !perIp.ok) {
           return json(
-            { error: "Guest limit reached (5 reports/day). Sign in for more." },
+            {
+              error:
+                "Guest limit reached (5 reports/day). Create a free account to keep your history and the same 5 a day.",
+            },
             429,
             env,
           );
         }
-        if (env.LIMITS) {
-          await env.LIMITS.put(kvKey, String(count + 1), { expirationTtl: 48 * 3600 });
+        analysesRemaining = perVisitor.remaining;
+      } else if (!isGuest && plan === "free" && userId && meteredTool) {
+        dailyCounterKey = `acct:${userId}:${dayKey}`;
+        const perDay = await consumeDaily(env, dailyCounterKey, FREE_DAILY);
+        if (!perDay.ok) {
+          return json(
+            {
+              error:
+                "You have used all 5 free reports today. Pro ($19/month) is unlimited, or come back after midnight (Bangkok time).",
+            },
+            402,
+            env,
+          );
         }
-        analysesRemaining = 5 - count - 1;
+        analysesRemaining = perDay.remaining;
       }
 
       // Build JSON-RPC request for backend
@@ -469,44 +530,31 @@ export default {
           "content-type": "application/json",
           "x-internal-token": env.MCP_INTERNAL_TOKEN,
           // CRITICAL: guest x-stockcash-user MUST be the dataset row's real UUID id
-          "x-stockcash-user": isGuest ? datasetId : (await resolveKey(env, apiKey))?.user_id || datasetId,
+          "x-stockcash-user": userId || datasetId,
           "x-stockcash-plan": plan,
           "x-stockcash-features": limits.features,
           "x-stockcash-max-skus": limits.maxSkus,
           "x-stockcash-max-stores": limits.maxStores,
-          ...(isGuest
-            ? { "x-stockcash-analyses": String(analysesRemaining) }
-            : {}),
+          ...(plan === "pro"
+            ? {}
+            : { "x-stockcash-analyses": String(analysesRemaining) }),
         },
         body: JSON.stringify(rpcBody),
       });
 
       let reportText = await upstream.text();
-      let charged = false;
-
-      if (apiKey && !isGuest) {
-        // For authenticated users, charge via the /mcp path logic
-        const cost = plan === "free" && !UNMETERED_TOOLS.has(tool) ? 1 : 0;
-        if (cost > 0) {
-          const chargedResult = await charge(env, apiKey, tool, cost);
-          if (!chargedResult.ok) {
-            const reason = chargedResult.error || "blocked";
-            const message =
-              reason === "insufficient_credits" || reason === "quota_exceeded"
-                ? `You have used all ${FREE_ANALYSES} free analyses for this month. Upgrade to Pro ($19/month, unlimited analyses) in your dashboard, or wait for next month's reset. This attempt cost you nothing.`
-                : "Billing check failed. Try again in a moment.";
-            return json({ error: message }, 402, env);
-          }
-          charged = true;
-        }
-      }
 
       const contentType = upstream.headers.get("content-type") || "";
-      if (charged && resultIsError(reportText, contentType)) {
-        await refund(env, apiKey, tool, 1);
+      if (resultIsError(reportText, contentType)) {
+        // A failed report should not use up one of the 5 daily runs.
+        await refundDaily(env, dailyCounterKey);
       }
 
-      return json({ report: reportText, charged }, 200, env);
+      return json(
+        { report: reportText, analysesRemaining, plan },
+        200,
+        env,
+      );
     }
 
     if (request.method === "POST" && url.pathname === "/api/dataset/delete") {
@@ -605,25 +653,29 @@ export default {
     const tool = toolFromBody(body);
     const plan = account.plan === "pro" ? "pro" : "free";
     const limits = PLAN_LIMITS[plan];
-    const cost = plan === "free" && tool && !UNMETERED_TOOLS.has(tool) ? 1 : 0;
+    const metered = plan === "free" && tool && !UNMETERED_TOOLS.has(tool);
 
-    // null = unlimited. Pro never sends a number, so the backend shows
-    // "unlimited" instead of a countdown.
+    // Free plan: 5 reports per day, reset at midnight Bangkok time.
+    // Pro is unlimited, so it never sends a countdown.
     let analysesRemaining = null;
-
-    if (cost > 0) {
-      const charged = await charge(env, key, tool, cost);
-      if (!charged.ok) {
-        const reason = charged.error || "blocked";
-        const message =
-          reason === "insufficient_credits" || reason === "quota_exceeded"
-            ? `You have used all ${FREE_ANALYSES} free analyses for this month. Upgrade to Pro ($19/month, unlimited analyses) in your dashboard, or wait for next month's reset. This attempt cost you nothing.`
-            : reason === "invalid_api_key"
-              ? "API key is invalid or revoked."
-              : "Billing check failed. Try again in a moment.";
-        return json(rpcError(body?.id, -32002, message), 402, env);
+    let dailyCounterKey = null;
+    if (metered) {
+      dailyCounterKey = `acct:${account.user_id}:${dayKeyNow()}`;
+      const perDay = await consumeDaily(env, dailyCounterKey, FREE_DAILY);
+      if (!perDay.ok) {
+        return json(
+          rpcError(
+            body?.id,
+            -32002,
+            `You have used all ${FREE_DAILY} free reports for today. Upgrade to Pro ($19/month, unlimited) in your dashboard, or come back after midnight (Bangkok time). This attempt cost you nothing.`,
+          ),
+          402,
+          env,
+        );
       }
-      analysesRemaining = Number(charged.credits_remaining ?? 0);
+      analysesRemaining = perDay.remaining;
+      // Log the run for the dashboard without touching the monthly credit column.
+      await charge(env, key, tool, 0);
     }
 
     let upstream;
@@ -654,16 +706,16 @@ export default {
         body: raw,
       });
     } catch {
-      if (cost > 0) await refund(env, key, tool, cost);
+      await refundDaily(env, dailyCounterKey);
       return json(rpcError(body?.id, -32603, "Backend unreachable."), 502, env);
     }
 
     const text = await upstream.text();
     const contentType = upstream.headers.get("content-type") || "";
 
-    // Refund when the tool itself failed, so a failed call never costs credits.
-    if (cost > 0 && resultIsError(text, contentType)) {
-      await refund(env, key, tool, cost);
+    // A failed tool call should not use up one of the 5 daily runs.
+    if (resultIsError(text, contentType)) {
+      await refundDaily(env, dailyCounterKey);
     }
 
     const headers = new Headers();

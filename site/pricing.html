@@ -4,9 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pricing — stockcash</title>
-  <meta name="description" content="One plan: Pro at $19/month with unlimited analyses, SKUs and stores, the reorder plan and the weekly digest. Free tier: 5 full analyses a month." />
+  <meta name="description" content="One plan: Pro at $19/month with unlimited analyses, SKUs and stores, the reorder plan and the weekly digest. Free tier: 5 full reports a day." />
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
+  <script defer data-domain="stockcash.bond" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -81,7 +82,7 @@
           <table>
             <thead><tr><th>Capability</th><th>Free</th><th>Pro</th></tr></thead>
             <tbody>
-              <tr><td>Analyses per month</td><td>5</td><td>Unlimited</td></tr>
+              <tr><td>Reports per day</td><td>5</td><td>Unlimited</td></tr>
               <tr><td>SKUs per analysis</td><td>50</td><td>Unlimited</td></tr>
               <tr><td>Stores</td><td>1</td><td>Unlimited</td></tr>
               <tr><td>cash_summary</td><td>✓</td><td>✓</td></tr>
@@ -92,7 +93,7 @@
             </tbody>
           </table>
         </div>
-        <p class="small mt-2">Five full analyses a month, forever. A failed or broken file never counts as one of the five.</p>
+        <p class="small mt-2">Five full reports a day, forever. A failed or broken file never counts as one of the five.</p>
       </div>
     </section>
 
@@ -127,7 +128,7 @@
         <div class="eyebrow">Billing</div>
         <h2 class="mb-3">Before you pay.</h2>
         <details class="faq" open><summary>What happens after I pay?</summary><p>Stripe confirms the payment and calls our webhook. You get an email with your Pro key and your API key, plus three steps to the first analysis. Pro is unlimited from that moment; the dashboard shows the same key any time.</p></details>
-        <details class="faq"><summary>What if I cancel?</summary><p>Pro stays active until the end of the period you paid for, then drops to Free: 5 full analyses a month, top 50 SKUs by cash tied, one store. Nothing is deleted.</p></details>
+        <details class="faq"><summary>What if I cancel?</summary><p>Pro stays active until the end of the period you paid for, then drops to Free: 5 full reports a day, top 50 SKUs by cash tied, one store. Nothing is deleted.</p></details>
         <details class="faq"><summary>Can I use one license on two machines?</summary><p>Yes, for the same person. The license is a signed key, not a device lock. Teams should buy a license per person.</p></details>
         <details class="faq"><summary>Refunds?</summary><p>14 days, no questions, if the tool did not produce a usable report on your exports. Reply to the receipt.</p></details>
         <details class="faq"><summary>Can I pay with Stripe?</summary><p>Yes. Checkout, subscriptions, invoices and tax are handled through Stripe. The license key is issued by our webhook, not by Stripe.</p></details>
@@ -141,12 +142,22 @@
         <div><a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a><p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers.</p></div>
         <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
         <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Analyses</a><a href="docs.html#privacy">Privacy</a></div></div>
-        <div><h4>Company</h4><div class="footer-links"><a href="cheat-sheet.html">FBA Fee Cheat Sheet 2027</a><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.dev">Contact</a><a href="docs.html#license">Licensing</a></div></div>
+        <div><h4>Company</h4><div class="footer-links"><a href="cheat-sheet.html">FBA Fee Cheat Sheet 2027</a><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.bond">Contact</a><a href="docs.html#license">Licensing</a></div></div>
       </div>
       <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a></span></div>
     </div>
   </footer>
 
   <script src="app.js"></script>
+  <script>
+    // Funnel: pricing view -> checkout intent.
+    document.querySelectorAll('a[href="signup.html"]').forEach(function (link) {
+      link.addEventListener("click", function () {
+        if (typeof window.plausible === "function") {
+          window.plausible("checkout_start", { props: { plan: "pro" } });
+        }
+      });
+    });
+  </script>
 </body>
 </html>

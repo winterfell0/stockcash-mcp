@@ -118,7 +118,7 @@ npm run demo</pre>
 node dist/index.js --http --port 8787
 <span class="c"># POST http://127.0.0.1:8787/mcp   (stateless Streamable HTTP)</span>
 <span class="c"># GET  http://127.0.0.1:8787/health</span></pre>
-          <p class="small dim">The local build needs no key on the Free plan (5 analyses a month). Paste a license key only when you want unlimited analyses, the reorder plan or the weekly digest. The hosted URL is separate and always authenticated with an API key.</p>
+          <p class="small dim">The local build needs no key on the Free plan (5 reports a day). Paste a license key only when you want unlimited analyses, the reorder plan or the weekly digest. The hosted URL is separate and always authenticated with an API key.</p>
         </section>
 
         <section class="doc-section" id="tools">
@@ -268,7 +268,7 @@ license {"action":"deactivate"}</pre>
           <h2>Troubleshooting</h2>
           <details class="faq"><summary>“Required column sku not found”</summary><p>Check the header row first: the parser prints every header it detected, which canonical column each maps to, and the first parsed rows. Tab, semicolon and pipe separated files are detected automatically; if a file still lands in one column, email it to us and we will add the format.</p></details>
           <details class="faq"><summary>Everything shows as dead</summary><p>Usually the two files do not share an identifier (inventory uses SKU, orders use ASIN). The first insight warns when zero order rows matched. Check <code>ordersWithoutInventory</code> in the same report.</p></details>
-          <details class="faq"><summary>“You have used all 5 free analyses”</summary><p>Free includes 5 full analyses a month. Upgrade to Pro ($19/month, unlimited) from the dashboard, or wait for next month's reset. A file that fails to parse never counts.</p></details>
+          <details class="faq"><summary>“You have used all 5 free analyses”</summary><p>Free includes 5 full reports a day. Upgrade to Pro ($19/month, unlimited) from the dashboard, or come back after midnight (Bangkok time). A file that fails to parse never counts.</p></details>
           <details class="faq"><summary>“The Free plan does not include weekly_digest”</summary><p>That is the paid boundary: a one-off answer is free; remembering last week needs Pro. The error names the required feature.</p></details>
           <details class="faq"><summary>A number looks wrong</summary><p>Open the full report: it prints every formula and every assumption, plus parsing notes with row numbers. Cash tied is on-hand × unit cost; if your cost column includes fees, the number includes them.</p></details>
         </section>
@@ -282,7 +282,7 @@ license {"action":"deactivate"}</pre>
         <div><a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a><p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers.</p></div>
         <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
         <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Analyses</a><a href="docs.html#privacy">Privacy</a></div></div>
-        <div><h4>Company</h4><div class="footer-links"><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.dev">Contact</a><a href="docs.html#license">Licensing</a></div></div>
+        <div><h4>Company</h4><div class="footer-links"><a href="cheat-sheet.html">FBA Fee Cheat Sheet 2027</a><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.bond">Contact</a><a href="docs.html#license">Licensing</a></div></div>
       </div>
       <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span>Local mode: no data leaves your machine · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div>
     </div>

@@ -84,6 +84,14 @@
 
     setText("[data-email]", session.user.email || "Account");
 
+    // Returning from Stripe Checkout: confirm the purchase and count it once.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("paid") === "1") {
+      toast("Payment received. Pro is activating now; refresh in a minute if it still shows Free.");
+      if (typeof window.plausible === "function") window.plausible("pro_activated");
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+
     const profileResult = await supabase
       .from("profiles")
       .select("plan, credits_total, credits_used, period_end, stripe_customer_id")

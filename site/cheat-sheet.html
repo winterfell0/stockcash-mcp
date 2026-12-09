@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The 180-Day Cliff — FBA Fee &amp; Surcharge Cheat Sheet 2027</title>
+<meta name="description" content="One page, the real 2027 Amazon FBA fee numbers: the Feb 1 storage change, the 181-day cliff, the 14th-of-month removal rule, and the hold/coupon/remove/liquidate math." />
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+<style>
+  :root{
+    --bg:#0a0a0a; --surface:#101010; --surface-2:#151515; --line:#232323;
+    --text:#ededed; --muted:#9c9c9c; --dim:#6b6b6b;
+    --accent:#5eead4; --accent-rgb:94,234,212; --danger:#f87171; --warn:#fbbf24;
+    --radius:12px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3{margin:0;letter-spacing:-.035em;line-height:1.12;font-weight:600}
+  p{margin:0 0 .8rem;color:var(--muted)}
+  .wrap{width:min(860px,calc(100% - 2rem));margin:0 auto}
+  .mono{font-family:var(--mono)}
+
+  header.top{border-bottom:1px solid var(--line);padding:1.6rem 0 1.4rem;background:linear-gradient(180deg,#0d0d0d,#0a0a0a)}
+  .kicker{font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:.7rem}
+  h1{font-size:clamp(1.7rem,4.2vw,2.6rem)}
+  .sub{color:var(--muted);font-size:.98rem;max-width:62ch;margin-top:.8rem}
+  .meta{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
+  .pill{font-family:var(--mono);font-size:.68rem;padding:.28rem .6rem;border:1px solid var(--line);border-radius:999px;color:var(--dim)}
+
+  section{padding:2rem 0;border-bottom:1px solid var(--line)}
+  h2{font-size:1.15rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.55rem}
+  h2 .n{font-family:var(--mono);font-size:.7rem;color:var(--bg);background:var(--accent);width:1.45rem;height:1.45rem;display:grid;place-items:center;border-radius:6px;flex:none;font-weight:700}
+  h3{font-size:.92rem;margin:1.2rem 0 .4rem}
+  .lead{color:var(--muted);font-size:.94rem;margin-bottom:1rem}
+
+  table{width:100%;border-collapse:collapse;font-size:.84rem;margin:.6rem 0 .4rem}
+  th,td{text-align:left;padding:.48rem .55rem;border-bottom:1px solid var(--line)}
+  th{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:500;background:var(--surface)}
+  td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  tr.cliff td{background:rgba(248,113,113,.07)}
+  tr.cliff td:first-child{box-shadow:inset 3px 0 0 var(--danger)}
+  .up{color:var(--danger);font-weight:600}
+  .flat{color:var(--dim)}
+  .down{color:var(--accent)}
+
+  .callout{border:1px solid rgba(var(--accent-rgb),.35);background:rgba(var(--accent-rgb),.06);border-radius:var(--radius);padding:.9rem 1rem;margin:1rem 0}
+  .callout strong{color:var(--accent)}
+  .callout.warn{border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.07)}
+  .callout.warn strong{color:var(--warn)}
+  .callout.bad{border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.07)}
+  .callout.bad strong{color:var(--danger)}
+  .callout p:last-child{margin-bottom:0}
+
+  .grid{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:1rem 0}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:.9rem;background:var(--surface)}
+  .card .t{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:.35rem}
+  .card .v{font-size:.9rem;color:var(--text)}
+  .card .v b{color:var(--accent)}
+
+  ol.steps{padding-left:1.2rem;margin:.5rem 0}
+  ol.steps li{margin-bottom:.45rem;color:var(--muted)}
+  ul.clean{list-style:none;padding:0;margin:.4rem 0}
+  ul.clean li{padding-left:1.1rem;position:relative;margin-bottom:.35rem;color:var(--muted);font-size:.9rem}
+  ul.clean li::before{content:"→";position:absolute;left:0;color:var(--accent);font-family:var(--mono);font-size:.8rem}
+
+  .decision{display:grid;gap:.6rem;grid-template-columns:1fr;margin:.8rem 0}
+  .drow{border:1px solid var(--line);border-radius:10px;padding:.7rem .85rem;background:var(--surface)}
+  .drow .if{font-family:var(--mono);font-size:.68rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+  .drow .then{font-size:.9rem;margin-top:.2rem}
+
+  footer{padding:2rem 0 3rem;color:var(--dim);font-size:.8rem}
+  footer .brandline{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;color:var(--muted);font-weight:600}
+  footer .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+
+  @media print{
+    :root{--bg:#fff;--surface:#f6f7f7;--text:#111;--muted:#333;--dim:#666;--line:#d5d8d8;--accent:#0f766e;--danger:#b91c1c;--warn:#a16207;color-scheme:light}
+    body{font-size:10.5pt;line-height:1.45}
+    header.top{background:none;padding-top:0}
+    section{padding:14px 0;page-break-inside:avoid}
+    .wrap{width:100%}
+    a{text-decoration:underline}
+    .callout{background:none!important}
+    h2 .n{color:#fff;background:#111}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">Free cheat sheet · Amazon FBA · US</div>
+    <h1>The 180-Day Cliff</h1>
+    <p class="sub">The real 2027 fee numbers on one page — the Feb&nbsp;1 storage rewrite, the two cliffs that punish slow stock, and the four-way decision (hold, coupon, remove, liquidate) with the arithmetic attached.</p>
+    <div class="meta">
+      <span class="pill">Updated 6 Dec 2026</span>
+      <span class="pill">Source: Amazon 2027 fee announcement, 5 Nov 2026</span>
+      <span class="pill">No signup · no email</span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2><span class="n">1</span> One date changes your storage bill: 1 Feb 2027</h2>
+    <p class="lead">Amazon is deleting three charges and replacing them with one age-based rate. What that actually means for your aged units:</p>
+    <ul class="clean">
+      <li>The <b>storage utilization surcharge</b> goes away — no more penalty for stocking up before Q4.</li>
+      <li>The <b>aged inventory surcharge</b> goes away as a line item — but it gets folded into the base storage rate, so it does not disappear from your bill.</li>
+      <li>Inventory that turns in <b>under 6 months</b>: flat or cheaper.</li>
+      <li>Inventory aged <b>181–330 days</b>: <b>more expensive</b>. This is the part nobody reads.</li>
+    </ul>
+    <div class="callout warn">
+      <p><strong>Manufacturer's warning, in their words:</strong> the change “will result in flat or lower fees for inventory that turns in under six months, higher fees for aged inventory.” If your stock sits past day 181, the Feb 1 change is a price increase, not a simplification.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="n">2</span> The number: cost per cubic foot, by age</h2>
+    <p class="lead">Standard-size, non-dangerous goods, January–September. “2026” is the monthly storage fee <em>plus</em> the aged surcharge added together, which is the honest comparison.</p>
+    <table>
+      <thead>
+        <tr><th>Days in storage</th><th class="num">2026</th><th class="num">From 1 Feb 2027</th><th class="num">Change</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0 – 180</td><td class="num">$0.78</td><td class="num">$0.78</td><td class="num flat">same</td></tr>
+        <tr class="cliff"><td>181 – 210</td><td class="num">$1.28</td><td class="num">$2.78</td><td class="num up">+$1.50</td></tr>
+        <tr><td>211 – 240</td><td class="num">$1.78</td><td class="num">$2.78</td><td class="num up">+$1.00</td></tr>
+        <tr><td>241 – 270</td><td class="num">$2.28</td><td class="num">$2.78</td><td class="num up">+$0.50</td></tr>
+        <tr class="cliff"><td>271 – 300</td><td class="num">$6.23</td><td class="num">$6.68</td><td class="num up">+$0.45</td></tr>
+        <tr><td>301 – 330</td><td class="num">$6.48</td><td class="num">$6.68</td><td class="num up">+$0.20</td></tr>
+        <tr><td>331 – 365</td><td class="num">$6.68</td><td class="num">$6.68</td><td class="num flat">same</td></tr>
+        <tr><td>366 – 455</td><td class="num">$7.68</td><td class="num">$7.68 &#42;</td><td class="num flat">same</td></tr>
+        <tr><td>456 +</td><td class="num">$8.68</td><td class="num">$8.68 &#42;</td><td class="num flat">same</td></tr>
+      </tbody>
+    </table>
+    <p class="lead" style="font-size:.8rem">&#42; At 366+ days you pay whichever is <em>greater</em>: the cubic-foot rate, or $0.78/cu&nbsp;ft + $0.30 per unit (366–455) / $0.35 per unit (456+). Bulky &amp; oversize runs $0.56 base and $0.22 lower in each aged tier. Apparel, shoes, bags, jewelry and watches pay $1.78 at 181–270 days.</p>
+
+    <h3>Two cliffs, not a curve</h3>
+    <div class="grid">
+      <div class="card"><div class="t">Cliff 1 · day 181</div><div class="v"><b>3.6×</b> — $0.78 → $2.78 per cu&nbsp;ft</div></div>
+      <div class="card"><div class="t">Cliff 2 · day 271</div><div class="v"><b>8.6×</b> — $0.78 → $6.68 per cu&nbsp;ft</div></div>
+      <div class="card"><div class="t">Peak add-on</div><div class="v"><b>+$1.62</b> per cu&nbsp;ft, Oct–Dec, every age tier</div></div>
+    </div>
+    <p class="lead">Nothing between day 1 and day 180 costs more in 2027. Everything between 181 and 330 does. A unit does not slowly get expensive — it steps.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="n">3</span> The 14th-of-the-month rule (still true in 2027)</h2>
+    <p class="lead">Amazon snapshots inventory age on the <b>15th</b>. A removal or disposal order submitted by <b>11:59 p.m. PT on the 14th</b> excludes those units from that month's charge — even though the units are still physically on the shelf on the 15th.</p>
+    <div class="callout">
+      <p><strong>Removal takes 1–3 months to process.</strong> The <em>order date</em> is what protects you, not the pickup date. If a SKU crosses day 181 next month and you order on the 16th, you have already paid for that month.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="n">4</span> The other 2027 changes, in one line each</h2>
+    <div class="grid">
+      <div class="card"><div class="t">Fulfillment fees · 15 Jan 2027</div><div class="v">+<b>$0.19</b> per unit on average (~0.8% of an average item's price). Some tiers go down.</div></div>
+      <div class="card"><div class="t">Fuel &amp; logistics surcharge</div><div class="v"><b>3.5%</b>, unchanged. It stacks on peak fulfillment fees too.</div></div>
+      <div class="card"><div class="t">Low-inventory-level fee · 1 Feb 2027</div><div class="v">Applies only below <b>28 days of supply</b>, measured on the 4 weeks before <em>and</em> after the assessment. Seasonality stops triggering it.</div></div>
+      <div class="card"><div class="t">Peak fulfillment · 15 Oct – 14 Jan</div><div class="v">~<b>$0.32/unit</b> above non-peak. It runs two weeks past New Year — January clearance still ships at peak.</div></div>
+    </div>
+    <p class="lead" style="font-size:.82rem">Two exemptions worth knowing: FBA New Selection gets free monthly storage for a limited time, and FNSKUs auto-replenished 70%+ from Amazon Warehousing and Distribution pay the 0–180 day rate no matter how old they are.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="n">5</span> The decision: hold, coupon, remove, or liquidate</h2>
+    <p class="lead">A slow SKU is not a “wait and see” problem. It is four options with four different costs. Do the arithmetic once, pick one, set a date.</p>
+
+    <div class="decision">
+      <div class="drow"><div class="if">If the unit sells above break-even at a discount</div><div class="then"><b>Coupon now, before the cliff.</b> Cheaper than one month of aged storage, and it protects sales rank.</div></div>
+      <div class="drow"><div class="if">If the unit is still wanted, just slow</div><div class="then"><b>Hold, but only with a decision date.</b> Anything over ~90 days of cover gets a calendar entry, not a hope.</div></div>
+      <div class="drow"><div class="if">If the unit cannot sell at any sane price</div><div class="then"><b>Removal order by the 14th.</b> Compare (removal fee + what you get elsewhere) against (storage cost × months it will sit).</div></div>
+      <div class="drow"><div class="if">If a liquidation buyer pays more than removal costs you</div><div class="then"><b>Liquidate.</b> A loss per unit that stops the bleed beats a loss per unit that repeats every month.</div></div>
+    </div>
+
+    <h3>The arithmetic that decides it</h3>
+    <table>
+      <thead><tr><th>Line</th><th class="num">Example</th></tr></thead>
+      <tbody>
+        <tr><td>Units on hand × landed cost</td><td class="num">240 × $9.40 = <b>$2,256</b> cash tied</td></tr>
+        <tr><td>Unit volume × current age rate</td><td class="num">0.05 cu ft × $2.78 = <b>$0.139/unit/mo</b></td></tr>
+        <tr><td>Monthly storage burn now</td><td class="num">240 × $0.139 = <b>$33.36/mo</b></td></tr>
+        <tr class="cliff"><td>Same units at day 271</td><td class="num">240 × $0.334 = <b>$80.16/mo</b></td></tr>
+        <tr><td>Break-even discount</td><td class="num">1 − ((COGS + fees + ads + refunds) ÷ revenue)</td></tr>
+      </tbody>
+    </table>
+    <p class="lead" style="font-size:.82rem">Example only — plug your own unit dimensions, landed cost and fee tier. Fee tiers vary by size band and store.</p>
+
+    <div class="callout bad">
+      <p><strong>The trap:</strong> “it might sell next quarter.” Storage is a subscription, not a one-time fee. Every month the unit sits past 181 days, the cost repeats — and after day 271 it multiplies 2.4×. The question is never “will it sell,” it is “does holding it cost less than getting rid of it today.”</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="n">6</span> Do this in the next 30 days</h2>
+    <ol class="steps">
+      <li>Pull the <b>Manage Inventory Health</b> report and list every SKU with units in the 181+ day buckets.</li>
+      <li>For each, compute monthly storage burn at today's rate and at day 271.</li>
+      <li>Sort by <b>cash tied</b> (units × landed cost), not by unit count. Twenty cheap units matter less than four expensive ones.</li>
+      <li>Give every SKU above ~90 days of cover one of the four decisions and a date.</li>
+      <li>Any removal order: submit by the <b>14th</b>, 11:59 p.m. PT.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brandline"><span class="dot"></span> stockcash</div>
+    <p style="font-size:.8rem">Free inventory cash calculator, no signup: <a href="calculator.html">stockcash.bond/calculator</a></p>
+    <p style="font-size:.74rem;color:var(--dim)">Rates: Amazon “Update to US Referral and Fulfillment by Amazon fees for 2027,” 5 Nov 2026; Seller Central unified monthly storage fee and aged inventory surcharge pages. Figures are for the US marketplace, standard-size non-dangerous goods unless noted. Verify against your own Seller Central rate card before pricing decisions. Not affiliated with Amazon.</p>
+  </div>
+</footer>
+
+</body>
+</html>

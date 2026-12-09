@@ -10,6 +10,30 @@
   let session = null;
   let datasetId = null;
 
+  // Stable per-browser id so the free allowance follows the person, not the file.
+  function deviceId() {
+    let id = localStorage.getItem("stockcash_device");
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`).replace(/[^a-zA-Z0-9-]/g, "");
+      localStorage.setItem("stockcash_device", id);
+    }
+    return id;
+  }
+
+  function track(event, props) {
+    try {
+      if (typeof window.plausible === "function") window.plausible(event, props ? { props } : undefined);
+    } catch {
+      // analytics must never break the upload flow
+    }
+  }
+
+  function noteResultShown() {
+    if (sessionStorage.getItem("stockcash_result_shown")) return;
+    sessionStorage.setItem("stockcash_result_shown", "1");
+    track("first_result_view");
+  }
+
   const form = document.getElementById("upload-form");
   const inventoryFile = document.getElementById("inventory-file");
   const ordersFile = document.getElementById("orders-file");
@@ -148,7 +172,7 @@
 
     const res = await fetch(`${WORKER_URL}/api/upload`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-stockcash-device": deviceId() },
       body: JSON.stringify({ inventory: invText, orders: ordText, apiKey: apiKey || undefined }),
     });
 
@@ -160,7 +184,7 @@
   async function runReport(datasetId, tool, detail, format, apiKey) {
     const res = await fetch(`${WORKER_URL}/api/report`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-stockcash-device": deviceId() },
       body: JSON.stringify({ datasetId, tool, detail, format, apiKey: apiKey || undefined }),
     });
 
@@ -172,7 +196,7 @@
   async function deleteDatasetApi(datasetId, apiKey) {
     const res = await fetch(`${WORKER_URL}/api/dataset/delete`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-stockcash-device": deviceId() },
       body: JSON.stringify({ datasetId, apiKey: apiKey || undefined }),
     });
 
@@ -247,14 +271,14 @@
         if (keyData) {
           apiKeyInput.value = keyData;
           apiKeyInput.type = "password";
-          keyHint.textContent = "Using your account budget (Pro = unlimited, Free = 5/month).";
+          keyHint.textContent = "Using your account: Pro = unlimited, Free = 5 reports a day.";
           apiKeyRow.hidden = false;
           signinLink.hidden = true;
         }
       } else {
         apiKeyRow.hidden = false;
         signinLink.hidden = false;
-        keyHint.textContent = "Sign in to use your account budget instead of the guest limit (5/day).";
+        keyHint.textContent = "Sign in to keep your history. Free accounts get 5 reports a day, the same as guests.";
       }
     } catch {
       // Supabase not available or not configured
@@ -270,6 +294,7 @@
     e.preventDefault();
     clearError();
     setLoading(true);
+    track("upload_run_click", { source: "own_files" });
 
     const invFile = inventoryFile.files[0];
     const ordFile = ordersFile.files[0];
@@ -280,6 +305,7 @@
       const result = await runReport(datasetId, "cash_summary", "brief", "markdown", apiKey);
       reportContent.innerHTML = renderMarkdown(result.report);
       reportWrap.hidden = false;
+      noteResultShown();
 
       // Save to localStorage
       const list = loadDatasetList();
@@ -319,6 +345,7 @@
   sampleBtn.addEventListener("click", async () => {
     clearError();
     setLoading(true);
+    track("upload_run_click", { source: "sample" });
     const apiKey = apiKeyInput.value.trim() || undefined;
     try {
       // Try loading golden fixtures first
@@ -337,6 +364,7 @@
       const result = await runReport(datasetIdResult, "cash_summary", "full", "markdown", apiKey);
       reportContent.innerHTML = renderMarkdown(result.report);
       reportWrap.hidden = false;
+      noteResultShown();
       datasetId = datasetIdResult;
 
       // Save to localStorage
