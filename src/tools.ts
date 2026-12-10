@@ -131,7 +131,7 @@ const dataShape = {
     .string()
     .optional()
     .describe(
-      'Saved store profile id (from store_profile). When set, its CSV paths and settings are used as defaults; explicit arguments still win.',
+      'Optional store label used to key weekly_digest snapshots, e.g. "cedar-clay". Defaults to "default".',
     ),
   inventoryCsv: z
     .string()
@@ -338,7 +338,15 @@ type Loaded = {
 async function runAnalysis(args: ToolArgs): Promise<Loaded> {
   const storeName =
     typeof args.store === 'string' && args.store.trim().length > 0 ? args.store.trim() : undefined;
-  const profile = storeName ? await loadStore(storeName) : null;
+  let profile: Awaited<ReturnType<typeof loadStore>> = null;
+  if (storeName) {
+    try {
+      profile = await loadStore(storeName);
+    } catch {
+      // No profile on record (hosted backend or a first run): explicit args only.
+      profile = null;
+    }
+  }
 
   // S3: datasetId branch — load from Supabase instead of CSV args
   let inventoryText = '';
@@ -586,21 +594,17 @@ export function registerTools(server: McpServer): void {
     {
       title: 'Weekly digest',
       description:
-        'One page, Monday-morning format: what changed since the last run, the three moves that matter this week, the cash picture, and which SKUs will stock out. Saves a new snapshot by default so next week has something to compare against. Use this for the recurring weekly job. Requires a store profile.',
-      inputSchema: {
-        ...dataShape,
-        store: z.string().describe('Store profile id, e.g. "cedar-clay".'),
-        saveSnapshot: z
-          .boolean()
-          .optional()
-          .describe('Write a new snapshot for this run (default true). Set false for a dry-run digest.'),
-      },
+        'One page, Monday-morning format: what changed since the last run, the three moves that matter this week, the cash picture, and which SKUs will stock out. Each run saves a snapshot server-side (per account) so the next run has something to compare against. Use it weekly with the same datasetId (or the same CSVs). Optional store label defaults to "default"; set saveSnapshot:false for a dry-run digest.',
+      inputSchema: dataShape,
       annotations: { readOnlyHint: false, openWorldHint: false },
     },
     async (args) => {
       try {
         const loaded = await runAnalysis(args as ToolArgs);
-        const storeName = String(args.store);
+        const storeName =
+          typeof args.store === 'string' && args.store.trim().length > 0
+            ? args.store.trim()
+            : 'default';
 
         let snapshot;
         let previous;

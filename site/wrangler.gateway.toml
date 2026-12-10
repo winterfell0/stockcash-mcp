@@ -2,6 +2,10 @@ name = "stockcash-mcp-gateway"
 main = "mcp-gateway.js"
 compatibility_date = "2025-01-01"
 
+# Uptime probe + dataset purge — must match the deployed schedule (*/5 live).
+[triggers]
+crons = ["*/5 * * * *"]
+
 # Custom domain: point mcp.<your-domain> at this worker.
 # routes = [
 #   { pattern = "mcp.example.com/*", zone_name = "example.com" }

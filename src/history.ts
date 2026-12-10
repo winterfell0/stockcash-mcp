@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { MS_PER_DAY } from './csv.js';
 import { round2 } from './money.js';
 import { normaliseStoreName, snapshotsDir } from './store.js';
+import { hostedContext } from './hosted-context.js';
 import type {
   Analysis,
   CashPlan,
@@ -12,6 +13,37 @@ import type {
   TrendSummary,
   Totals,
 } from './types.js';
+
+/* -------------------------------------------------------------------------- */
+/* Hosted snapshot storage (Cloudflare KV)                                    */
+/*                                                                            */
+/* Workers have no filesystem, so hosted accounts persist weekly-digest       */
+/* snapshots in a KV namespace the worker entrypoint stashes on globalThis.   */
+/* Keyed `snap:<userId>:<slug>:<takenAt>` (+ `:latest`), userId already       */
+/* validated as a UUID, so two customers can never read each other's data.    */
+/* -------------------------------------------------------------------------- */
+
+type SnapKV = {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string): Promise<void>;
+  list?(options: { prefix: string }): Promise<{ keys: Array<{ name: string }> }>;
+};
+
+function hostedSnapshotsKV(): SnapKV | null {
+  const kv = (globalThis as Record<string, unknown>).__STOCKCASH_SNAPSHOTS_KV;
+  if (!kv || typeof (kv as SnapKV).get !== 'function' || typeof (kv as SnapKV).put !== 'function') {
+    return null;
+  }
+  return kv as SnapKV;
+}
+
+function hostedUserKey(): string | null {
+  const hosted = hostedContext();
+  if (!hosted) return null;
+  const id = hosted.userId;
+  if (!/^[0-9a-fA-F-]{36}$/.test(id)) return null;
+  return id;
+}
 
 /* -------------------------------------------------------------------------- */
 /* Snapshot shape                                                             */
@@ -89,11 +121,21 @@ export async function saveSnapshot(
   takenAt = new Date(),
 ): Promise<{ snapshot: Snapshot; path: string; previous: Snapshot | null }> {
   const { slug } = normaliseStoreName(store);
-  const dir = snapshotsDir(slug);
-  await mkdir(dir, { recursive: true });
-
   const previous = await latestSnapshot(slug);
   const snapshot = buildSnapshot(slug, analysis, takenAt);
+
+  const kv = hostedSnapshotsKV();
+  const userKey = hostedUserKey();
+  if (kv && userKey) {
+    const body = JSON.stringify(snapshot, null, 2);
+    const base = `snap:${userKey}:${slug}`;
+    await kv.put(`${base}:${snapshot.takenAt}`, body);
+    await kv.put(`${base}:latest`, body);
+    return { snapshot, path: `kv:${base}:${snapshot.takenAt}`, previous };
+  }
+
+  const dir = snapshotsDir(slug);
+  await mkdir(dir, { recursive: true });
   const path = join(dir, fileName(snapshot.takenAt));
   await writeFile(path, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
   return { snapshot, path, previous };
@@ -101,6 +143,24 @@ export async function saveSnapshot(
 
 export async function latestSnapshot(store: string): Promise<Snapshot | null> {
   const { slug } = normaliseStoreName(store);
+
+  const kv = hostedSnapshotsKV();
+  const userKey = hostedUserKey();
+  if (kv && userKey) {
+    let raw: string | null = null;
+    try {
+      raw = await kv.get(`snap:${userKey}:${slug}:latest`);
+    } catch {
+      return null;
+    }
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as Snapshot;
+    } catch {
+      return null;
+    }
+  }
+
   const dir = snapshotsDir(slug);
   let files: string[];
   try {

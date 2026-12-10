@@ -89,7 +89,7 @@ npm run demo</pre>
   --header "Authorization: Bearer sc_live_..."</pre>
           <p class="small dim">JSON clients use the same URL with a header. Get the key from your dashboard. Hosted calls are metered against your account.</p>
           <p class="small dim">Claude web/mobile: add the same URL and approve the OAuth prompt after signing in. CLI clients can keep using the API key header.</p>
-          <p class="small dim">Hosted tools cannot read paths on your computer. Send the CSV content as <code>inventoryCsv</code> / <code>ordersCsv</code> text. The server keeps your thresholds and your last run, so <code>weekly_digest</code> can show what changed.</p>
+          <p class="small dim">Hosted tools cannot read paths on your computer. Send the CSV content as <code>inventoryCsv</code> / <code>ordersCsv</code> text. The server saves a snapshot of each <code>weekly_digest</code> run per account, so it can show what changed — run it weekly with the same <code>datasetId</code> from the upload page; the first run is the baseline.</p>
 
           <h3>Local — stdio</h3>
           <h3>Claude Desktop / Cursor / most clients</h3>
@@ -134,12 +134,12 @@ node dist/index.js --http --port 8787
               </tbody>
             </table>
           </div>
-          <p class="small mt-2">Every tool counts as one analysis per successful answer; a file that fails to parse costs nothing. Free includes 5 a month, Pro is unlimited. Free analyses the top 50 SKUs by cash tied and says so in the output.</p>
+          <p class="small mt-2">Every tool counts as one analysis per successful answer; a file that fails to parse costs nothing. Free includes 5 a day, Pro is unlimited. Free analyses the top 50 SKUs by cash tied and says so in the output.</p>
           <h3>The recommended weekly loop</h3>
           <pre class="code">cash_summary      {inventoryCsv:"...", ordersCsv:"..."}  <span class="c"># Monday: the picture</span>
 dead_stock_report {thresholdDays:60}                    <span class="c"># what to mark down</span>
 reorder_plan      {targetCoverDays:60, availableCash:50000}
-weekly_digest     {}                                    <span class="c"># next Monday: the delta</span></pre>
+weekly_digest     {datasetId:"..."}                     <span class="c"># next Monday: the delta — same datasetId</span></pre>
         </section>
 
         <section class="doc-section" id="csv">
@@ -243,7 +243,7 @@ license {"action":"deactivate"}</pre>
           <div class="table-wrap"><table>
             <thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead>
             <tbody>
-              <tr><td>Analyses per month</td><td>5</td><td>Unlimited</td></tr>
+              <tr><td>Analyses per day</td><td>5</td><td>Unlimited</td></tr>
               <tr><td>SKUs</td><td>50</td><td>∞</td></tr>
               <tr><td>Store profiles</td><td>1</td><td>∞</td></tr>
               <tr><td>Snapshot / digest</td><td>—</td><td>✓</td></tr>

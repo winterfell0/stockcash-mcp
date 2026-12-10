@@ -32,6 +32,14 @@ const FREE_ANALYSES = 5;
 const FREE_DAILY = FREE_ANALYSES;
 // Backstop so a single IP cannot farm the guest allowance by clearing storage.
 const GUEST_IP_DAILY = 15;
+// Anonymous uploads are the only unauthenticated write path; keep them small
+// and capped so a drive-by cannot fill the Supabase free-tier database.
+const MAX_UPLOAD = 5_000_000;
+const GUEST_UPLOAD_DAILY = 10;
+// Pro fair-use brake (in-memory, per isolate): "unlimited" still cannot hammer
+// the backend into the Workers daily request budget. 500 analyses/day is far
+// beyond any human weekly workflow.
+const PRO_FAIR_USE = 500;
 
 /** YYYYMMDD in the customer's timezone (Thailand), not UTC. */
 function dayKeyNow() {
@@ -47,26 +55,50 @@ function dayKeyNow() {
 /**
  * Counts one use against a daily allowance. Keyed by browser or account,
  * never by dataset, so uploading a new file does not reset the count.
+ * Fails OPEN on KV errors: the free plan allows ~1,000 KV writes/day, and a
+ * quota cliff must degrade to "extra free runs", never to 500s for everyone.
  */
 async function consumeDaily(env, counterKey, limit) {
-  const current = env.LIMITS ? await env.LIMITS.get(counterKey) : null;
-  const count = current ? parseInt(current, 10) : 0;
+  if (!env.LIMITS) return { ok: true, remaining: limit - 1 };
+  let count = 0;
+  try {
+    const current = await env.LIMITS.get(counterKey);
+    count = current ? parseInt(current, 10) : 0;
+  } catch {
+    return { ok: true, remaining: limit - 1 };
+  }
   if (count >= limit) return { ok: false, remaining: 0 };
-  if (env.LIMITS) {
+  try {
     await env.LIMITS.put(counterKey, String(count + 1), { expirationTtl: 48 * 3600 });
+  } catch {
+    // Write budget exhausted: allow the run, log nothing.
   }
   return { ok: true, remaining: limit - count - 1 };
 }
 
-/** Gives a daily use back when the report itself failed. */
+/** Gives a daily use back when the report itself failed. Never throws. */
 async function refundDaily(env, counterKey) {
   if (!env.LIMITS || !counterKey) return;
-  const current = await env.LIMITS.get(counterKey);
-  const count = current ? parseInt(current, 10) : 0;
-  if (count > 0) {
-    await env.LIMITS.put(counterKey, String(count - 1), { expirationTtl: 48 * 3600 });
+  try {
+    const current = await env.LIMITS.get(counterKey);
+    const count = current ? parseInt(current, 10) : 0;
+    if (count > 0) {
+      await env.LIMITS.put(counterKey, String(count - 1), { expirationTtl: 48 * 3600 });
+    }
+  } catch {
+    // fail open
   }
 }
+
+/** Pro fair-use brake, in-memory per isolate. Returns the run number. */
+function proRuns(userId) {
+  const key = `${userId}:${dayKeyNow()}`;
+  if (proRunsMap.size > 10_000) proRunsMap.clear();
+  const n = (proRunsMap.get(key) || 0) + 1;
+  proRunsMap.set(key, n);
+  return n;
+}
+const proRunsMap = new Map();
 
 const PLAN_LIMITS = {
   free: { features: "reports,json", maxSkus: "unlimited", maxStores: "1" },
@@ -390,10 +422,10 @@ export default {
 
     // S3: Web upload API routes (inserted BEFORE the /mcp 404 gate)
     if (request.method === "POST" && url.pathname === "/api/upload") {
-      // Allow larger body for CSV uploads (~16MB/file, Workers limit ~24MB total)
+      // Small, capped, and rate-limited: this is the one unauthenticated write.
       const declared = Number(request.headers.get("content-length") || "0");
-      if (declared > 25_000_000) {
-        return json({ error: "Request body too large (max ~24MB total)" }, 413, env);
+      if (declared > MAX_UPLOAD) {
+        return json({ error: "Request body too large (max 5MB total). Export fewer rows or email us the files." }, 413, env);
       }
 
       const raw = await request.text();
@@ -414,7 +446,16 @@ export default {
       let owner_email = null;
       if (apiKey) {
         const account = await resolveKey(env, apiKey);
-        if (account) owner_email = account.email || null;
+        // An invalid key is a mistake, not a silent guest upload.
+        if (!account) return json({ error: "API key is invalid or revoked. Clear the key field or copy a fresh one from your dashboard." }, 401, env);
+        owner_email = account.email || null;
+      }
+
+      // Per-IP daily upload cap (guests and accounts alike): 10 files/day.
+      const uploaderIp = request.headers.get("cf-connecting-ip") || "unknown";
+      const uploadAllow = await consumeDaily(env, `upip:${uploaderIp}:${dayKeyNow()}`, GUEST_UPLOAD_DAILY);
+      if (!uploadAllow.ok) {
+        return json({ error: "Upload limit reached (10 files/day). Come back tomorrow or email us the files." }, 429, env);
       }
 
       const token = randomToken("ds_");
@@ -436,6 +477,9 @@ export default {
 
     if (request.method === "POST" && url.pathname === "/api/report") {
       const raw = await request.text();
+      if (raw.length > MAX_BODY) {
+        return json({ error: "Request body too large (max 1MB)" }, 413, env);
+      }
       let body;
       try {
         body = raw.trim() ? JSON.parse(raw) : null;
@@ -476,6 +520,13 @@ export default {
       // Daily allowance, enforced per visitor/account rather than per dataset.
       const meteredTool = Boolean(tool) && !UNMETERED_TOOLS.has(tool);
       const dayKey = dayKeyNow();
+      if (plan === "pro" && meteredTool && proRuns(userId) > PRO_FAIR_USE) {
+        return json(
+          { error: "Fair-use limit reached (500 reports/day). Email hello@stockcash.bond if you need more." },
+          429,
+          env,
+        );
+      }
       let dailyCounterKey = null;
       if (isGuest && meteredTool) {
         const deviceId = (request.headers.get("x-stockcash-device") || "").trim().slice(0, 64);
@@ -656,6 +707,15 @@ export default {
     const plan = account.plan === "pro" ? "pro" : "free";
     const limits = PLAN_LIMITS[plan];
     const metered = plan === "free" && tool && !UNMETERED_TOOLS.has(tool);
+
+    // Pro fair-use brake (in-memory per isolate — good enough to stop abuse).
+    if (plan === "pro" && tool && !UNMETERED_TOOLS.has(tool) && proRuns(account.user_id) > PRO_FAIR_USE) {
+      return json(
+        rpcError(body?.id, -32002, "Fair-use limit reached (500 analyses/day). Email hello@stockcash.bond if you need more."),
+        429,
+        env,
+      );
+    }
 
     // Free plan: 5 reports per day, reset at midnight Bangkok time.
     // Pro is unlimited, so it never sends a countdown.

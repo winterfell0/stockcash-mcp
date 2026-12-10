@@ -153,8 +153,19 @@ function invoiceEmail(invoice) {
 }
 
 function invoicePriceIds(invoice) {
+  // Stripe 2026 flexible-billing API moved the price id:
+  //   old: line.price.id (expanded object)
+  //   old: line.price = "price_..." (string id, unexpanded)
+  //   new: line.pricing.price_details.price (subscription lines)
+  //   new: line.pricing.price (some shapes)
   return (invoice.lines?.data || [])
-    .map((line) => line.price?.id)
+    .map((line) => {
+      if (typeof line.price === "string") return line.price;
+      if (line.price?.id) return line.price.id;
+      if (line.pricing?.price_details?.price) return line.pricing.price_details.price;
+      if (typeof line.pricing?.price === "string") return line.pricing.price;
+      return null;
+    })
     .filter(Boolean);
 }
 
@@ -166,7 +177,12 @@ function planPriceIds(env) {
 }
 
 async function emailKey(env, to, key, plan) {
-  if (!env.RESEND_API_KEY || !to) return;
+  if (!env.RESEND_API_KEY || !to) {
+    console.error(
+      `[license-worker] emailKey SKIPPED: RESEND_API_KEY=${env.RESEND_API_KEY ? "set" : "MISSING"} to=${to ? "set" : "MISSING"} — customer will NOT receive their Pro key by email!`,
+    );
+    return false;
+  }
   const site = String(env.SITE_ORIGIN || "https://stockcash.bond").replace(/\/$/, "");
   const text = [
     "Thanks for subscribing to stockcash Pro.",
@@ -192,7 +208,7 @@ async function emailKey(env, to, key, plan) {
     "",
     "- stockcash",
   ].join("\n");
-  await fetch("https://api.resend.com/emails", {
+  const resp = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       authorization: `Bearer ${env.RESEND_API_KEY}`,
@@ -205,12 +221,26 @@ async function emailKey(env, to, key, plan) {
       text,
     }),
   });
+  if (!resp.ok) {
+    const detail = await resp.text().catch(() => "");
+    console.error(
+      `[license-worker] emailKey FAILED: Resend ${resp.status} ${detail} (to=${to})`,
+    );
+    return false;
+  }
+  console.log(`[license-worker] emailKey sent to ${to}`);
+  return true;
 }
 
 /** Optional: mirror licenses into Supabase for a customer portal. */
 async function saveToSupabase(env, row) {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return;
-  await fetch(`${env.SUPABASE_URL}/rest/v1/licenses?on_conflict=sub`, {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) {
+    console.error(
+      `[license-worker] saveToSupabase SKIPPED: SUPABASE_URL=${env.SUPABASE_URL ? "set" : "MISSING"} SUPABASE_SERVICE_KEY=${env.SUPABASE_SERVICE_KEY ? "set" : "MISSING"} — license row sub=${row.sub} NOT mirrored to Supabase!`,
+    );
+    return false;
+  }
+  const resp = await fetch(`${env.SUPABASE_URL}/rest/v1/licenses?on_conflict=sub`, {
     method: "POST",
     headers: {
       apikey: env.SUPABASE_SERVICE_KEY,
@@ -220,10 +250,23 @@ async function saveToSupabase(env, row) {
     },
     body: JSON.stringify([row]),
   });
+  if (!resp.ok) {
+    const detail = await resp.text().catch(() => "");
+    console.error(
+      `[license-worker] saveToSupabase FAILED: ${resp.status} ${detail} (sub=${row.sub})`,
+    );
+    return false;
+  }
+  return true;
 }
 
 async function supabaseRpc(env, fn, body) {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return null;
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) {
+    console.error(
+      `[license-worker] supabaseRpc(${fn}) SKIPPED: SUPABASE_URL/SUPABASE_SERVICE_KEY missing`,
+    );
+    return null;
+  }
   const response = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: {
@@ -238,9 +281,14 @@ async function supabaseRpc(env, fn, body) {
 
 /** Creates or updates the hosted account row after a payment. */
 async function upsertProfile(env, { userId, email, plan, periodEnd, customerId }) {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY || !userId) return;
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY || !userId) {
+    console.error(
+      `[license-worker] upsertProfile SKIPPED: SUPABASE_URL=${env.SUPABASE_URL ? "set" : "MISSING"} SUPABASE_SERVICE_KEY=${env.SUPABASE_SERVICE_KEY ? "set" : "MISSING"} userId=${userId || "MISSING"}`,
+    );
+    return false;
+  }
   const creditsTotal = plan === "pro" ? 0 : FREE_ANALYSES;
-  await fetch(`${env.SUPABASE_URL}/rest/v1/profiles?on_conflict=id`, {
+  const resp = await fetch(`${env.SUPABASE_URL}/rest/v1/profiles?on_conflict=id`, {
     method: "POST",
     headers: {
       apikey: env.SUPABASE_SERVICE_KEY,
@@ -262,6 +310,14 @@ async function upsertProfile(env, { userId, email, plan, periodEnd, customerId }
       },
     ]),
   });
+  if (!resp.ok) {
+    const detail = await resp.text().catch(() => "");
+    console.error(
+      `[license-worker] upsertProfile FAILED: ${resp.status} ${detail} (user=${userId})`,
+    );
+    return false;
+  }
+  return true;
 }
 
 
@@ -554,6 +610,40 @@ export default {
       );
       const existingRaw = await env.LICENSES.get(`lic:${sub}`);
       const existing = existingRaw ? JSON.parse(existingRaw) : null;
+
+      // Idempotency: the first payment fires BOTH checkout.session.completed and
+      // invoice.paid within seconds. If a key for this subscription already covers
+      // this invoice period, do NOT sign a second key — the customer would get two
+      // emails with two different keys. A genuine renewal has an old periodEnd in
+      // the past, far below the new one, so it still re-issues here.
+      if (existing && Date.parse(existing.periodEnd) >= Date.parse(periodEnd) - 60_000) {
+        console.log(
+          `[license-worker] invoice.paid: key for ${sub} already covers periodEnd ${existing.periodEnd} — skip re-issue (no duplicate email)`,
+        );
+        const userId = await env.LICENSES.get(`sub_user:${sub}`);
+        await upsertProfile(env, {
+          userId,
+          email,
+          plan: "pro",
+          periodEnd,
+          customerId: object.customer || null,
+        });
+        await markDone();
+        let key = null;
+        try {
+          const rec = existing.email
+            ? JSON.parse((await env.LICENSES.get(`email:${existing.email}`)) || "null")
+            : null;
+          key = rec?.key || null;
+        } catch {}
+        return json({
+          ok: true,
+          action: "key_already_issued",
+          key,
+          plan: "pro",
+          periodEnd: existing.periodEnd,
+        });
+      }
 
       // Renewal keeps any unused top-up credits from the same period.
       const credits =

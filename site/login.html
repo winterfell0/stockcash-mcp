@@ -38,6 +38,7 @@
           style="width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0.65rem 0.75rem;color:var(--text);font-size:0.9rem;margin:0.35rem 0 1rem" />
 
         <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+        <button class="btn btn-sm" type="button" data-forgot style="color:var(--dim);margin-top:0.5rem">Forgot password?</button>
         <button class="btn btn-block mt-1" type="button" data-magic>Email me a sign-in link</button>
       </form>
 
@@ -54,6 +55,7 @@
 
     const form = document.querySelector("[data-auth-form]");
     const magic = document.querySelector("[data-magic]");
+    const forgot = document.querySelector("[data-forgot]");
     const email = document.querySelector("#email");
     const password = document.querySelector("#password");
     const redirect = () => { window.location.href = "dashboard.html"; };
@@ -89,6 +91,20 @@
         });
         if (error) return A.message(error.message, "error");
         A.message("Sign-in link sent. Check your inbox.");
+      } catch (error) {
+        A.message(error.message, "error");
+      }
+    });
+
+    forgot?.addEventListener("click", async () => {
+      if (!email.value.trim()) return A.message("Enter your email first.", "error");
+      try {
+        const supabase = await A.client();
+        const { error } = await supabase.auth.resetPasswordForEmail(email.value.trim(), {
+          redirectTo: window.location.origin + '/dashboard.html',
+        });
+        if (error) return A.message(error.message, "error");
+        A.message("Password reset email sent. Check your inbox.");
       } catch (error) {
         A.message(error.message, "error");
       }
