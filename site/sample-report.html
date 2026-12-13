@@ -11,6 +11,10 @@
   <meta property="og:type" content="article" />
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <script defer data-domain="stockcash.bond" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
@@ -39,12 +43,18 @@
   </nav>
 
   <main id="main">
-    <section class="hero reveal" style="padding-bottom:2rem">
+    <section class="hero" style="padding-bottom:2rem">
       <div class="wrap narrow">
         <div class="eyebrow">Sample report · demo store</div>
         <h1 style="margin-bottom:0.9rem">The whole report, with the numbers still in it</h1>
         <p class="lead">One demo store. <strong>12 SKUs</strong>, <strong>167 order rows</strong>, a 90-day window (2026-08-15 → 2026-11-12). This is the full output — nothing cropped, nothing behind a signup. Read it and decide whether the logic matches how you actually make cash decisions.</p>
-        <div class="hero-cta" style="margin-top:1.2rem">
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-label">Cash trapped</div><div class="stat-value">$17,188</div><div class="stat-note">dead + slow + overstock</div></div>
+          <div class="stat"><div class="stat-label">Actions ranked</div><div class="stat-value">17</div><div class="stat-note">markdowns, bundles, removals, reorders</div></div>
+          <div class="stat"><div class="stat-label">Net cash plan</div><div class="stat-value accent">+$17,819</div><div class="stat-note">in − out, this cycle</div></div>
+        </div>
+
+        <div class="hero-cta" style="margin-top:1.4rem">
           <a class="btn btn-primary" href="upload.html">Run it on my CSVs (free)</a>
           <a class="btn" href="calculator.html">Try the calculator instead</a>
         </div>
@@ -52,9 +62,9 @@
       </div>
     </section>
 
-    <section class="section reveal">
-      <div class="wrap narrow">
-        <h2>1 · Recovery receipt — the one-screen answer</h2>
+    <section class="section">
+      <div class="wrap narrow prose">
+        <h2><span class="step-chip">1</span>Recovery receipt — the one-screen answer</h2>
         <p>The first thing the report does is answer the only question that matters at 7am: <em>how much of my money is stuck, and how much can I get back this month?</em></p>
         <div class="table-wrap">
           <table>
@@ -71,7 +81,7 @@
         </div>
         <p class="small" style="margin-top:0.75rem">Net cash plan = cash that comes back <em>minus</em> cash that has to go out to keep the good SKUs in stock. One number, not a dashboard.</p>
 
-        <h2 style="margin-top:2.4rem">2 · What to do — ranked by dollars recovered</h2>
+        <h2 style="margin-top:3rem"><span class="step-chip">2</span>What to do — ranked by dollars recovered</h2>
         <p>Every action carries the SKU, the depth of the markdown, and the cash it frees. You can argue with the depth before you touch a listing.</p>
         <div class="table-wrap">
           <table>
@@ -88,7 +98,7 @@
         </div>
         <p class="small" style="margin-top:0.75rem">The 20% depth is a starting suggestion derived from break-even (1 − unit cost ÷ price), not a fixed discount. Change it and the ceiling moves.</p>
 
-        <h2 style="margin-top:2.4rem">3 · Cash summary — where the money actually is</h2>
+        <h2 style="margin-top:3rem"><span class="step-chip">3</span>Cash summary — where the money actually is</h2>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Where the money is</th><th>Amount</th></tr></thead>
@@ -114,7 +124,7 @@
           <p class="small mb-0" style="margin:0"><strong>Read this before you quote the number.</strong> “Cash in” is revenue received, not profit. Cost already spent appears as cash tied. Profit versus cost lives in the markdown table. Recovery is the ceiling if <em>every</em> unit clears — treat it as a target, not a forecast.</p>
         </div>
 
-        <h2 style="margin-top:2.4rem">4 · Provenance — every figure traceable</h2>
+        <h2 style="margin-top:3rem"><span class="step-chip">4</span>Provenance — every figure traceable</h2>
         <p>This is the part most tools leave out. Each headline number states its own formula and what it excluded, so you can check it against your own ledger instead of trusting it.</p>
         <div class="table-wrap">
           <table>
@@ -130,7 +140,7 @@
           </table>
         </div>
 
-        <h2 style="margin-top:2.4rem">5 · Assumptions — so you can argue with them</h2>
+        <h2 style="margin-top:3rem"><span class="step-chip">5</span>Assumptions — so you can argue with them</h2>
         <ul>
           <li><strong>Velocity</strong> = units sold in the window ÷ window days. Seasonality is not modelled; a Q4-only lift will make January look better than it is.</li>
           <li><strong>Cash tied</strong> = units on hand × unit cost. This is money already spent, not a loss.</li>
