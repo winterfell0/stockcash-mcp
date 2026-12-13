@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,12 +9,14 @@
   <meta property="og:title" content="How much cash is tied up in my Amazon FBA inventory?" />
   <meta property="og:description" content="Landed cost × sellable units × days of cover. Pull the numbers from Seller Central in four steps, then see what dead stock and aged surcharges actually cost you." />
   <meta property="og:type" content="article" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <meta name="theme-color" content="#08090a" />
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
+  <link rel="stylesheet" href="styles.css" />
   <script defer data-domain="stockcash.bond" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
@@ -22,63 +24,83 @@
 
   <nav class="nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="24" height="24" /><span class="brand-word">stock<span>cash</span></span></a>
       <div class="nav-links">
+        <a href="index.html#how">How it works</a>
+        <a href="sample-report.html">Sample report</a>
         <a href="pricing.html">Pricing</a>
         <a href="docs.html">Docs</a>
-        <a href="use-cases.html">Use cases</a>
-        <a href="calculator.html">Calculator</a>
-        <a href="upload.html">Try free</a>
-        <a href="dashboard.html">Account</a>
-        <a href="login.html">Sign in</a>
+        <a href="inventory-cash.html">Guide</a>
       </div>
       <div class="nav-actions">
+        <a class="btn btn-sm" href="login.html">Sign in</a>
         <a class="btn btn-sm btn-primary" href="signup.html">Start free</a>
-        <button class="nav-toggle" aria-label="Menu" data-menu-toggle>
+        <button class="nav-toggle" aria-label="Menu" aria-expanded="false" data-menu-toggle>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
     </div>
-    <div class="wrap mobile-menu" data-menu><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="use-cases.html">Use cases</a><a href="calculator.html">Calculator</a><a href="upload.html">Try free</a><a href="dashboard.html">Account</a><a href="login.html">Sign in</a></div>
+    <div class="wrap mobile-menu" data-menu>
+      <a href="index.html#how">How it works</a><a href="sample-report.html">Sample report</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="inventory-cash.html">Guide</a><a href="login.html">Sign in</a>
+    </div>
   </nav>
 
   <main id="main">
-    <section class="hero" style="padding-bottom:2rem">
-      <div class="wrap narrow prose">
+
+    <section class="hero" style="padding-bottom:2.4rem">
+      <div class="wrap narrow hero-enter">
         <div class="eyebrow">Guide · Inventory cash</div>
-        <h1 style="margin-bottom:0.9rem">How much cash is tied up in my Amazon FBA inventory?</h1>
-        <p class="lead">Short answer: <strong>cash tied up = landed cost per unit × sellable units on hand</strong>, and that number only matters against how many days it takes to turn it back into cash. The rest of this page is how to get both numbers out of Seller Central, and what silently inflates the total.</p>
-        <div class="callout" style="margin-top:1.25rem">
-          <p class="small mb-0" style="margin:0"><strong>Quick definition.</strong> <em>Landed cost</em> = product cost + inbound freight + duties + prep. <em>Days of cover</em> = units on hand ÷ units sold per day (use the trailing 60 or 90 days, not last week). <em>Cash tied</em> = landed cost × units on hand, split into sellable, slow-moving and aged.</p>
+        <h1 style="max-width:24ch">How much cash is tied up in my Amazon FBA inventory?</h1>
+        <p class="lead mt-2" style="max-width:60ch"><strong style="color:var(--text)">Cash tied up = landed cost per unit × sellable units on hand.</strong> That number only means something against how many days it takes to turn back into cash — so the second number is days of cover. The rest of this page is how to get both out of Seller Central, and what quietly inflates the total.</p>
+        <div class="callout" style="max-width:64ch">
+          <p class="small" style="margin:0;color:var(--muted)"><strong style="color:var(--text)">The three definitions, once.</strong> <em>Landed cost</em> = product cost + inbound freight + duties + prep. <em>Days of cover</em> = units on hand ÷ units sold per day, using the trailing 60 or 90 days. <em>Cash tied</em> = landed cost × units on hand, split into working, slow-moving and aged.</p>
         </div>
       </div>
     </section>
 
     <section class="section">
       <div class="wrap narrow prose">
-        <h2>Worked example (a real shape, not a promise)</h2>
-        <p>Assume one SKU: landed cost <strong>$11.20</strong>, 640 units in stock, selling <strong>7.1 units/day</strong> over the last 90 days.</p>
-        <ul>
-          <li>Cash tied in that SKU: 640 × $11.20 = <strong>$7,168</strong></li>
-          <li>Days of cover: 640 ÷ 7.1 = <strong>90 days</strong></li>
-          <li>At 90 days of cover you are holding roughly three months of one SKU's purchase cost in a warehouse that charges rent and, past 181 days, an aged surcharge.</li>
-        </ul>
-        <p>Now do it across every SKU and the real question appears: <em>which</em> of that cash is working, and which is sitting? Sellers usually find 10–25% of the total is in SKUs that have not sold in 60 days or more — the cash is not lost, but it is not coming back this quarter either.</p>
+        <h2><span class="step-chip">1</span>A worked example</h2>
+        <p>One SKU: landed cost <strong>$11.20</strong>, 640 units in stock, selling <strong>7.1 units/day</strong> over the last 90 days.</p>
+      </div>
+      <div class="wrap">
+        <div class="grid grid-3 mt-3">
+          <div class="stat">
+            <div class="stat-label">Cash tied in one SKU</div>
+            <div class="stat-value">$7,168</div>
+            <div class="stat-note">640 units × $11.20 landed</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Days of cover</div>
+            <div class="stat-value">90</div>
+            <div class="stat-note">640 ÷ 7.1 units a day</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Months of purchase cost</div>
+            <div class="stat-value dim">3</div>
+            <div class="stat-note">In a warehouse that charges rent</div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap narrow prose">
+        <p class="mt-3">At 90 days of cover you are holding roughly three months of one SKU's purchase cost in a warehouse that charges monthly storage and, past 181 days, an aged surcharge on top. Do it across every SKU and the real question appears: <em>which</em> of that cash is working, and which is sitting?</p>
+        <p>Most sellers find 10–25% of the total sits in SKUs that have not sold in 60 days or more. That cash is not lost — it is just not coming back this quarter, and it keeps costing you while it waits.</p>
       </div>
     </section>
 
     <section class="section">
       <div class="wrap narrow prose">
         <h2>Where the number quietly grows</h2>
+        <p>Three things turn a reasonable inventory into a cash problem without showing up as a bad month on the P&amp;L.</p>
 
-        <h3>1. Aged inventory surcharges</h3>
-        <p>Amazon's aged inventory surcharge steps up at <strong>181, 271, 365</strong> and <strong>456 days</strong>. The surcharge is charged per cubic foot on top of monthly storage, so a slow SKU that is physically small and cheap can still be expensive to keep. The rule of thumb: <strong>the day a unit passes 181 days, its carrying cost changes category</strong> — that is the line to plan against, not the day it finally stops selling. See the <a href="cheat-sheet.html">180-day cliff cheat sheet</a> for the current bands and the removal-date rules.</p>
+        <h3><span class="step-chip">1</span>Aged inventory surcharges</h3>
+        <p>Amazon's aged inventory surcharge steps up at <strong>181, 271, 365</strong> and <strong>456 days</strong>, charged per cubic foot on top of monthly storage. A small, cheap SKU can still cost real money to keep. The line to plan against is <strong>the day a unit passes 181 days</strong> — not the day it finally stops selling. The <a href="cheat-sheet.html">180-day cliff cheat sheet</a> has the current bands and removal rules.</p>
 
-        <h3>2. Dead stock pretending to be inventory</h3>
-        <p>Units that have not sold in 60–90 days are still counted as "inventory" in most dashboards, and still counted as cash in your head. They are neither. The only useful number for them is the <strong>break-even discount</strong>: the deepest markdown at which you still recover landed cost after referral fee and FBA fee. Below that line, removal, liquidation or bundling is usually cheaper than waiting another quarter of storage.</p>
+        <h3><span class="step-chip">2</span>Dead stock pretending to be inventory</h3>
+        <p>Units that have not sold in 60–90 days are still counted as inventory by most dashboards, and still counted as cash in your head. They are neither. The only useful number is the <strong>break-even discount</strong>: the deepest markdown that still recovers landed cost after referral and FBA fees. Below that line, removal, liquidation or bundling is cheaper than another quarter of storage.</p>
 
-        <h3>3. Reorder points set by last month's velocity</h3>
-        <p>Q4 velocity is not a planning number. If November sold 30 units/day and January sells 8, a reorder point based on November will over-buy by the size of the gap, and that over-buy lands as cash tied plus aged surcharge three months later. Use the <strong>trailing 90-day median</strong>, and re-check it after every seasonal peak.</p>
+        <h3><span class="step-chip">3</span>Reorder points set by last month's velocity</h3>
+        <p>Q4 velocity is not a planning number. If November sold 30 units/day and January sells 8, a reorder point built on November over-buys by the size of the gap — and that over-buy lands three months later as cash tied plus aged surcharge. Use the <strong>trailing 90-day median</strong> and re-check it after every peak.</p>
       </div>
     </section>
 
@@ -86,42 +108,53 @@
       <div class="wrap narrow prose">
         <h2>How to get the numbers out of Seller Central</h2>
         <ol>
-          <li><strong>Inventory snapshot.</strong> Seller Central → Reports → Fulfillment → <em>Manage FBA Inventory</em> → download the report. You need ASIN/SKU, available quantity, inbound quantity, and price.</li>
-          <li><strong>Units sold.</strong> Reports → Business Reports → <em>Detail Page Sales and Traffic by Child Item</em>, or the <em>Inventory Ledger</em> for a shipped/disposed/returned breakdown. Use 60–90 days.</li>
-          <li><strong>Landed cost per SKU.</strong> Your own purchase records: unit cost + freight + duty + prep, divided by units received. If a SKU has multiple shipments at different costs, use the most recent landed cost.</li>
-          <li><strong>Then compute per SKU:</strong> cash tied = landed cost × on-hand units; days of cover = on-hand ÷ daily velocity; classify as working (&lt;60 days), slow (60–180), aged (&gt;181).</li>
+          <li><strong>Inventory snapshot.</strong> Reports → Fulfillment → <em>Manage FBA Inventory</em>. You need SKU/ASIN, available quantity, inbound quantity, and price.</li>
+          <li><strong>Units sold.</strong> Business Reports → <em>Detail Page Sales and Traffic by Child Item</em>, or the <em>Inventory Ledger</em> for shipped, disposed and returned. Use 60–90 days.</li>
+          <li><strong>Landed cost per SKU.</strong> Your purchase records: unit cost + freight + duty + prep, divided by units received. Multiple shipments at different costs? Use the most recent landed cost.</li>
+          <li><strong>Compute per SKU.</strong> Cash tied = landed cost × on-hand units. Days of cover = on-hand ÷ daily velocity. Classify: working under 60 days, slow 60–180, aged past 181.</li>
         </ol>
-        <p class="small dim">The two exports at step 1 and 2 are the same two CSVs an agent can read directly — the free calculator below does the arithmetic without uploading anything.</p>
+        <div class="callout">
+          <p style="margin:0"><strong style="color:var(--text)">Shortcut.</strong> The two exports in steps 1 and 2 are the same two CSVs the <a href="calculator.html">free calculator</a> and the upload page read. The calculator runs in the browser on numbers you type; the upload takes the files and returns a ranked report.</p>
+        </div>
       </div>
     </section>
 
     <section class="section">
-      <div class="wrap narrow prose">
-        <h2>Frequently asked questions</h2>
-
-        <h3>What counts as "cash tied up" in inventory?</h3>
-        <p>Everything you have already paid for that has not come back as cash: landed cost of units on hand, plus inbound units you have been billed for, plus storage and aged surcharges you will pay before they sell. It is not the retail value of the stock — that number flatters every seller.</p>
-
-        <h3>Is cash tied up the same as dead stock?</h3>
-        <p>No. Dead stock is a subset: the part of the cash that has stopped moving. A SKU with 20 days of cover still ties up cash, but that cash is working. The distinction matters because the fix is different — dead stock needs a markdown or removal decision, working stock needs a reorder decision.</p>
-
-        <h3>How many days of cover is too many?</h3>
-        <p>It depends on lead time and how seasonal the SKU is, but as a starting point: cover longer than <strong>2× your supplier lead time plus 30 days</strong> is over-bought, and cover past 120 days on a non-seasonal SKU is a cash decision you are postponing. Seasonal SKUs are judged against their selling window instead.</p>
-
-        <h3>Does the aged inventory surcharge apply per unit or per cubic foot?</h3>
-        <p>Per cubic foot, on top of monthly storage — which is why two SKUs with identical unit counts can have very different carrying costs. Check the current bands before deciding to hold; they have changed more than once.</p>
-
-        <h3>Can I calculate this without uploading my data anywhere?</h3>
-        <p>Yes. The <a href="calculator.html">free inventory cash calculator</a> runs in the browser with numbers you type in. If you want it done from your actual exports, the free tier accepts the two CSVs and returns a report; failed or unparseable runs are never counted against the daily allowance.</p>
+      <div class="wrap narrow">
+        <div class="section-head">
+          <div class="eyebrow">Questions</div>
+          <h2>Frequently asked</h2>
+        </div>
+        <details>
+          <summary>What counts as "cash tied up" in inventory?</summary>
+          <p>Everything you have already paid for that has not come back as cash: the landed cost of units on hand, plus inbound units you have been billed for, plus the storage and aged surcharges you will pay before they sell. It is not the retail value of the stock — that number flatters every seller.</p>
+        </details>
+        <details>
+          <summary>Is cash tied up the same as dead stock?</summary>
+          <p>No. Dead stock is the subset that has stopped moving. A SKU with 20 days of cover still ties up cash, but that cash is working. The fix differs: dead stock needs a markdown or removal decision, working stock needs a reorder decision.</p>
+        </details>
+        <details>
+          <summary>How many days of cover is too many?</summary>
+          <p>Start with two rules: cover longer than <strong>2× supplier lead time + 30 days</strong> is over-bought, and cover past 120 days on a non-seasonal SKU is a cash decision you are postponing. Seasonal SKUs are judged against their selling window instead.</p>
+        </details>
+        <details>
+          <summary>Is the aged inventory surcharge per unit or per cubic foot?</summary>
+          <p>Per cubic foot, on top of monthly storage — which is why two SKUs with identical unit counts can carry very different costs. Check the current bands before deciding to hold; they have changed more than once.</p>
+        </details>
+        <details>
+          <summary>Can I calculate this without uploading my data anywhere?</summary>
+          <p>Yes. The <a href="calculator.html">free inventory cash calculator</a> runs in the browser on numbers you type. If you want it done from the actual exports, the free tier takes the two CSVs and returns a report; runs that fail or cannot be parsed are never counted against the daily allowance.</p>
+        </details>
       </div>
     </section>
 
     <section class="section">
-      <div class="wrap narrow prose">
-        <div class="card" style="padding:1.5rem">
-          <h2 style="margin-top:0">Do it on your own numbers</h2>
-          <p class="small">Two ways, both free to start: type the numbers into the calculator, or drop your Manage FBA Inventory + sales exports in and get a report back.</p>
-          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1rem">
+      <div class="wrap">
+        <div class="close-band">
+          <div class="eyebrow">Do it on your own numbers</div>
+          <h2>Type the numbers, or send the two files</h2>
+          <p class="lead mt-2" style="max-width:52ch">Both are free to start. The calculator answers in the browser; the upload returns a ranked plan across every SKU.</p>
+          <div class="hero-cta mt-3">
             <a class="btn btn-primary" href="calculator.html">Open the free calculator</a>
             <a class="btn" href="upload.html">Upload two CSVs</a>
             <a class="btn" href="sample-report.html">See a full example report</a>
@@ -129,12 +162,13 @@
         </div>
       </div>
     </section>
+
   </main>
 
   <footer class="footer">
     <div class="wrap">
       <div class="footer-grid">
-        <div><a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a><p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers.</p></div>
+        <div><a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="24" height="24" /><span class="brand-word">stock<span>cash</span></span></a><p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers.</p></div>
         <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="use-cases.html">Use cases</a><a href="calculator.html">Calculator</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
         <div><h4>Guides</h4><div class="footer-links"><a href="inventory-cash.html">Cash tied in inventory</a><a href="sample-report.html">Sample report</a><a href="cheat-sheet.html">FBA Fee Cheat Sheet 2027</a><a href="docs.html#csv">CSV format</a></div></div>
         <div><h4>Company</h4><div class="footer-links"><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.bond">Contact</a><a href="docs.html#license">Licensing</a></div></div>

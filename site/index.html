@@ -1,839 +1,307 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>stockcash — find the cash trapped in your inventory</title>
-  <meta name="description" content="Two CSV exports from Seller Central in, a ranked cash plan out: what's dead, what to mark down, what to reorder, and with how much money. For Amazon FBA and Shopify sellers. Free tier, one $19 Pro plan." />
+  <meta name="description" content="Two CSV exports from Seller Central in, a ranked cash plan out: what's dead, what to mark down, what to reorder, and how much cash it frees. For Amazon FBA and Shopify sellers." />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
   <meta property="og:title" content="stockcash — find the cash trapped in your inventory" />
-  <meta property="og:description" content="Two CSV exports from Seller Central → a ranked cash plan: markdowns, dead stock, reorders, net cash for the month. No store login, no integrations." />
+  <meta property="og:description" content="Two CSV exports from Seller Central in, a ranked cash plan out. Free plan, $19 Pro." />
   <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#08090a" />
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="demo.css" />
+  <link rel="stylesheet" href="styles.css" />
   <script defer data-domain="stockcash.bond" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
-  <div class="scroll-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
-
-  <div class="announce"><div class="wrap"><a href="#free-report">New — send two CSVs, get one report free in 24 hours →</a></div></div>
 
   <nav class="nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="24" height="24" /><span class="brand-word">stock<span>cash</span></span></a>
       <div class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="sample-report.html">Sample report</a>
         <a href="pricing.html">Pricing</a>
         <a href="docs.html">Docs</a>
-        <a href="use-cases.html">Use cases</a>
-        <a href="calculator.html">Calculator</a>
-        <a href="upload.html">Try free</a>
-        <a href="dashboard.html">Account</a>
-        <a href="login.html">Sign in</a>
+        <a href="inventory-cash.html">Guide</a>
       </div>
       <div class="nav-actions">
+        <a class="btn btn-sm" href="login.html">Sign in</a>
         <a class="btn btn-sm btn-primary" href="signup.html">Start free</a>
-        <button class="nav-toggle" aria-label="Menu" data-menu-toggle>
+        <button class="nav-toggle" aria-label="Menu" aria-expanded="false" data-menu-toggle>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
     </div>
     <div class="wrap mobile-menu" data-menu>
-      <a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="use-cases.html">Use cases</a><a href="calculator.html">Calculator</a><a href="upload.html">Try free</a><a href="dashboard.html">Account</a><a href="login.html">Sign in</a>
+      <a href="#how">How it works</a><a href="sample-report.html">Sample report</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="inventory-cash.html">Guide</a><a href="login.html">Sign in</a>
     </div>
   </nav>
 
   <main id="main">
-    <!-- BLOCK 1: Hero — LIVE badge + one-line value prop + URL box + copy button + Works with row -->
+
     <section class="hero">
-      <div class="wrap">
-        <div class="hero-grid reveal">
-          <div>
-            <div class="status-line"><span class="status-dot"></span> For Amazon FBA & Shopify sellers · v0.6.0</div>
-            <h1>Find the <span class="grad-text">cash</span> trapped in your inventory</h1>
-            <p class="hero-sub">…and what to do about it this week.</p>
-            <p class="lead">Two CSV exports from Seller Central in. One ranked cash plan out: what's dead, what to mark down, what to reorder, and how much money it frees. No store login, no integrations, no dashboard to learn.</p>
-
-            <!-- URL box + copy button (Spectre style) - Floating label -->
-            <div class="install-box input-group" style="margin-top:1.5rem">
-              <input id="mcp-url" class="mono" style="flex:1;min-width:240px;padding:1rem 1rem 0.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--muted);font-family:var(--mono);font-size:0.82rem" readonly value="https://mcp.stockcash.bond/mcp" placeholder=" " />
-              <label for="mcp-url">Hosted MCP endpoint</label>
-              <button class="btn btn-sm btn-magnetic" data-copy-url data-target="#mcp-url" aria-label="Copy endpoint" style="margin-top:auto;height:fit-content;padding:0.65rem 0.85rem">Copy</button>
-              <span class="small dim">Paste into your MCP client — works with any client below</span>
-            </div>
-
-            <div class="hero-cta" style="margin-top:1.2rem">
-              <a class="btn btn-cta btn-magnetic" href="signup.html" data-cta-loader><span>Start free</span></a>
-              <a class="btn btn-shimmer" href="upload.html">Try without signup</a>
-              <a class="btn btn-magnetic" href="docs.html#install">Install the MCP</a>
-            </div>
-            <div class="hero-note">Free tier · no card · hosted URL or local stdio</div>
+      <div class="wrap hero-grid">
+        <div class="hero-enter">
+          <div class="eyebrow">For Amazon FBA and Shopify sellers</div>
+          <h1>Find the cash trapped in your inventory</h1>
+          <p class="hero-sub">Two CSV exports in. A ranked cash plan out.</p>
+          <p class="lead">It reads your inventory and order exports and answers one question: which SKUs are holding money, and what frees the most of it this week — markdowns, bundles, removals, or reorders.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="signup.html">Send my two CSVs</a>
+            <a class="btn" href="sample-report.html">Read a sample report</a>
           </div>
+          <p class="hero-note">Free plan: 5 analyses a day, no card. No Seller Central login, no OAuth.</p>
+        </div>
 
-          <!-- Demo panel (artifact preview) - Glassmorphism -->
-          <div class="card-glass panel" aria-label="Example report" style="padding:0">
-            <div class="panel-head"><span>cash_summary</span><span>Illustrative example · 1,240 SKUs · USD</span></div>
-            <div class="panel-body">
-<span class="c"># two csv files, deterministic math</span>
-<span class="k">cash tied</span>        <span class="v">$75,124</span>
-<span class="k">dead stock</span>       <span class="v">$2,100</span>   <span class="c">2 SKUs</span>
-<span class="k">slow stock</span>       <span class="v">$17,479</span>  <span class="c">3 SKUs</span>
-<span class="k">overstock</span>        <span class="v">$37,844</span>  <span class="c">14 SKUs</span>
-<span class="k">reorder capital</span>  <span class="v">$26,551</span>
-<span class="k">net cash plan</span>    <span class="a">+$95,721</span>
-
-<span class="c">## Do this week</span>
-<span class="v">1.</span> markdown ladder on 19 SKUs
-<span class="v">2.</span> 2 urgent reorders
-<span class="v">3.</span> bundle FT-208 + HM-102
+        <div class="hero-enter">
+          <div class="report" aria-label="Example cash_summary output">
+            <div class="report-head"><span>cash_summary</span><span><b>demo dataset</b> · 12 SKUs · USD</span></div>
+            <div class="report-body">
+              <div class="report-stats">
+                <div class="report-stat"><div class="k">Cash trapped</div><div class="v">$17,188</div></div>
+                <div class="report-stat"><div class="k">Recoverable if cleared</div><div class="v accent">$41,389</div></div>
+              </div>
+              <div class="report-rows">
+                <div class="report-row"><span class="sku">KC-003</span><span class="lbl">markdown 35%</span><span class="amt">$13,056</span></div>
+                <div class="report-row"><span class="sku">HM-101</span><span class="lbl">markdown 30%</span><span class="amt">$11,136</span></div>
+                <div class="report-row"><span class="sku">FT-203</span><span class="lbl">bundle</span><span class="amt">$7,904</span></div>
+                <div class="report-row"><span class="sku">KC-007</span><span class="lbl">remove</span><span class="amt">$4,157</span></div>
+              </div>
             </div>
-            <div style="padding:0.8rem 1rem;border-top:1px solid var(--line);display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center">
-              <a class="btn btn-sm btn-shimmer" href="#" id="download-demo-csv">Download markdown ladder (CSV)</a>
-              <span class="small dim">6 SKUs · 4 steps · $7,200 recovered</span>
-            </div>
+            <div class="report-foot"><span>17 actions · window 2026-08-15 → 2026-11-12</span><a href="sample-report.html">Full report →</a></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Works with row (Spectre: 8 logos) -->
-    <div class="platforms">
+    <section class="section" id="how">
       <div class="wrap">
-        <div class="platforms-label">Works with any MCP client</div>
-        <div class="platforms-row">
-          <span>Claude</span><span>Claude Code</span><span>Cursor</span><span>Codex</span><span>OpenCode</span><span>Windsurf</span><span>Cline</span><span>Zed</span>
+        <div class="section-head">
+          <div class="eyebrow">How it works</div>
+          <h2>Three steps, no integration</h2>
+          <p>No app to install on your store, no developer to hire, no sync that can break. You export two files you already have and send them.</p>
         </div>
-      </div>
-    </div>
-
-    <!-- HOW IT WORKS — 3 simple steps -->
-    <section class="section reveal">
-      <div class="wrap">
-        <div class="eyebrow">How it works</div>
-        <h2 class="mb-2">Three steps. One cash plan.</h2>
-        <p class="lead mb-3">If you can export a CSV, you can use this. No Seller Central password, no OAuth, no setup call.</p>
-        <div class="steps reveal-stagger">
+        <div class="grid grid-3 steps">
           <div class="step">
-            <div class="step-num">01 / EXPORT</div>
-            <h3>Send two CSVs</h3>
-            <p>Download your inventory ledger and order report. Drag both into the free tool, or paste them into your AI agent. Column names are detected automatically.</p>
+            <div class="step-num">STEP 01</div>
+            <h3>Export two CSVs</h3>
+            <p>Inventory: SKU, on hand, cost, price. Orders: date, SKU, units. Seller Central, Shopify, or a sheet you keep by hand — column names are detected.</p>
           </div>
           <div class="step">
-            <div class="step-num">02 / ANALYSE</div>
-            <h3>See where cash is stuck</h3>
-            <p>stockcash totals what you have tied up, flags the SKUs that stopped selling, and shows how deep you can discount before you hit cost.</p>
+            <div class="step-num">STEP 02</div>
+            <h3>Send them in</h3>
+            <p>Upload both files on the site, or hand them to your AI agent over the MCP server if you work in Claude or ChatGPT.</p>
           </div>
           <div class="step">
-            <div class="step-num">03 / ACT</div>
-            <h3>Get this week's plan</h3>
-            <p>A markdown ladder, a buy list that fits your cash, and a weekly diff so you know whether it worked. Each step checkable by hand.</p>
+            <div class="step-num">STEP 03</div>
+            <h3>Read the plan</h3>
+            <p>Every SKU lands in one bucket — dead, slow, overstock, healthy — with a dollar figure and the action that frees it.</p>
           </div>
-        </div>
-        <div class="hero-cta mt-4">
-          <a class="btn btn-cta btn-magnetic" href="upload.html"><span>Try it free with your files</span></a>
-          <a class="btn btn-magnetic" href="docs.html#quickstart">Read the 2-minute guide</a>
         </div>
       </div>
     </section>
 
-    <!-- BEFORE / AFTER — comparison table -->
-    <section class="section reveal">
+    <section class="section" id="report">
       <div class="wrap">
-        <div class="eyebrow">The difference</div>
-        <h2 class="mb-2">Spreadsheet guesswork vs a cash decision.</h2>
-        <p class="lead mb-3">Same two exports. Here is what changes when the math is done for you.</p>
+        <div class="section-head">
+          <div class="eyebrow">What you get back</div>
+          <h2>One table, sorted by money</h2>
+          <p>Not a dashboard you have to interpret. A ranked list: this SKU, this much cash, this action, this deadline. Here is the shape of it.</p>
+        </div>
+
         <div class="table-wrap">
           <table>
-            <thead><tr><th></th><th>Before — spreadsheets & gut feel</th><th>After — stockcash</th></tr></thead>
+            <thead>
+              <tr><th>SKU</th><th>Signal</th><th>Action</th><th>Cash freed</th><th>Break-even discount</th></tr>
+            </thead>
             <tbody>
-              <tr><td>How much cash is tied up</td><td>"Somewhere in the ledger"</td><td>$75,124, with the top 20% of SKUs holding 78%</td></tr>
-              <tr><td>Which SKUs are truly dead</td><td>Scrolling through columns, guessing</td><td>2 dead · 3 slow · flagged with days since last sale</td></tr>
-              <tr><td>How deep to discount</td><td>"Maybe 20%?" — hope it doesn't lose money</td><td>Ladder 20% → 25% → 30%, floor = your unit cost</td></tr>
-              <tr><td>What to reorder</td><td>Buy list built on a hunch</td><td>2 urgent · 4 soon, sized to the cash you actually have</td></tr>
-              <tr><td>Did it work?</td><td>Rebuild the sheet from scratch</td><td>Weekly digest: cash tied −$2,300 vs last week</td></tr>
+              <tr><td>KC-003</td><td>184 days of cover</td><td>Markdown 35%</td><td>$13,056</td><td>41%</td></tr>
+              <tr><td>HM-101</td><td>96 days no sale</td><td>Markdown 30%</td><td>$11,136</td><td>38%</td></tr>
+              <tr><td>FT-203</td><td>2 slow, same category</td><td>Bundle both</td><td>$7,904</td><td>—</td></tr>
+              <tr><td>KC-007</td><td>271-day aged band</td><td>Removal order</td><td>$4,157</td><td>—</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="small dim mt-2">Numbers are from a worked example on 1,240 SKUs — deterministic arithmetic on exported rows, not a forecast.</p>
+
+        <div class="grid grid-3 mt-3">
+          <div class="stat">
+            <div class="stat-label">Cash trapped</div>
+            <div class="stat-value">$17,188</div>
+            <div class="stat-note">Landed cost × units you can still sell</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Net cash plan</div>
+            <div class="stat-value accent">$17,819</div>
+            <div class="stat-note">After the reorders that keep your best SKUs in stock</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Still on the table</div>
+            <div class="stat-value dim">$0</div>
+            <div class="stat-note">Everything classified, nothing left as "unknown"</div>
+          </div>
+        </div>
+        <p class="small dim mt-2">Figures from the example dataset on <a href="sample-report.html" style="color:var(--accent)">the sample report</a>, not a projection for your store.</p>
       </div>
     </section>
 
-    <!-- INTERACTIVE CALCULATOR — adapted from adject.ai's slider pattern -->
-    <section class="section reveal" id="cash-calc">
+    <section class="section" id="math">
       <div class="wrap">
-        <div class="eyebrow">See your number</div>
-        <h2 class="mb-2">How much cash is on your shelf right now?</h2>
-        <p class="lead mb-3">Move the sliders. No signup, no upload — a rough estimate in seconds.</p>
-        <div class="calc-grid">
-          <div class="card-glass" style="padding:1.6rem">
-            <div class="calc-row">
-              <label for="calc-skus">SKUs in your catalog <output id="calc-skus-out">600</output></label>
-              <input type="range" id="calc-skus" min="100" max="1500" step="50" value="600" />
-            </div>
-            <div class="calc-row">
-              <label for="calc-units">Average units per SKU <output id="calc-units-out">40</output></label>
-              <input type="range" id="calc-units" min="5" max="200" step="5" value="40" />
-            </div>
-            <div class="calc-row" style="margin-bottom:0">
-              <label for="calc-cost">Average unit cost <output id="calc-cost-out">$12</output></label>
-              <input type="range" id="calc-cost" min="2" max="50" step="1" value="12" />
-            </div>
+        <div class="section-head">
+          <div class="eyebrow">Why you can check it</div>
+          <h2>The arithmetic is on the page</h2>
+          <p>Every number comes from your rows with a formula you can repeat. Nothing is hidden behind a model's opinion.</p>
+        </div>
+        <div class="grid grid-3">
+          <div class="cell">
+            <div class="num">01</div>
+            <h3>Cash tied</h3>
+            <p>Landed cost per unit × sellable units on hand. Not retail price, not revenue — the money you already spent.</p>
           </div>
-          <div class="card-glass" style="padding:1.6rem">
-            <div class="eyebrow">Your estimate</div>
-            <div class="calc-big" id="calc-tied">$288,000</div>
-            <p class="small">cash tied in inventory</p>
-            <div class="calc-stats">
-              <div><div class="num" id="calc-dead">$23,040</div><small>dead stock at 8% (illustrative)</small></div>
-              <div><div class="num" id="calc-ratio">101×</div><small>your Pro cost for a year ($228)</small></div>
-            </div>
-            <div class="cash-bar" id="cash-bar" role="img" aria-label="Illustrative cash composition from your inputs"><i></i><i></i><i></i></div>
-            <div class="cash-legend"><span>dead <b>8%</b></span><span>slow <b>14%</b></span><span>moving <b>78%</b></span></div>
-            <a id="calc-cta" class="btn btn-cta btn-magnetic btn-block mt-3" href="calculator.html" data-cta-loader><span>Calculate one SKU in detail — free</span></a>
-            <p class="small dim mt-2">Your estimate carries over. Or <a href="#free-report" style="color:var(--accent)">have us run your CSVs free →</a></p>
+          <div class="cell">
+            <div class="num">02</div>
+            <h3>Days of cover</h3>
+            <p>Units on hand ÷ average daily units over the last 90 days. Under 60 days is working stock. Past 181 days, storage costs rise by band.</p>
+          </div>
+          <div class="cell">
+            <div class="num">03</div>
+            <h3>Break-even discount</h3>
+            <p>The deepest markdown that still returns your landed cost after referral and FBA fees. Anything deeper is losing money to feel busy.</p>
           </div>
         </div>
-        <p class="small dim mt-2"><strong>How we count:</strong> cash tied = SKUs × avg units × avg unit cost. Dead stock uses an illustrative 8% and slow stock 14% assumption — your real report uses actual days since last sale. An estimate from your inputs, not a forecast.</p>
+        <div class="callout mt-3" style="max-width:none">
+          <p><strong style="color:var(--text)">What it does not claim.</strong> Cash recovered is revenue, not profit. Reorder capital is a suggestion based on cover, not a purchase order. Both are labelled that way in the report, with the exclusions listed under each figure.</p>
+        </div>
       </div>
     </section>
-    <script>
-    (function () {
-      var s = document.getElementById('calc-skus'), u = document.getElementById('calc-units'), c = document.getElementById('calc-cost');
-      if (!s || !u || !c) return;
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var money = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
-      function fill(el) {
-        var min = +el.min || 0, max = +el.max || 100;
-        el.style.setProperty('--fill', ((((+el.value - min) / (max - min)) * 100)) + '%');
-      }
-      function num(el, to, fmt) {
-        if (!el) return;
-        if (reduce || !el.dataset.v) { el.textContent = fmt(to); el.dataset.v = to; return; }
-        var from = +el.dataset.v, t0 = performance.now(); el.dataset.v = to;
-        cancelAnimationFrame(el._raf);
-        (function tick(t) {
-          var p = Math.min(1, (t - t0) / 260), e = 1 - Math.pow(1 - p, 3);
-          el.textContent = fmt(from + (to - from) * e);
-          if (p < 1) el._raf = requestAnimationFrame(tick);
-        })(t0);
-      }
-      function update() {
-        var skus = +s.value, units = +u.value, cost = +c.value;
-        var tied = skus * units * cost, dead = tied * 0.08, slow = tied * 0.14, healthy = tied - dead - slow;
-        num(document.getElementById('calc-skus-out'), skus, function (v) { return Math.round(v).toLocaleString('en-US'); });
-        num(document.getElementById('calc-units-out'), units, function (v) { return Math.round(v).toLocaleString('en-US'); });
-        num(document.getElementById('calc-cost-out'), cost, function (v) { return '$' + Math.round(v); });
-        num(document.getElementById('calc-tied'), tied, money);
-        num(document.getElementById('calc-dead'), dead, money);
-        num(document.getElementById('calc-ratio'), dead / 228, function (v) { return (v < 10 ? v.toFixed(1) : Math.round(v)) + '×'; });
-        var segs = document.querySelectorAll('#cash-bar i');
-        [dead, slow, healthy].forEach(function (v, i) { if (segs[i]) segs[i].style.setProperty('--w', v / tied); });
-        var cta = document.getElementById('calc-cta');
-        if (cta) cta.href = 'calculator.html?cost=' + cost + '&units=' + units +
-          '&price=' + (cost * 2.5).toFixed(2) + '&velocity=' + (units / 60).toFixed(2) + '&skus=' + skus;
-      }
-      [s, u, c].forEach(function (el) { el.addEventListener('input', function () { fill(el); update(); }); fill(el); });
-      update();
-    })();
-    </script>
 
-    <!-- SAFE BY DEFAULT — adapted from adject.ai's "approval first" trust block -->
-    <section class="section reveal">
+    <section class="section" id="safe">
       <div class="wrap">
-        <div class="eyebrow">Safe by default</div>
-        <h2 class="mb-2">Your store stays yours.</h2>
-        <p class="lead mb-3">Analysis only. Nothing is written back to Amazon or Shopify.</p>
-        <div class="grid grid-3 reveal-stagger">
-          <div class="card-glass cell"><div class="num accent">✓</div><h3>Read-only, always</h3><p>No listings changed, no prices edited, no orders touched. Your CSVs are inputs, not a remote control.</p></div>
-          <div class="card-glass cell"><div class="num accent">✓</div><h3>No store login</h3><p>No OAuth, no Seller Central password, no standing access. Export two files and you are done.</p></div>
-          <div class="card-glass cell"><div class="num accent">✓</div><h3>Your files, your rules</h3><p>Deleted after the hosted report is sent. Local mode makes zero network calls and keeps history on your machine.</p></div>
+        <div class="section-head">
+          <div class="eyebrow">Safe by default</div>
+          <h2>Your store stays yours</h2>
+        </div>
+        <div class="grid grid-3">
+          <div class="cell">
+            <div class="num">READ-ONLY</div>
+            <h3>Nothing gets changed</h3>
+            <p>No listings edited, no prices pushed, no orders touched. The CSVs are input; nothing is written back to your store.</p>
+          </div>
+          <div class="cell">
+            <div class="num">NO LOGIN</div>
+            <h3>No Seller Central password</h3>
+            <p>No OAuth, no API keys from Amazon, no standing access. If you stop sending files, nothing of yours is reachable.</p>
+          </div>
+          <div class="cell">
+            <div class="num">DELETED</div>
+            <h3>Files don't stay</h3>
+            <p>Uploads are processed and dropped. The local mode runs on your machine and makes no network calls at all.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- BLOCK 2: Demo = finished work (Spectre: prompt → 4 TOOLS USED → summary with real numbers → table + Download artifact) -->
-    <section class="section reveal" id="demo">
+    <section class="section" id="pricing">
       <div class="wrap">
-        <div class="eyebrow">See it work</div>
-        <h2 class="mb-2">Ask in plain words. Get a cash plan.</h2>
-        <p class="lead mb-3">Point your agent at your CSVs. It answers with the money — not a chart to interpret.</p>
-      </div>
-
-      <div class="scd-shell" data-scd>
-        <div class="scd-window">
-          <div class="scd-bar">
-            <div class="scd-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="scd-title">Claude · stockcash MCP</div>
-            <div class="scd-live"><b></b>Connected</div>
-          </div>
-
-          <div class="scd-body">
-            <div class="scd-user">
-              <span class="scd-ghost" aria-hidden="true">How much cash is stuck in my stock? I exported inventory.csv and orders.csv.</span>
-              <span class="scd-live-text" data-scd-prompt></span>
-            </div>
-
-            <div class="scd-card scd-item" data-scd-step data-hold="150">
-              <div class="scd-card-head">
-                <div class="scd-agent"><span class="scd-mark">sc</span>stockcash</div>
-                <span class="scd-pill">3 tools used</span>
-              </div>
-              <div class="scd-tools">
-                <div class="scd-tool scd-item" data-scd-step data-hold="560">
-                  <span class="scd-check">✓</span>
-                  <span>
-                    <span class="scd-tool-name">cash_summary</span>
-                    <span class="scd-tool-note">1,240 SKUs · $75,124 tied</span>
-                  </span>
-                </div>
-                <div class="scd-tool scd-item" data-scd-step data-hold="560">
-                  <span class="scd-check">✓</span>
-                  <span>
-                    <span class="scd-tool-name">dead_stock_report</span>
-                    <span class="scd-tool-note">2 dead · 3 slow · $7,200 freed</span>
-                  </span>
-                </div>
-                <div class="scd-tool scd-item" data-scd-step data-hold="700">
-                  <span class="scd-check">✓</span>
-                  <span>
-                    <span class="scd-tool-name">reorder_plan</span>
-                    <span class="scd-tool-note">2 urgent · $26,551 needed</span>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <p class="scd-answer scd-item" data-scd-step data-hold="700">
-              Found <strong>$75,124</strong> tied up in stock. Five SKUs are dead or slowing — a
-              markdown ladder frees <span class="scd-money">$7,200</span> without selling below cost,
-              and two reorders are urgent before the next buy.
-            </p>
-
-            <div class="scd-item" data-scd-step data-hold="900">
-              <table class="scd-table">
-                <thead>
-                  <tr><th>SKU</th><th>Signal</th><th>Action</th><th>Cash</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td>FT-208</td><td>96d no sale</td><td class="scd-act">Markdown 25%</td><td class="scd-cash">$2,100</td></tr>
-                  <tr><td>HM-102</td><td>71d no sale</td><td class="scd-act">Bundle deal</td><td class="scd-cash">$1,840</td></tr>
-                  <tr><td>GL-441</td><td>62d · 9 left</td><td class="scd-act">Markdown 15%</td><td class="scd-cash">$3,260</td></tr>
-                </tbody>
-              </table>
-              <div class="scd-more">+ 16 more SKUs in the full report</div>
-            </div>
-
-            <div class="scd-final scd-item" data-scd-step data-hold="400">
-              <span>Net cash plan</span>
-              <b>+$95,721</b>
-            </div>
-          </div>
-
-          <div class="scd-foot">
-            <span class="scd-hint" data-scd-credits>Unlimited</span>
-            <div class="scd-controls">
-              <button class="scd-btn" type="button" data-scd-replay>Replay</button>
-              <button class="scd-btn" type="button" data-scd-toggle>Pause</button>
-            </div>
-          </div>
+        <div class="section-head">
+          <div class="eyebrow">Pricing</div>
+          <h2>Free to try, $19 to keep it</h2>
+          <p>The free plan is not a trial. Five analyses a day, every day, for as long as you want.</p>
         </div>
-        <p class="small dim mt-2" style="text-align:center">Deterministic math on your own exports — the model never guesses a number.</p>
-      </div>
-    </section>
-
-    <!-- BLOCK 3: 6 benefit blocks - Glassmorphism cards -->
-    <section class="section reveal">
-      <div class="wrap">
-        <div class="eyebrow">Why it works</div>
-        <h2 class="mb-2">Built for sellers with cash on the shelf.</h2>
-        <p class="lead mb-3">Not generic analytics. Shaped for how small teams buy stock: 30–60 days out, then wait for cash.</p>
-        <div class="grid grid-3 reveal-stagger">
-          <div class="card-glass cell"><div class="num">01</div><h3>Two files, no integrations</h3><p>Amazon, Shopify, Etsy, Walmart — any CSV export works. No OAuth, no keys.</p></div>
-          <div class="card-glass cell"><div class="num">02</div><h3>Formula on the page</h3><p>Velocity, cover, break-even, reorder qty = arithmetic on your rows. Checkable by hand.</p></div>
-          <div class="card-glass cell"><div class="num">03</div><h3>Memory a chat lacks</h3><p>Saved COGS, weekly diff. Separates "just stopped" from "dead a year."</p></div>
-          <div class="card-glass cell"><div class="num">04</div><h3>No Seller Central password</h3><p>No OAuth, no standing access. Local mode = zero network calls.</p></div>
-          <div class="card-glass cell"><div class="num">05</div><h3>Fair metering</h3><p>Failed parse = free. Error = no charge. Free: 5/mo. Pro: $19 unlimited.</p></div>
-          <div class="card-glass cell"><div class="num">06</div><h3>History is your moat</h3><p>Amazon reports expire ~30 days. Your saved COGS and weekly diffs = proprietary.</p></div>
-        </div>
-        <p class="small dim mt-2">Not for dropshippers or ERP/3PL needs. If you don't export CSVs, this won't fit.</p>
-      </div>
-    </section>
-
-    <!-- BLOCK 4: "Connect in 30 seconds" — 4 steps + Other methods (Spectre) -->
-    <section class="section reveal">
-      <div class="wrap">
-        <div class="eyebrow">Setup</div>
-        <h2 class="mb-3">Connect in 30 seconds.</h2>
-        <p class="lead mb-3">Hosted: sign up, copy your API key, paste one URL. Local: clone and run stdio. Same 4 tools either way.</p>
-        <div class="steps reveal-stagger">
-          <div class="step"><div class="step-num">STEP 01</div><h3>Create an account</h3><p>Free plan, no card. Your dashboard issues an API key and shows the hosted endpoint.</p></div>
-          <div class="step"><div class="step-num">STEP 02</div><h3>Export two CSVs</h3><p>Inventory (SKU, on hand, cost, price) and orders (date, SKU, units). Column aliases are detected.</p></div>
-          <div class="step"><div class="step-num">STEP 03</div><h3>Ask for the decision</h3><p>"Where is my cash stuck and what should I do this week?" The agent calls the tools.</p></div>
-        </div>
-        <div class="grid grid-2 mt-4">
-          <div class="card-glass panel">
-            <div class="panel-head"><span>hosted · one URL</span><span>cli</span></div>
-            <div class="panel-body"><span class="c"># copy the key from your dashboard</span>
-claude mcp add --transport http stockcash \
-  https://mcp.stockcash.bond/mcp \
-  --header <span class="a">"Authorization: Bearer sc_live_..."</span></div>
+        <div class="grid grid-2">
+          <div class="plan-single">
+            <h3>Free</h3>
+            <div class="price">$0</div>
+            <p class="small dim">5 analyses a day · failed runs don't count</p>
+            <ul class="feature-list">
+              <li>All four tools</li>
+              <li>Full report, not a preview</li>
+              <li>No card, no expiry</li>
+            </ul>
+            <a class="btn btn-block mt-2" href="signup.html">Start free</a>
           </div>
-          <div class="card-glass panel">
-            <div class="panel-head"><span>local · stdio</span><span>json</span></div>
-            <div class="panel-body">{
-  <span class="k">"mcpServers"</span>: {
-    <span class="k">"stockcash"</span>: {
-      <span class="k">"command"</span>: <span class="a">"node"</span>,
-      <span class="k">"args"</span>: [<span class="a">"/path/to/stockcash-mcp/dist/index.js"</span>]
-    }
-  }
-}</div>
-          </div>
-        </div>
-
-        <!-- Other methods (Spectre) -->
-        <div class="card-glass mt-4" style="padding:1.5rem">
-          <h3 style="margin:0 0 1rem">Other methods</h3>
-          <div class="grid grid-4" style="gap:0.8rem">
-            <a class="cell" href="docs.html#install-claude" style="text-align:center">
-              <div class="num" style="margin-bottom:0.4rem">Claude Desktop</div>
-              <small>Official client</small>
-            </a>
-            <a class="cell" href="docs.html#install-cursor" style="text-align:center">
-              <div class="num" style="margin-bottom:0.4rem">Cursor</div>
-              <small>AI IDE</small>
-            </a>
-            <a class="cell" href="docs.html#install-opencode" style="text-align:center">
-              <div class="num" style="margin-bottom:0.4rem">OpenCode</div>
-              <small>Terminal agent</small>
-            </a>
-            <a class="cell" href="docs.html#install-codex" style="text-align:center">
-              <div class="num" style="margin-bottom:0.4rem">Codex</div>
-              <small>OpenAI agent</small>
-            </a>
+          <div class="plan-single plan-main">
+            <h3>Pro</h3>
+            <div class="price">$19<span class="small dim">/mo</span></div>
+            <p class="small dim">or $190 a year — two months free</p>
+            <ul class="feature-list">
+              <li>500 analyses a day</li>
+              <li>Weekly digest: what changed since last week</li>
+              <li>Saved COGS per SKU, so you stop re-typing</li>
+              <li>Cancel from the billing page, no email needed</li>
+            </ul>
+            <a class="btn btn-primary btn-block mt-2" href="signup.html">Start free, upgrade later</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- BLOCK 5: Generative UI Setup Demo (Spectre: "See the setup in action") -->
-    <section class="section reveal" id="setup-demo">
+    <section class="section" id="faq">
       <div class="wrap narrow">
-        <div class="eyebrow">Watch</div>
-        <h2 class="mb-2">See the setup in action.</h2>
-        <p class="lead mb-3">From zero to first cash decision in 4 steps. This demo runs live — no video, pure code.</p>
-
-        <!-- Generative UI Setup Demo Shell -->
-        <div class="sud-shell" data-sud>
-          <div class="sud-window">
-            <div class="sud-bar">
-              <div class="sud-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-              <div class="sud-title">Setup Wizard · stockcash</div>
-              <div class="sud-live"><b></b>Running</div>
-            </div>
-
-            <div class="sud-body">
-              <!-- Step 0: Intro -->
-              <div class="sud-card sud-item" data-sud-step data-hold="800">
-                <div class="sud-card-head">
-                  <div class="sud-agent"><span class="sud-mark">sc</span>stockcash</div>
-                  <span class="sud-pill">Setup Wizard</span>
-                </div>
-                <div class="sud-message">
-                  <strong>Welcome to stockcash.</strong> Let's get you from zero to your first cash decision in ~30 seconds.
-                </div>
-              </div>
-
-              <!-- Step 1: Sign up -->
-              <div class="sud-card sud-item" data-sud-step data-hold="600">
-                <div class="sud-card-head">
-                  <div class="sud-agent"><span class="sud-mark">01</span>Sign up</div>
-                  <span class="sud-pill">~5 seconds</span>
-                </div>
-                <div class="sud-terminal">
-                  <span class="sud-prompt">$</span> <span class="sud-cmd" data-sud-type="open https://stockcash.bond/signup.html">Opening signup page...</span>
-                </div>
-              </div>
-
-              <div class="sud-card sud-item" data-sud-step data-hold="400">
-                <div class="sud-message">
-                  ✅ Account created. Free tier active — <strong>5 reports/day, no card required.</strong>
-                </div>
-              </div>
-
-              <!-- Step 2: Get API key -->
-              <div class="sud-card sud-item" data-sud-step data-hold="600">
-                <div class="sud-card-head">
-                  <div class="sud-agent"><span class="sud-mark">02</span>Get API key</div>
-                  <span class="sud-pill">~3 seconds</span>
-                </div>
-                <div class="sud-terminal">
-                  <span class="sud-prompt">$</span> <span class="sud-cmd" data-sud-type="copy">Copying API key from dashboard...</span>
-                </div>
-              </div>
-
-              <div class="sud-card sud-item" data-sud-step data-hold="400">
-                <div class="sud-message">
-                  ✅ Key copied: <code class="sud-key">sc_live_abc123...xyz789</code>
-                </div>
-              </div>
-
-              <!-- Step 3: Install MCP -->
-              <div class="sud-card sud-item" data-sud-step data-hold="600">
-                <div class="sud-card-head">
-                  <div class="sud-agent"><span class="sud-mark">03</span>Install MCP</div>
-                  <span class="sud-pill">~10 seconds</span>
-                </div>
-                <div class="sud-terminal">
-                  <span class="sud-prompt">$</span> <span class="sud-cmd" data-sud-type="claude mcp add --transport http stockcash https://mcp.stockcash.bond/mcp --header \"Authorization: Bearer sc_live_...\"">Installing to Claude...</span>
-                </div>
-              </div>
-
-              <div class="sud-card sud-item" data-sud-step data-hold="400">
-                <div class="sud-message">
-                  ✅ MCP server connected. <strong>4 tools available.</strong>
-                </div>
-              </div>
-
-              <!-- Step 4: First analysis -->
-              <div class="sud-card sud-item" data-sud-step data-hold="600">
-                <div class="sud-card-head">
-                  <div class="sud-agent"><span class="sud-mark">04</span>First analysis</div>
-                  <span class="sud-pill">~15 seconds</span>
-                </div>
-                <div class="sud-terminal">
-                  <span class="sud-prompt">$</span> <span class="sud-cmd" data-sud-type='cash_summary {"inventoryCsv":"...","ordersCsv":"..."}'>Running cash_summary...</span>
-                </div>
-              </div>
-
-              <div class="sud-card sud-item" data-sud-step data-hold="800">
-                <div class="sud-tools">
-                  <div class="sud-tool"><span class="sud-check">✓</span><span><span class="sud-tool-name">cash_summary</span><span class="sud-tool-note">1,240 SKUs · $75,124 tied</span></span></div>
-                  <div class="sud-tool"><span class="sud-check">✓</span><span><span class="sud-tool-name">dead_stock_report</span><span class="sud-tool-note">2 dead · 3 slow · $7,200 freed</span></span></div>
-                  <div class="sud-tool"><span class="sud-check">✓</span><span><span class="sud-tool-name">reorder_plan</span><span class="sud-tool-note">2 urgent · $26,551 needed</span></span></div>
-                  <div class="sud-tool"><span class="sud-check">✓</span><span><span class="sud-tool-name">weekly_digest</span><span class="sud-tool-note">cash tied −$2,300 vs last week</span></span></div>
-                </div>
-              </div>
-
-              <div class="sud-final sud-item" data-sud-step data-hold="500">
-                <span>Net cash plan</span>
-                <b>+$95,721</b>
-              </div>
-
-              <div class="sud-card sud-item" data-sud-step data-hold="600">
-                <div class="sud-message">
-                  <strong>Done.</strong> Your first cash decision is ready. Want to keep it current? Run <code>weekly_digest</code> next Monday — it shows what changed since this report.
-                </div>
-              </div>
-            </div>
-
-            <div class="sud-foot">
-              <span class="sud-hint">~30 seconds total</span>
-              <div class="sud-controls">
-                <button class="sud-btn" type="button" data-sud-replay>Replay</button>
-                <button class="sud-btn" type="button" data-sud-toggle>Pause</button>
-              </div>
-            </div>
-          </div>
-          <p class="small dim mt-2" style="text-align:center">Generative UI — no video, runs in your browser. <a href="docs.html#quickstart">Read the guide</a> · <a href="upload.html">Try with your files</a></p>
+        <div class="section-head">
+          <div class="eyebrow">Questions</div>
+          <h2>What sellers ask before signing up</h2>
         </div>
+        <details>
+          <summary>Do I need to connect my Amazon account?</summary>
+          <p>No. You export two CSVs from Seller Central — the inventory report and an order report — and upload them. There is no OAuth, no Amazon API key, and no standing access to your account.</p>
+        </details>
+        <details>
+          <summary>What if my data is messy?</summary>
+          <p>Column names are matched by alias, so "Available", "on hand" and "qty" all land in the same place. Rows it cannot parse are reported as skipped rather than guessed at, and a run that fails is not counted against your allowance.</p>
+        </details>
+        <details>
+          <summary>How is this different from Helium 10 or Inventory Planner?</summary>
+          <p>Those are dashboards you log into and keep up to date. This is a report you ask for: two files in, one ranked cash plan out, with the formula shown per number. No monthly sync, no seat, no minimum catalog size.</p>
+        </details>
+        <details>
+          <summary>Does it work for Shopify, not just Amazon?</summary>
+          <p>Yes. Any export with SKU, on-hand quantity, cost and price works, including Shopify, Etsy, Walmart and a spreadsheet you maintain by hand. Amazon-specific fees only apply when the rows are Amazon rows.</p>
+        </details>
+        <details>
+          <summary>What happens to the files I upload?</summary>
+          <p>They are parsed for the report and dropped. If you want nothing to leave your machine at all, run the server locally with your own MCP client.</p>
+        </details>
       </div>
     </section>
 
-    <!-- BLOCK 6: "4 tools. One server. No Seller Central password. No OAuth. No standing access." + Walkthrough with example prompts -->
-    <section class="section">
+    <section class="section" id="start">
       <div class="wrap">
-        <div class="eyebrow">Tools</div>
-        <h2 class="mb-3">4 tools. One server. <span class="accent">No Seller Central password. No OAuth. No standing access.</span></h2>
-        <p class="lead mb-3">One composite call answers the whole question. The walkthrough below shows the exact prompt sequence.</p>
-
-        <!-- Walkthrough 4 steps with example prompts (Spectre style) - Glassmorphism -->
-        <div class="reveal-stagger" style="display:grid;gap:1.5rem;margin-bottom:2rem">
-          <div class="card-glass walkthrough-step" style="padding:1.5rem">
-            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
-              <div style="width:36px;height:36px;border-radius:50%;background:rgba(94,234,212,0.15);border:1px solid rgba(94,234,212,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">01</div>
-              <h3 style="margin:0">One-screen cash picture</h3>
-            </div>
-            <p class="small dim mb-2">Free. One call totals what your inventory is holding and how much of it has stopped moving.</p>
-            <pre class="code"><span class="c"># Prompt</span>
-"How much cash is stuck in my stock?
-I exported inventory.csv and orders.csv."
-
-<span class="c"># Tool called</span>
-cash_summary {"inventoryCsv":"...", "ordersCsv":"..."}
-
-<span class="c"># Result</span>
-$75,124 tied across 1,240 SKUs
-2 dead · 3 slow · 14 overstock
-Top 20% of SKUs hold 78% of the cash
-Assumed fee 0% (set your own)</pre>
-          </div>
-
-          <div class="card-glass walkthrough-step" style="padding:1.5rem">
-            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
-              <div style="width:36px;height:36px;border-radius:50%;background:rgba(94,234,212,0.15);border:1px solid rgba(94,234,212,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">02</div>
-              <h3 style="margin:0">What is actually dead</h3>
-            </div>
-            <p class="small dim mb-2">Free. Separates "just stopped selling" from "dead for a year", then shows how deep you can discount before you hit cost.</p>
-            <pre class="code"><span class="c"># Prompt</span>
-"Which SKUs are dead and how deep
-can I discount?"
-
-<span class="c"># Tool called</span>
-dead_stock_report {"thresholdDays":60}
-
-<span class="c"># Result</span>
-FT-208  103d no sale   $4,120 tied
-KL-901  0 sales 60d    $1,880 tied
-Markdown ladder: 20% → 25% → 30%
-Floor is unit cost — never below
-Frees ~$7,200 over 3 weeks</pre>
-          </div>
-
-          <div class="card-glass walkthrough-step" style="padding:1.5rem">
-            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
-              <div style="width:36px;height:36px;border-radius:50%;background:rgba(94,234,212,0.15);border:1px solid rgba(94,234,212,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">03</div>
-              <h3 style="margin:0">What to reorder, and with how much cash</h3>
-            </div>
-            <p class="small dim mb-2">Pro. Turns sales velocity into a buy list that fits the cash you actually have.</p>
-            <pre class="code"><span class="c"># Prompt</span>
-"What should I reorder this month
-with $50,000?"
-
-<span class="c"># Tool called</span>
-reorder_plan {"targetCoverDays":60,
-              "availableCash":50000}
-
-<span class="c"># Result</span>
-2 urgent · 4 soon · 9 later
-HM-102  order 480 units  $12,900
-GL-441  order 220 units   $8,600
-Fits budget: $21,500 of $50,000
-Cash left for next buy: $28,500</pre>
-          </div>
-
-          <div class="card-glass walkthrough-step" style="padding:1.5rem">
-            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
-              <div style="width:36px;height:36px;border-radius:50%;background:rgba(94,234,212,0.15);border:1px solid rgba(94,234,212,0.3);display:grid;place-items:center;font-family:var(--mono);font-weight:600;color:var(--accent)">04</div>
-              <h3 style="margin:0">What changed since last week</h3>
-            </div>
-            <p class="small dim mb-2">Pro. Re-run the same files and see only the delta — so you know whether the plan is working.</p>
-            <pre class="code"><span class="c"># Prompt</span>
-"What changed since last week?"
-
-<span class="c"># Tool called</span>
-weekly_digest {}
-
-<span class="c"># Result</span>
-FT-208: 96d → 103d no sale (worse)
-HM-102: sold 4 units this week (moving)
-New dead: KL-901 (0 sales 60d)
-Cash tied: $75,124 → $72,824 (−$2,300)
-Best move this week: markdown FT-208 25%</pre>
-          </div>
-        </div>
-
-        <!-- 4 tools grouped -->
-        <h3 class="mb-2 reveal">All tools</h3>
-        <div class="grid grid-2 reveal-stagger">
-          <div class="card-glass panel">
-            <div class="panel-head"><span>Free</span></div>
-            <div class="panel-body">
-<span class="k">cash_summary</span>      <span class="c">one-screen cash picture</span>
-<span class="k">dead_stock_report</span>   <span class="c">markdown ladder + downside</span>
-            </div>
-          </div>
-          <div class="card-glass panel">
-            <div class="panel-head"><span>Pro</span></div>
-            <div class="panel-body">
-<span class="k">reorder_plan</span>        <span class="c">what to buy, when, how much</span>
-<span class="k">weekly_digest</span>       <span class="c">what changed since last week</span>
-            </div>
+        <div class="close-band">
+          <div class="eyebrow">Start here</div>
+          <h2>Two CSVs. One answer you can act on this week.</h2>
+          <p class="lead mt-2" style="max-width:52ch">Start on the free plan, or read a full report first if you want to see the output before you send anything.</p>
+          <div class="hero-cta mt-3">
+            <a class="btn btn-primary" href="signup.html">Send my two CSVs</a>
+            <a class="btn" href="sample-report.html">Read a sample report</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Who it's for (kept from original) - Glassmorphism -->
-    <section class="section reveal">
-      <div class="wrap">
-        <div class="eyebrow">Who it is for</div>
-        <h2 class="mb-2">Built for sellers with cash on the shelf.</h2>
-        <p class="lead mb-3">Not a generic analytics tool. It is shaped around how small e-commerce teams actually buy stock: 30–60 days ahead, then wait and hope the cash comes back.</p>
-        <div class="grid grid-3 reveal-stagger">
-          <div class="card-glass cell">
-            <div class="num">AMAZON FBA</div>
-            <h3>Solo sellers, 100–1,500 SKUs</h3>
-            <p>You export an inventory ledger and order report. stockcash finds the SKUs that stopped selling, shows how deep you can discount before cost, and what restock capital is really needed.</p>
-          </div>
-          <div class="card-glass cell">
-            <div class="num">SHOPIFY / DTC</div>
-            <h3>Seasonal buys and slow movers</h3>
-            <p>Product and order exports are enough. See which variants are overstocked, what a bundle can absorb, and the net cash plan before you commit to the next buy.</p>
-          </div>
-          <div class="card-glass cell">
-            <div class="num">AGENCIES / VAs</div>
-            <h3>Running 5–30 stores</h3>
-            <p>Run the same two exports per client store, keep one weekly digest per store, and never ask for a client login.</p>
-          </div>
-        </div>
-        <p class="small dim mt-2">Not for dropshippers with no owned inventory, or teams that need ERP / 3PL integration. If you don't export CSVs, this will not fit.</p>
-      </div>
-    </section>
-
-    <!-- Pricing — three clear ways to start -->
-    <section class="section reveal" id="plans">
-      <div class="wrap">
-        <div class="eyebrow">Pricing</div>
-        <h2 class="mb-2">Start free. Upgrade when it pays you back.</h2>
-        <p class="lead mb-3">One SKU marked down correctly usually covers a year of Pro. No card to try, cancel anytime.</p>
-        <div class="grid grid-2 reveal-stagger">
-          <div class="card-glass cell">
-            <div class="num">FREE</div>
-            <h3 style="font-size:1.6rem;letter-spacing:-0.04em">$0 <span class="small dim" style="letter-spacing:0">/ forever</span></h3>
-            <p>5 full reports a day · top 50 SKUs by cash tied · 1 store · cash_summary + dead_stock_report. A file that fails to parse is never charged.</p>
-            <a class="btn btn-sm btn-block mt-2" href="signup.html">Start free</a>
-          </div>
-          <div class="card-glass cell" style="border-color:rgba(94,234,212,0.45)">
-            <div class="num accent">PRO — MOST POPULAR</div>
-            <h3 style="font-size:1.6rem;letter-spacing:-0.04em">$19 <span class="small dim" style="letter-spacing:0">/ month</span></h3>
-            <p>Unlimited analyses, unlimited SKUs, unlimited stores. All four tools: cash_summary, dead_stock_report, reorder_plan, weekly_digest. Cancel anytime.</p>
-            <a class="btn btn-sm btn-shimmer btn-block mt-2" href="signup.html">Get Pro</a>
-          </div>
-        </div>
-        <p class="small dim mt-2">Prices in USD. Stripe checkout, 14-day refund if the report did not work on your exports. <a href="pricing.html" style="color:var(--accent)">Full pricing detail →</a></p>
-      </div>
-    </section>
-
-    <!-- FAQ (kept from original) -->
-    <section class="section reveal">
-      <div class="wrap narrow">
-        <div class="eyebrow">FAQ</div>
-        <h2 class="mb-3">Questions sellers ask.</h2>
-        <div class="faq-group">Getting started</div>
-        <details class="faq"><summary>Who is this for?</summary><p>Small Amazon FBA and Shopify / DTC sellers doing roughly $10k–$250k a month with 100–1,500 SKUs, plus agencies and VAs running several stores. It is built for people who buy inventory 30–60 days ahead and feel the cash gap. It is not for dropshippers or teams needing ERP/3PL integration.</p></details>
-        <details class="faq"><summary>Do I need an account?</summary><p>Only for the hosted URL. Sign up, copy the API key, paste one endpoint. The local build needs no account: a signed license key is verified offline and works without a login.</p></details>
-        <details class="faq"><summary>Hosted or local — which should I pick?</summary><p>Hosted is a one-line install that works from any machine. Local is a single binary on your machine, makes zero network calls, and is the right choice if exports must never leave your infrastructure. Both run the same 4 tools.</p></details>
-
-        <div class="faq-group">Data &amp; security</div>
-        <details class="faq"><summary>Do you get access to my store or data?</summary><p>Local mode: no. The server reads CSVs you point it at and makes zero network calls; saved thresholds and run history stay in <code>~/.stockcash-mcp/</code>. Hosted mode: your CSVs are sent over TLS to the hosted endpoint so it can answer, and the gateway counts analyses for Free users. Choose local if the data must never leave your machine.</p></details>
-        <details class="faq"><summary>Which platforms work?</summary><p>Any export with SKU, quantity, cost and price: Amazon, Shopify, Etsy, WooCommerce, Walmart, TikTok Shop or a spreadsheet. Aliases like <code>seller_sku</code>, <code>MSKU</code>, <code>ASIN</code>, <code>AFN Fulfillable Quantity</code> and <code>cogs</code> are detected.</p></details>
-
-        <div class="faq-group">How it works</div>
-        <details class="faq"><summary>What counts as an analysis?</summary><p>One successful question answered. A file that fails to parse, or a call that errors, costs nothing. Free includes 5 a day; Pro is unlimited.</p></details>
-        <details class="faq"><summary>Does it model price elasticity?</summary><p>No, and the report says so. It shows the markdown ladder and the lift you would need. You step one tier at a time and re-run.</p></details>
-        <p class="small dim mt-2">Not answered here? <a href="mailto:hello@stockcash.bond" style="color:var(--accent)">Ask the team →</a></p>
-      </div>
-    </section>
-
-    <!-- Final CTA -->
-    <section class="section reveal" id="free-report">
-      <div class="wrap narrow">
-        <div class="card-glass" style="padding:2rem">
-          <div class="eyebrow">Not ready to install anything?</div>
-          <h2 style="margin:0 0 0.6rem">Send your two CSVs. Get one report back free.</h2>
-          <p class="lead mb-3">Email your Amazon inventory export and order export. I run them through the same four tools and send back one dead-stock report within 24 hours — the numbers, the markdown ladder, and what to reorder. No card, no signup, no call.</p>
-          <p class="small mb-2">Want it to stay current every week? The reorder plan and weekly digest come with <a href="pricing.html#plan" style="color:var(--accent)">Pro — $19/month</a>, cancel anytime. The first report is still free.</p>
-          <div class="hero-cta">
-            <a class="btn btn-cta btn-magnetic" href="mailto:hello@stockcash.bond?subject=Free%20dead-stock%20report&body=Hi%20—%20I%27d%20like%20the%20free%20report.%20Two%20CSV%20files%20attached.%0A%0AStore%20type%3A%20Amazon%20FBA%20%2F%20Shopify%0AApprox%20SKU%20count%3A%20"><span>Email my files</span></a>
-            <a class="btn btn-magnetic" href="dashboard.html">Or upload it yourself</a>
-          </div>
-          <p class="small dim mt-2">One free report per store. Your files stay private for up to 30 days so you can re-run reports, then they are deleted automatically.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section center reveal" style="text-align:center">
-      <div class="wrap narrow">
-        <h2 class="mb-2">Two CSVs. One clear answer.</h2>
-        <p class="lead center mb-3">Start on the free plan. Upgrade only when you want it to remember.</p>
-        <div class="hero-cta" style="justify-content:center">
-          <a class="btn btn-cta btn-magnetic" href="signup.html"><span>Start free</span></a>
-          <a class="btn btn-magnetic" href="docs.html#install">Install</a>
-        </div>
-      </div>
-    </section>
   </main>
-
-  <div class="sticky-cta" role="region" aria-label="Quick start">
-    <span class="sticky-text"><strong>Two CSVs in.</strong> A cash plan out — free, no card.</span>
-    <a class="btn btn-cta btn-magnetic" href="signup.html"><span>Start free</span></a>
-    <button class="sticky-close" type="button" aria-label="Dismiss">×</button>
-  </div>
-
-  <button class="back-top" type="button" aria-label="Back to top">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-  </button>
 
   <footer class="footer">
     <div class="wrap">
       <div class="footer-grid">
         <div>
-          <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
-          <p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers. Built by a solo developer.</p>
+          <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="24" height="24" /><span class="brand-word">stock<span>cash</span></span></a>
+          <p class="small mt-2" style="max-width:28ch">For Amazon FBA and Shopify sellers. Built by a solo developer.</p>
         </div>
         <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="use-cases.html">Use cases</a><a href="calculator.html">Calculator</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
         <div><h4>Developers</h4><div class="footer-links"><a href="docs.html#install">Install</a><a href="docs.html#csv">CSV format</a><a href="docs.html#credits">Analyses</a><a href="docs.html#privacy">Privacy</a></div></div>
         <div><h4>Company</h4><div class="footer-links"><a href="sample-report.html">Sample report</a><a href="inventory-cash.html">Cash tied in inventory</a><a href="cheat-sheet.html">FBA Fee Cheat Sheet 2027</a><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.bond">Contact</a><a href="docs.html#license">Licensing</a></div></div>
-      </div>
-      <div style="margin-top:2rem;padding-top:1.4rem;border-top:1px solid var(--line)">
-        <div class="eyebrow" style="margin-bottom:0.5rem">Ask AI about stockcash</div>
-        <p class="small dim">Comparing tools? Ask your AI assistant — the question is pre-filled.</p>
-        <div class="ask-links">
-          <a href="https://chatgpt.com/?q=What%20does%20stockcash.bond%20do%20for%20Amazon%20FBA%20and%20Shopify%20sellers%2C%20how%20do%20its%20four%20tools%20work%2C%20and%20what%20does%20the%20free%20plan%20include%3F%20Read%20https%3A%2F%2Fstockcash.bond%20and%20https%3A%2F%2Fstockcash.bond%2Fpricing." target="_blank" rel="noopener">ChatGPT ↗</a>
-          <a href="https://claude.ai/new?q=What%20does%20stockcash.bond%20do%20for%20Amazon%20FBA%20and%20Shopify%20sellers%2C%20how%20do%20its%20four%20tools%20work%2C%20and%20what%20does%20the%20free%20plan%20include%3F%20Read%20https%3A%2F%2Fstockcash.bond%20and%20https%3A%2F%2Fstockcash.bond%2Fpricing." target="_blank" rel="noopener">Claude ↗</a>
-          <a href="https://www.perplexity.ai/search?q=What%20does%20stockcash.bond%20do%20for%20Amazon%20FBA%20and%20Shopify%20sellers%2C%20how%20do%20its%20four%20tools%20work%2C%20and%20what%20does%20the%20free%20plan%20include%3F%20Read%20https%3A%2F%2Fstockcash.bond%20and%20https%3A%2F%2Fstockcash.bond%2Fpricing." target="_blank" rel="noopener">Perplexity ↗</a>
-        </div>
       </div>
       <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span>Local mode: no data leaves your machine · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div>
     </div>
   </footer>
 
   <script src="app.js"></script>
-  <script src="demo.js" defer></script>
-  <script src="sud.js" defer></script>
-  <script>
-  // Copy URL button handler
-  document.querySelectorAll('[data-copy-url]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const target = document.querySelector(btn.dataset.target);
-      if (target) {
-        navigator.clipboard.writeText(target.value);
-        const original = btn.textContent;
-        btn.textContent = 'Copied!';
-        btn.style.borderColor = 'var(--accent)';
-        btn.style.color = 'var(--accent)';
-        setTimeout(() => {
-          btn.textContent = original;
-          btn.style.borderColor = '';
-          btn.style.color = '';
-        }, 1500);
-      }
-    });
-  });
-
-  // Download demo CSV artifact
-  document.getElementById('download-demo-csv')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    const csv = `SKU,Signal,Action,Cash Recovery,Break-even Discount,Current Discount,Units on Hand,Velocity (90d)
-FT-208,96d no sale,Markdown 25%,$2,100,38%,0%,42,0
-HM-102,71d no sale,Bundle deal,$1,840,42%,0%,28,0
-GL-441,62d · 9 left,Markdown 15%,$3,260,35%,0%,9,0.14
-KL-901,60d no sale,Markdown 20%,$1,200,40%,0%,15,0
-MN-333,120d · 3 left,Removal order,$840,45%,0%,3,0
-OP-777,150d · 11 left,Removal order,$2,100,30%,0%,11,0`;
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'markdown-ladder-demo.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  });
-  </script>
 </body>
-</html><!-- deploy 1795976517 -->
+</html>
