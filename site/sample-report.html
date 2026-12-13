@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sample report — what two CSV exports actually return | stockcash</title>
+  <meta name="description" content="The full report from one demo store: 12 SKUs, 90 days of exports. Recovery receipt, ranked actions, cash summary and the provenance for every number. No signup to read it." />
+  <link rel="canonical" href="https://stockcash.bond/sample-report" />
+  <meta property="og:title" content="Sample report — what two CSV exports actually return" />
+  <meta property="og:description" content="12 SKUs, 90 days, $17,188 in trapped cash, 17 ranked actions. The whole report, with its own provenance table." />
+  <meta property="og:type" content="article" />
+  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer data-domain="stockcash.bond" src="https://plausible.io/js/script.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a>
+      <div class="nav-links">
+        <a href="pricing.html">Pricing</a>
+        <a href="docs.html">Docs</a>
+        <a href="use-cases.html">Use cases</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="upload.html">Try free</a>
+        <a href="dashboard.html">Account</a>
+        <a href="login.html">Sign in</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-sm btn-primary" href="signup.html">Start free</a>
+        <button class="nav-toggle" aria-label="Menu" data-menu-toggle>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="wrap mobile-menu" data-menu><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="use-cases.html">Use cases</a><a href="calculator.html">Calculator</a><a href="upload.html">Try free</a><a href="dashboard.html">Account</a><a href="login.html">Sign in</a></div>
+  </nav>
+
+  <main id="main">
+    <section class="hero reveal" style="padding-bottom:2rem">
+      <div class="wrap narrow">
+        <div class="eyebrow">Sample report · demo store</div>
+        <h1 style="margin-bottom:0.9rem">The whole report, with the numbers still in it</h1>
+        <p class="lead">One demo store. <strong>12 SKUs</strong>, <strong>167 order rows</strong>, a 90-day window (2026-08-15 → 2026-11-12). This is the full output — nothing cropped, nothing behind a signup. Read it and decide whether the logic matches how you actually make cash decisions.</p>
+        <div class="hero-cta" style="margin-top:1.2rem">
+          <a class="btn btn-primary" href="upload.html">Run it on my CSVs (free)</a>
+          <a class="btn" href="calculator.html">Try the calculator instead</a>
+        </div>
+        <div class="hero-note">Demo data · no real store · every figure below is reproducible from the two CSVs shipped with the demo</div>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="wrap narrow">
+        <h2>1 · Recovery receipt — the one-screen answer</h2>
+        <p>The first thing the report does is answer the only question that matters at 7am: <em>how much of my money is stuck, and how much can I get back this month?</em></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>Amount</th></tr></thead>
+            <tbody>
+              <tr><td>Cash trapped in dead / slow / overstock</td><td><strong>$17,188</strong></td></tr>
+              <tr><td>Actions recommended</td><td>17</td></tr>
+              <tr><td>Cash recovered if everything clears</td><td><strong>$41,389</strong></td></tr>
+              <tr><td>Cash committed back into reorders</td><td>$16,120</td></tr>
+              <tr><td><strong>Net cash plan</strong></td><td><strong>$17,819</strong></td></tr>
+              <tr><td>Still on the table (not yet actioned)</td><td>$0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small" style="margin-top:0.75rem">Net cash plan = cash that comes back <em>minus</em> cash that has to go out to keep the good SKUs in stock. One number, not a dashboard.</p>
+
+        <h2 style="margin-top:2.4rem">2 · What to do — ranked by dollars recovered</h2>
+        <p>Every action carries the SKU, the depth of the markdown, and the cash it frees. You can argue with the depth before you touch a listing.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>SKU</th><th>Action</th><th>Cash if it clears</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><code>KC-003</code></td><td>Mark down 20%</td><td><strong>$13,056</strong></td></tr>
+              <tr><td>2</td><td><code>HM-101</code></td><td>Mark down 20%</td><td><strong>$11,136</strong></td></tr>
+              <tr><td>3</td><td><code>FT-203</code></td><td>Mark down 20%</td><td><strong>$7,904</strong></td></tr>
+              <tr><td>4</td><td><code>KC-007</code></td><td>Mark down 20%</td><td>$4,157</td></tr>
+              <tr><td>5</td><td><code>FT-208</code></td><td>Mark down 20%</td><td>$1,008</td></tr>
+              <tr><td colspan="4" class="small" style="color:var(--dim)">… 12 more actions (bundles, removals, reorders) in the full output</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small" style="margin-top:0.75rem">The 20% depth is a starting suggestion derived from break-even (1 − unit cost ÷ price), not a fixed discount. Change it and the ceiling moves.</p>
+
+        <h2 style="margin-top:2.4rem">3 · Cash summary — where the money actually is</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Where the money is</th><th>Amount</th></tr></thead>
+            <tbody>
+              <tr><td>Cash tied in inventory</td><td><strong>$27,602</strong></td></tr>
+              <tr><td>Cash committed to inbound stock</td><td>$768</td></tr>
+              <tr><td>— dead stock (no sales in 90 days)</td><td>$1,394</td></tr>
+              <tr><td>— slow stock (120–180 days of cover)</td><td>$5,040</td></tr>
+              <tr><td>— overstock (still selling, too much of it)</td><td>$10,754</td></tr>
+              <tr><td>— healthy stock</td><td>$8,504</td></tr>
+              <tr><td>— low stock</td><td>$1,910</td></tr>
+              <tr><td>Cash in if sluggish stock clears (ceiling)</td><td>$38,178</td></tr>
+              <tr><td>Cash in at the deepest markdown</td><td>$23,860</td></tr>
+              <tr><td>Cash unlockable via bundles</td><td>$2,045</td></tr>
+              <tr><td>Reorder capital needed (within budget)</td><td>$20,358</td></tr>
+              <tr><td><strong>Net cash plan (in − out)</strong></td><td><strong>$17,819</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small" style="margin-top:0.75rem">“Healthy” and “low” are shown on purpose: a report that only lists problems teaches you nothing about whether to reorder.</p>
+
+        <div class="callout" style="margin-top:1.6rem">
+          <p class="small mb-0" style="margin:0"><strong>Read this before you quote the number.</strong> “Cash in” is revenue received, not profit. Cost already spent appears as cash tied. Profit versus cost lives in the markdown table. Recovery is the ceiling if <em>every</em> unit clears — treat it as a target, not a forecast.</p>
+        </div>
+
+        <h2 style="margin-top:2.4rem">4 · Provenance — every figure traceable</h2>
+        <p>This is the part most tools leave out. Each headline number states its own formula and what it excluded, so you can check it against your own ledger instead of trusting it.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Number</th><th>Source / calculation</th><th>Excluded</th></tr></thead>
+            <tbody>
+              <tr><td>Cash trapped ($17,188)</td><td>Σ on-hand × unit cost for SKUs with status dead / slow / overstock</td><td>0 SKUs had no unit cost (treated as $0)</td></tr>
+              <tr><td>Recovery ceiling ($38,178)</td><td>Σ revenue-if-cleared across the markdown plan</td><td>SKUs priced below cost</td></tr>
+              <tr><td>Reorder capital ($20,358)</td><td>Σ reorder qty × unit cost, non-deferred rows</td><td>0 deferred by budget</td></tr>
+              <tr><td>Orders analysed</td><td>12 SKUs matched, 167 rows in window</td><td>12 rows outside the 90-day window</td></tr>
+              <tr><td>Cost basis fallback</td><td>0 SKUs used a fallback cost</td><td>—</td></tr>
+              <tr><td>Revenue estimated for</td><td>0 SKUs (orders file had no revenue column)</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 style="margin-top:2.4rem">5 · Assumptions — so you can argue with them</h2>
+        <ul>
+          <li><strong>Velocity</strong> = units sold in the window ÷ window days. Seasonality is not modelled; a Q4-only lift will make January look better than it is.</li>
+          <li><strong>Cash tied</strong> = units on hand × unit cost. This is money already spent, not a loss.</li>
+          <li><strong>Break-even discount</strong> = 1 − (unit cost ÷ price). Below it you are selling under cost.</li>
+          <li><strong>Reorder quantity</strong> = velocity × (30-day lead time + 60 days of cover) − on hand − on order.</li>
+          <li><strong>Bundle capacity</strong> is capped by the partner SKU's real units sold in the window.</li>
+          <li><strong>Not included:</strong> referral and FBA fees, shipping, and storage. Add them if you want a landed-cost view — the report is a cash view, not a P&amp;L.</li>
+        </ul>
+
+        <div class="callout" style="margin-top:1.6rem">
+          <p style="margin:0"><strong>Want this with your own numbers?</strong> Export <em>Manage FBA Inventory</em> and your order report from Seller Central, upload both at <a href="upload.html">the upload page</a>, and pick a tool. 5 analyses a day on the free tier, no card. Pro is $19/month when you want it to run without thinking about it.</p>
+        </div>
+
+        <div class="hero-cta" style="margin-top:1.5rem">
+          <a class="btn btn-primary" href="upload.html">Upload two CSVs →</a>
+          <a class="btn" href="docs.html#tools">What the 4 tools are</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><a class="brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="26" height="26" /><span class="brand-word">stock<span>cash</span></span></a><p class="small mt-2" style="max-width:26ch">For Amazon FBA and Shopify sellers.</p></div>
+        <div><h4>Product</h4><div class="footer-links"><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="use-cases.html">Use cases</a><a href="calculator.html">Calculator</a><a href="dashboard.html">Account</a><a href="docs.html#tools">Tools</a></div></div>
+        <div><h4>Guides</h4><div class="footer-links"><a href="inventory-cash.html">Cash tied in inventory</a><a href="cheat-sheet.html">FBA Fee Cheat Sheet 2027</a><a href="sample-report.html">Sample report</a><a href="docs.html#csv">CSV format</a></div></div>
+        <div><h4>Company</h4><div class="footer-links"><a href="pricing.html#faq">FAQ</a><a href="mailto:hello@stockcash.bond">Contact</a><a href="docs.html#license">Licensing</a></div></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 stockcash. MIT-licensed server.</span><span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div>
+    </div>
+  </footer>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Sample report — what two CSV exports actually return",
+        "description": "The full report from one demo store: 12 SKUs, 90 days, $17,188 in trapped cash, 17 ranked actions, plus a provenance table for every figure.",
+        "datePublished": "2026-12-14",
+        "dateModified": "2026-12-14",
+        "author": { "@type": "Organization", "name": "stockcash" },
+        "publisher": { "@type": "Organization", "name": "stockcash", "url": "https://stockcash.bond/" },
+        "mainEntityOfPage": "https://stockcash.bond/sample-report"
+      }
+    ]
+  }
+  </script>
+
+  <script src="app.js"></script>
+</body>
+</html>
