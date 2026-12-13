@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://stockcash.bond/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://stockcash.bond/inventory-cash</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://stockcash.bond/calculator</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://stockcash.bond/cheat-sheet</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://stockcash.bond/use-cases</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://stockcash.bond/pricing</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://stockcash.bond/docs</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://stockcash.bond/upload</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://stockcash.bond/signup</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://stockcash.bond/login</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://stockcash.bond/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://stockcash.bond/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://stockcash.bond/refunds</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+</urlset>
