@@ -1,0 +1,16 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "stockcash-leads",
+  "main": "index.js",
+  "compatibility_date": "2026-11-23",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "LEADS",
+      "id": "e14cb83b5b2a4b088ed6c89825d03f2d"
+    }
+  ]
+}

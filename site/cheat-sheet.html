@@ -82,8 +82,17 @@
   .drow .if{font-family:var(--mono);font-size:.68rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
   .drow .then{font-size:.9rem;margin-top:.2rem}
 
-  footer.cs-footer{padding:2rem 0 3rem;color:var(--dim);font-size:.8rem}
-  footer.cs-footer .brandline{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;color:var(--muted);font-weight:600}
+  .cs-cta{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:1.2rem}
+  .cs-form{display:grid;gap:.55rem;grid-template-columns:minmax(0,1fr) auto;align-items:start;margin-top:.9rem}
+  .cs-form input{width:100%;padding:.62rem .7rem;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-size:.9rem}
+  .cs-form input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .cs-form button{white-space:nowrap}
+  .cs-form-note{margin:0;font-size:.8rem;color:var(--dim);grid-column:1/-1;min-height:1.1em}
+  .cs-form-note.ok{color:var(--accent)}
+  .cs-form-note.bad{color:var(--danger)}
+  @media (max-width:520px){.cs-form{grid-template-columns:1fr}.cs-form button{width:100%}}
+
+  footer.cs-footer{padding:2rem 0 3rem;color:var(--dim);font-size:.8rem}  footer.cs-footer .brandline{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;color:var(--muted);font-weight:600}
   footer.cs-footer .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
   footer.cs-footer a{text-decoration:underline;text-underline-offset:2px}
 
@@ -136,6 +145,10 @@
       <span class="pill">Updated 18 Dec 2026</span>
       <span class="pill">Source: Amazon 2027 fee announcement, 5 Nov 2026</span>
       <span class="pill">No signup · no email</span>
+    </div>
+    <div class="cs-cta">
+      <a class="btn btn-primary" href="assets/fba-fee-cheatsheet-2027.pdf" download="fba-fee-cheatsheet-2027.pdf">Download the 1-page PDF</a>
+      <span class="pill">296 KB · no signup required</span>
     </div>
   </div>
 </header>
@@ -257,6 +270,18 @@
     </ol>
   </div>
 </section>
+
+<section class="cs-section" id="updates">
+  <div class="wrap cs-wrap">
+    <h2><span class="n">7</span> One email when the final 2027 rates land</h2>
+    <p class="lead">The PDF above already includes everything confirmed today. Amazon usually publishes the final rate cards closer to 1&nbsp;Feb&nbsp;2027 — leave an address and you get one email with the corrected numbers when they do. Nothing else, and you can leave in one click.</p>
+    <form class="cs-form" id="lead-form" novalidate>
+      <input id="lead-email" name="email" type="email" required aria-label="Your email address" placeholder="you@store.com" autocomplete="email" inputmode="email" />
+      <button class="btn btn-primary" type="submit">Send me the update</button>
+      <p class="cs-form-note" id="lead-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
 </main>
 
 <footer class="cs-footer">
@@ -266,6 +291,53 @@
     <p style="font-size:.74rem;color:var(--dim)">Rates: Amazon “Update to US Referral and Fulfillment by Amazon fees for 2027,” 5 Nov 2026; Seller Central unified monthly storage fee and aged inventory surcharge pages (checked 18 Dec 2026). Figures are for the US marketplace, standard-size non-dangerous goods unless noted. Verify against your own Seller Central rate card before pricing decisions. Not affiliated with Amazon.</p>
   </div>
 </footer>
+<script>
+(function () {
+  var form = document.getElementById('lead-form');
+  if (!form) return;
+  var input = document.getElementById('lead-email');
+  var msg = document.getElementById('lead-msg');
+  var btn = form.querySelector('button[type="submit"]');
+  var ENDPOINT = 'https://stockcash-leads.petchag7.workers.dev/subscribe';
+
+  function say(text, state) {
+    msg.textContent = text;
+    msg.className = 'cs-form-note' + (state ? ' ' + state : '');
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var email = (input.value || '').trim();
+    if (!/^[^@\s]+@[^@.\s]+\.[^@]{2,}$/.test(email)) {
+      say('That email looks incomplete.', 'bad');
+      input.focus();
+      return;
+    }
+    btn.disabled = true;
+    say('Sending…');
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: email, source: 'cheat-sheet' })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          form.reset();
+          btn.disabled = false;
+          say('Done — you are on the list for the 2027 rate update.', 'ok');
+        } else {
+          btn.disabled = false;
+          say('That did not go through. Try again?', 'bad');
+        }
+      })
+      .catch(function () {
+        btn.disabled = false;
+        say('Network error — try again?', 'bad');
+      });
+  });
+})();
+</script>
 <script src="app.js" defer></script>
 </body>
 </html>
