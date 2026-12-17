@@ -189,7 +189,7 @@ td code { font-size: 0.8rem; color: var(--text); }
 .callout { border: 1px solid var(--line); border-left: 2px solid var(--accent); border-radius: 8px; padding: 0.85rem 0.95rem; font-size: 0.86rem; color: var(--muted); background: var(--surface); }
 .callout.warn { border-left-color: #d4a72c; }
 pre.code { margin: 0.75rem 0 1.1rem; padding: 0.95rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow-x: auto; font-size: 0.78rem; line-height: 1.75; color: #cfcfcf; }
-pre.code .c { color: #555; } pre.code .k { color: #a3a3a3; } pre.code .s { color: var(--accent); }
+pre.code .c { color: #9c9c9c; } pre.code .k { color: #a3a3a3; } pre.code .s { color: var(--accent); }
 p code, li code, td code, .inline-code { background: var(--surface-2); border: 1px solid var(--line-soft); border-radius: 5px; padding: 0.06rem 0.3rem; font-size: 0.82em; color: var(--text); }
 .copy-row { display: flex; align-items: center; gap: 0.4rem; margin: 0.7rem 0 1.1rem; }
 .copy-row input { flex: 1; background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 7px; padding: 0.55rem 0.7rem; font-family: var(--mono); font-size: 0.74rem; min-width: 0; }
@@ -622,7 +622,7 @@ details.faq p {
   text-align: center;
   font-family: var(--mono);
   font-size: 0.7rem;
-  color: var(--dim);
+  color: #9c9c9c;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
