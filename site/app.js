@@ -6,7 +6,10 @@
   document.querySelectorAll("[data-menu-toggle]").forEach(function (button) {
     button.addEventListener("click", function () {
       var menu = document.querySelector("[data-menu]");
-      if (menu) menu.classList.toggle("open");
+      if (menu) {
+        menu.classList.toggle("open");
+        button.setAttribute("aria-expanded", menu.classList.contains("open") ? "true" : "false");
+      }
     });
   });
 
