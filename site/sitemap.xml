@@ -5,6 +5,8 @@
   <url><loc>https://stockcash.bond/sample-report</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://stockcash.bond/calculator</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://stockcash.bond/aged-inventory</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://stockcash.bond/sellerboard-settlement-mismatch</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://stockcash.bond/sellerboard-vs-inventory-planner</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://stockcash.bond/cheat-sheet</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://stockcash.bond/use-cases</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://stockcash.bond/pricing</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
