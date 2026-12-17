@@ -1,0 +1,37 @@
+{
+  "name": "stockcash-mcp",
+  "displayName": "stockcash",
+  "version": "0.6.0",
+  "description": "MCP server that turns inventory and order CSV exports into cash decisions: cash tied up in stock, dead stock and markdown ladder, reorder plan, and a weekly digest of what changed.",
+  "protocol": "mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://mcp.stockcash.bond/mcp"
+  },
+  "authentication": {
+    "required": true,
+    "scheme": "API key",
+    "note": "The hosted endpoint is fronted by the stockcash gateway; hosted accounts are issued a key from the stockcash dashboard."
+  },
+  "tools": [
+    {
+      "name": "cash_summary",
+      "description": "One-screen cash picture from inventory.csv and orders.csv: cash tied split by dead/slow/healthy/overstock, recovery ceiling, reorder capital, and the net cash plan."
+    },
+    {
+      "name": "dead_stock_report",
+      "description": "Dead and slow inventory: cash trapped, days of cover, break-even discount, and the markdown ladder with cash recovered per step."
+    },
+    {
+      "name": "reorder_plan",
+      "description": "Which SKUs to restock, how many units, when they stock out, and how much cash the plan needs."
+    },
+    {
+      "name": "weekly_digest",
+      "description": "Monday-morning format: what changed since the last run, the three moves that matter this week, the cash picture, and stock-out risks."
+    }
+  ],
+  "homepage": "https://stockcash.bond/",
+  "documentation": "https://stockcash.bond/docs",
+  "license": "MIT"
+}

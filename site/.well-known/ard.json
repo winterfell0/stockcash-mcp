@@ -1,0 +1,33 @@
+{
+  "specVersion": "0.91",
+  "host": {
+    "displayName": "stockcash",
+    "identifier": "https://stockcash.bond/",
+    "documentationUrl": "https://stockcash.bond/docs",
+    "logoUrl": "https://stockcash.bond/assets/logo-mark.svg"
+  },
+  "entries": [
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:stockcash.bond:mcp-server",
+      "displayName": "stockcash MCP server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://stockcash.bond/.well-known/mcp-server-card.json",
+      "description": "MCP server that turns inventory and order CSV exports into cash decisions: cash tied up in stock, dead stock and markdown ladder, reorder plan, and a weekly digest of what changed.",
+      "capabilities": [
+        "cash_summary",
+        "dead_stock_report",
+        "reorder_plan",
+        "weekly_digest"
+      ],
+      "representativeQueries": [
+        "how much cash is tied up in my Amazon FBA inventory",
+        "which SKUs are dead stock and how much should I discount them",
+        "what should I reorder this week and how much cash will it take",
+        "what changed in my inventory since last week"
+      ],
+      "version": "0.6.0",
+      "updatedAt": "2026-12-18T00:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# stockcash
+
+> stockcash turns two CSV exports you already have — inventory and orders — into a ranked cash plan: what is dead, what to mark down, what to reorder, and how much cash is tied up per SKU. For Amazon FBA and Shopify sellers. Also available as an MCP server (stockcash-mcp).
+
+## Main pages
+
+- [Home](https://stockcash.bond/): What stockcash does, how it works, and how to connect it.
+- [Pricing](https://stockcash.bond/pricing): Free tier and Pro at $19/month; what each includes and FAQ.
+- [Docs](https://stockcash.bond/docs): Install, connect to Claude, CSV columns, tools and the exact math.
+- [Inventory cash calculator](https://stockcash.bond/calculator): Free single-SKU calculator for cash tied, break-even discount, reorder quantity and markdown ladder.
+- [Aged inventory surcharge 2027](https://stockcash.bond/aged-inventory): How to find dead stock before Amazon's aged inventory surcharge hits; days-of-cover formula, Seller Central reports and the 2027 age-based storage fees.
+- [FBA Fee Cheat Sheet 2027](https://stockcash.bond/cheat-sheet): The 180-day cliff — 2027 Amazon FBA fee numbers, the 14th-of-month removal rule and hold/coupon/remove/liquidate math.
+- [Sample report](https://stockcash.bond/sample-report): Full report from one demo store (12 SKUs, 90 days of exports), including the recovery receipt and provenance.
+- [Inventory cash guide](https://stockcash.bond/inventory-cash): How much cash is tied up in Amazon FBA inventory — formula, Seller Central numbers and a worked example.
+- [Use cases](https://stockcash.bond/use-cases): Workflows for Amazon FBA and Shopify sellers: dead stock, reorders, markdown ladders, bundles, weekly changes.
+- [Upload your CSV files](https://stockcash.bond/upload): Try the hosted version in the browser.
+
+## Machine-readable
+
+- [llms.txt](https://stockcash.bond/llms.txt): This file.
+- [ARD manifest](https://stockcash.bond/.well-known/ard.json): Agentic Resource Discovery manifest for the stockcash MCP server.
+- [MCP server card](https://stockcash.bond/.well-known/mcp-server-card.json): Endpoint and tools of the hosted stockcash MCP server.

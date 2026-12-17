@@ -1,0 +1,8 @@
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+/.well-known/ard.json
+  Content-Type: application/ai-catalog+json
+/.well-known/ai-catalog.json
+  Content-Type: application/ai-catalog+json
+/.well-known/mcp-server-card.json
+  Content-Type: application/mcp-server-card+json
