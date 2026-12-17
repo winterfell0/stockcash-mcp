@@ -13,6 +13,8 @@
 - [Sellerboard vs Inventory Planner](https://stockcash.bond/sellerboard-vs-inventory-planner): Profit tracking vs demand planning, where each tool stops on the cash question, and how to calculate cash tied up per SKU.
 - [Inventory Planner price review](https://stockcash.bond/inventory-planner-sage-price): A renewal test after the Sage acquisition using forecast value, current quote and break-even math.
 - [Helium 10 alternatives](https://stockcash.bond/helium-10-alternatives): Choose an Amazon seller tool by job—research, profit, seller intelligence or inventory cash.
+- [Amazon storage fee calculator](https://stockcash.bond/amazon-storage-fee-calculator): Estimate 2027 FBA storage cost from average units, packaged volume, age tier and season, then verify it in Seller Central.
+- [Amazon settlement report guide](https://stockcash.bond/amazon-settlement-report-explained): Read settlement periods, order payments, fees, refunds, adjustments and transfers, then reconcile the payout to your bank.
 - [FBA Fee Cheat Sheet 2027](https://stockcash.bond/cheat-sheet): The 180-day cliff — 2027 Amazon FBA fee numbers, the 14th-of-month removal rule and hold/coupon/remove/liquidate math.
 - [Sample report](https://stockcash.bond/sample-report): Full report from one demo store (12 SKUs, 90 days of exports), including the recovery receipt and provenance.
 - [Inventory cash guide](https://stockcash.bond/inventory-cash): How much cash is tied up in Amazon FBA inventory — formula, Seller Central numbers and a worked example.
