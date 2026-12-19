@@ -44,8 +44,8 @@
         <img class="page-mark" src="assets/logo-mark.svg" alt="" width="52" height="52" />
         <div class="eyebrow">Free calculator</div>
         <h1 style="margin-bottom:0.9rem">Inventory cash calculator</h1>
-        <p class="lead">Enter one SKU's numbers. Get cash tied, break-even discount, reorder quantity, and markdown ladder instantly. No signup, no install — just arithmetic.</p>
-        <p class="small dim">This is the exact math <a href="index.html">stockcash</a> runs on every row. Try a single SKU here, then run the full analysis on your CSV exports.</p>
+        <p class="lead">How far can you discount slow stock? Check one SKU with four numbers. Add fees to compare selling for another month with exiting now.</p>
+        <p class="small dim">No account or file needed. The fee scenarios below stay in this calculator.</p>
       </div>
     </section>
 
@@ -81,7 +81,7 @@
           <div class="grid grid-2" style="gap:1.5rem;margin-bottom:1.5rem">
             <div class="input-group">
               <input type="number" id="velocity" step="0.01" min="0" placeholder=" " required style="width:100%;padding:1rem 1rem 0.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text)" />
-              <label for="velocity">Velocity (units/day) *</label>
+              <label for="velocity">Units sold in 30 days *</label>
             </div>
             <div class="input-group">
               <input type="number" id="lead-time" min="0" step="1" placeholder=" " style="width:100%;padding:1rem 1rem 0.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text)" />
@@ -100,6 +100,17 @@
             </div>
           </div>
 
+          <details class="faq" style="margin-bottom:1rem">
+            <summary>Compare selling vs. liquidation or removal</summary>
+            <p class="small">Use your own estimates. Fees and storage default to zero. Enter a net exit value to compare both options.</p>
+            <div class="grid grid-2" style="gap:1rem">
+              <label>Selling fee (%)<input style="width:100%" id="rate" type="number" min="0" max="99.99" step="0.01" placeholder="0"></label>
+              <label>Fulfillment + ads ($/sale)<input style="width:100%" id="fixed" type="number" min="0" step="0.01" placeholder="0"></label>
+              <label>30-day storage ($, all units)<input style="width:100%" id="storage" type="number" min="0" step="0.01" placeholder="0"></label>
+              <label>Net exit ($/unit)<input style="width:100%" id="exit" type="number" step="0.01" placeholder="e.g. 2 or -1.50"></label>
+            </div>
+            <p class="small">Use liquidation proceeds after fees, or a negative disposal cost. For removal include resale value less all further costs.</p>
+          </details>
           <button type="submit" class="btn btn-gradient btn-block btn-magnetic" style="font-size:1rem;padding:0.85rem"><span>Calculate</span></button>
           <p class="small dim mt-2" style="text-align:center">All math runs in your browser — nothing is sent to a server.</p>
         </form>
@@ -128,10 +139,12 @@
           </div>
 
           <div style="margin-bottom:1rem">
-            <h4 style="margin:0 0 0.75rem;font-size:0.9rem">Markdown ladder</h4>
+            <p id="decision" aria-live="polite"></p>
+            <h4>Markdown ladder</h4>
+            <p class="small">Break-even and margins include entered selling fees only (blank = $0). Storage is separate. All-unit proceeds assume every unit sells at that price.</p>
             <div class="table-wrap" style="font-size:0.82rem">
               <table>
-                <thead><tr><th>Tier</th><th>Discount</th><th>Sale price</th><th>Margin/unit</th><th>Cash freed (all units)</th></tr></thead>
+                <thead><tr><th>Tier</th><th>Discount</th><th>Sale price</th><th>Margin/unit</th><th>Net proceeds (all units)</th></tr></thead>
                 <tbody id="ladder-rows"></tbody>
               </table>
             </div>
@@ -156,7 +169,8 @@
           </div>
 
           <div style="padding-top:1rem;border-top:1px solid var(line);display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center">
-            <a class="btn btn-primary" href="upload.html">Run full analysis on your CSVs</a>
+            <a class="btn btn-primary" href="upload.html">Find slow SKUs in my CSVs · Free</a>
+            <a class="btn" href="pricing.html">Plan reorders with Pro · $19/mo</a>
             <a class="btn" href="docs.html#math">See the formulas</a>
           </div>
         </div>
@@ -174,19 +188,19 @@
             <thead><tr><th>Metric</th><th>Formula</th><th>What it means</th></tr></thead>
             <tbody>
               <tr><td>Cash tied</td><td><code>units on hand × unit cost</code></td><td>Money already spent on this SKU — not a loss, but cash you can't use elsewhere.</td></tr>
-              <tr><td>Break-even discount</td><td><code>1 − (unit cost ÷ price)</code></td><td>Maximum % you can mark down before selling below cost. Any discount deeper loses money on every unit.</td></tr>
+              <tr><td>Break-even discount</td><td><code>1 − (cost + fixed fees) ÷ (price × (1 − fee rate))</code></td><td>Before storage and any omitted costs. Check rounded sale prices.</td></tr>
               <tr><td>Velocity</td><td><code>units sold ÷ window days</code></td><td>How fast it sells per day. From your order history (stockcash uses a 90-day window by default).</td></tr>
               <tr><td>Days of cover</td><td><code>units on hand ÷ velocity</code></td><td>How many days until stockout at current velocity. <code>never</code> if velocity is 0.</td></tr>
               <tr><td>Status</td><td><code>out</code> (0) · <code>low</code> ≤30d · <code>healthy</code> 30–120d · <code>slow</code> 120–180d · <code>overstock</code> >180d & selling · <code>dead</code> 0 sales</td><td>Instant triage. Dead = zero sales in window. Overstock = still selling but >180 days of cover.</td></tr>
               <tr><td>Reorder quantity</td><td><code>velocity × (lead time + target cover) − on hand − inbound</code></td><td>Units to order so you cover lead time + target cover days. Negative = no reorder needed.</td></tr>
-              <tr><td>Markdown ladder</td><td>20% → 25% → 30% → bundle → removal</td><td>Stepwise discounts. Each tier shows cash freed if all units sell at that price. Stops at break-even.</td></tr>
+              <tr><td>Markdown ladder</td><td>0%, 20%, 25%, 30%</td><td>Net proceeds deduct selling fees. Margin also deducts landed cost.</td></tr>
               <tr><td>Bundle capacity</td><td><code>min(dead units on hand, partner units sold in window)</code></td><td>How many dead units a best-seller can carry in a bundle deal.</td></tr>
             </tbody>
           </table>
         </div>
 
         <div class="callout" style="margin-top:1.5rem">
-          <strong>Want this for 1,000 SKUs at once?</strong> Upload your inventory + orders CSV at <a href="upload.html">stockcash.bond/upload.html</a>. The MCP server runs the same math on every row, adds saved COGS and a weekly diff, and returns a prioritized action list.
+          <strong>Which SKUs need attention first?</strong> <a href="upload.html">Check your inventory and orders CSVs</a> for slow stock and cash tied. Fee scenarios stay on this page.
         </div>
       </div>
     </section>
@@ -195,8 +209,8 @@
       <div class="wrap narrow">
         <h2 class="mb-2">Common questions</h2>
         <details class="faq"><summary>Why is my break-even discount different from what Amazon shows?</summary><p>Amazon's "cost" often excludes inbound shipping, prep fees, or storage. Put your true landed cost in the Unit Cost field for an accurate number.</p></details>
-        <details class="faq"><summary>What if velocity is 0 (no sales)?</summary><p>Days of cover shows "never". Status = dead. The markdown ladder still runs — it shows how much cash you free at each discount tier, but you need external traffic to actually sell.</p></details>
-        <details class="faq"><summary>Can I use this for FBA storage fee decisions?</summary><p>Add estimated monthly storage cost per unit to your Unit Cost. The calculator will then factor it into break-even and cash tied.</p></details>
+        <details class="faq"><summary>What if sales are zero?</summary><p>There is no projected sell-out date. Discounts are scenarios, not sales forecasts.</p></details>
+        <details class="faq"><summary>Can I use this for FBA storage fee decisions?</summary><p>Enter expected total storage and surcharges for this SKU separately. Check inventory age in Seller Central. Days of cover cannot tell you inventory age.</p></details>
         <details class="faq"><summary>Does this work for Shopify variants?</summary><p>Yes. Treat each variant as a SKU. Use the variant's cost, price, and velocity from your Shopify order export.</p></details>
       </div>
     </section>
@@ -243,16 +257,35 @@
     const unitCost = parseFloat(document.getElementById('unit-cost').value) || 0;
     const price = parseFloat(document.getElementById('price').value) || 0;
     const onHand = parseInt(document.getElementById('on-hand').value) || 0;
-    const velocity = parseFloat(document.getElementById('velocity').value) || 0;
-    const leadTime = parseInt(document.getElementById('lead-time').value) || 30;
-    const targetCover = parseInt(document.getElementById('target-cover').value) || 60;
+    const sold = Number(document.getElementById('velocity').value);
+    const velocity = sold / 30;
+    const leadTime = Number(document.getElementById('lead-time').value || 30);
+    const targetCover = Number(document.getElementById('target-cover').value || 60);
     const inbound = parseInt(document.getElementById('inbound').value) || 0;
 
     // Cash tied
     const cashTied = unitCost * onHand;
 
     // Break-even discount
-    const breakeven = price > 0 ? (1 - unitCost / price) * 100 : 0;
+    const rate = Number(document.getElementById('rate').value) / 100;
+    const fixed = Number(document.getElementById('fixed').value);
+    const storage = Number(document.getElementById('storage').value);
+    const exitInput = document.getElementById('exit').value;
+    const net = p => p * (1 - rate) - fixed;
+    const breakeven = (1 - (unitCost + fixed) / (price * (1 - rate))) * 100;
+    const usd = n => n.toLocaleString('en-US', {style:'currency',currency:'USD'});
+    const moved = Math.min(onHand, sold);
+    let decision = `At the last 30 days’ pace, ${onHand - moved} units would remain after another month without replenishment.`;
+    if (exitInput !== '' && onHand > 0) {
+      const exit = Number(exitInput);
+      const now = onHand * exit;
+      const later = moved * net(price) + (onHand - moved) * exit - storage;
+      const diff = Math.round((later - now) * 100) / 100;
+      decision += ` Exit now: ${usd(now)}. Sell ${moved} at full price, pay ${usd(storage)} storage and exit the rest at the same net rate: ${usd(later)}. `;
+      decision += diff === 0 ? 'Equal net cash.' : `${diff > 0 ? 'Waiting' : 'Exiting now'} yields ${usd(Math.abs(diff))} more in this scenario.`;
+      decision += ' Both exclude the original purchase cost already paid.';
+    } else if (onHand > 0) decision += ' Add net exit value above to compare selling with exiting now.';
+    document.getElementById('decision').textContent = decision;
 
     // Days of cover
     const cover = velocity > 0 ? onHand / velocity : Infinity;
@@ -270,28 +303,27 @@
     const reorderQty = Math.max(0, Math.ceil(velocity * (leadTime + targetCover) - onHand - inbound));
     const capitalNeeded = reorderQty * unitCost;
 
-    // Order by date (lead time days from today)
+    // Assumes inbound units arrive before current stock runs out.
     const orderBy = new Date();
-    orderBy.setDate(orderBy.getDate() + leadTime);
+    if (velocity > 0) orderBy.setDate(orderBy.getDate() + Math.max(0, Math.floor((onHand + inbound) / velocity - leadTime)));
 
     // Markdown ladder
     const tiers = [
+      { label: 'Current', discount: 0 },
       { label: 'Tier 1', discount: 0.20 },
       { label: 'Tier 2', discount: 0.25 },
-      { label: 'Tier 3', discount: 0.30 },
-      { label: 'Bundle', discount: null }, // special
-      { label: 'Removal', discount: null }
+      { label: 'Tier 3', discount: 0.30 }
     ];
 
     // Render
     document.getElementById('result-sku').textContent = sku;
     document.getElementById('r-cash-tied').textContent = '$' + cashTied.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    document.getElementById('r-breakeven').textContent = breakeven.toFixed(1) + '%';
+    document.getElementById('r-breakeven').textContent = price === 0 ? '—' : breakeven < -1e-9 ? 'Below cost' : (Math.floor(breakeven * 10 + 1e-8) / 10).toFixed(1) + '%';
     document.getElementById('r-cover').textContent = isFinite(cover) ? cover.toFixed(1) : 'never';
     document.getElementById('r-status').textContent = status.charAt(0).toUpperCase() + status.slice(1);
     document.getElementById('r-reorder-qty').textContent = reorderQty.toLocaleString();
     document.getElementById('r-capital').textContent = '$' + capitalNeeded.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    document.getElementById('r-order-by').textContent = orderBy.toLocaleDateString();
+    document.getElementById('r-order-by').textContent = velocity > 0 ? orderBy.toLocaleDateString() : '—';
 
     // Ladder rows
     const ladderBody = document.getElementById('ladder-rows');
@@ -299,10 +331,9 @@
 
     tiers.forEach(tier => {
       const row = document.createElement('tr');
-      if (tier.discount !== null) {
-        const salePrice = price * (1 - tier.discount);
-        const margin = salePrice - unitCost;
-        const cashFreed = margin * onHand;
+        const salePrice = Math.round(Math.round(price * 100) * (1 - tier.discount)) / 100;
+        const margin = net(salePrice) - unitCost;
+        const proceeds = net(salePrice) * onHand;
         const discountPct = (tier.discount * 100).toFixed(0) + '%';
         const statusClass = margin >= 0 ? '' : 'style="color:var(--danger)"';
         row.innerHTML = `
@@ -310,25 +341,8 @@
           <td>${discountPct}</td>
           <td>$${salePrice.toFixed(2)}</td>
           <td ${statusClass}>$${margin.toFixed(2)}</td>
-          <td ${statusClass}>$${cashFreed.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          <td>${usd(proceeds)}</td>
         `;
-      } else if (tier.label === 'Bundle') {
-        row.innerHTML = `
-          <td>${tier.label}</td>
-          <td>—</td>
-          <td>—</td>
-          <td>Pairs with best-seller</td>
-          <td>min(dead units, partner velocity)</td>
-        `;
-      } else {
-        row.innerHTML = `
-          <td>${tier.label}</td>
-          <td>—</td>
-          <td>—</td>
-          <td>Amazon removal order</td>
-          <td>~$0.50–$1.00/unit fee</td>
-        `;
-      }
       ladderBody.appendChild(row);
     });
   }
@@ -347,14 +361,14 @@
       var v = q.get(map[id]);
       if (v !== null && v !== '') {
         var el = document.getElementById(id);
-        if (el) { el.value = v; filled = true; }
+        if (el) { el.value = id === 'velocity' ? (Number(v) * 30).toFixed(2) : v; filled = true; }
       }
     });
     var sku = q.get('skus');
     if (sku !== null && document.getElementById('sku').value === '') {
       document.getElementById('sku').value = 'Est. ' + sku + ' SKUs';
     }
-    if (filled) {
+    if (filled && form.checkValidity()) {
       var note = document.getElementById('prefill-note');
       if (note) note.style.display = 'block';
       calculate();
@@ -368,6 +382,7 @@
   form.querySelectorAll('input').forEach(input => {
     input.addEventListener('input', () => {
       clearTimeout(debounceTimer);
+      if (!form.checkValidity()) { results.style.display = 'none'; return; }
       debounceTimer = setTimeout(() => {
         const required = ['unit-cost', 'price', 'on-hand', 'velocity'];
         if (required.every(id => document.getElementById(id).value !== '')) {

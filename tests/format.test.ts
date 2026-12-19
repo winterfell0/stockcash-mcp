@@ -6,6 +6,7 @@ import { parseInventoryCsv, parseOrdersCsv } from '../src/csv.js';
 import { buildDemoDataset } from '../src/demo.js';
 import {
   formatBundles,
+  downsideScenario,
   formatCashSummary,
   formatDeadStock,
   formatFullReport,
@@ -30,6 +31,17 @@ const orders: OrderRow[] = Array.from({ length: 90 }, (_, i) => ({
 }));
 
 const analysis = analyze({ inventory, orders });
+
+test('zero demand keeps cash bounded and cannot infer FBA age from sales', () => {
+  const report = downsideScenario(analysis, 100);
+  assert.doesNotMatch(report, /NaN|Infinity|271-day|net of fees/);
+  assert.match(report, /\$1,050/);
+  assert.match(report, /Reorder capital before budget cap .*\$0[^|]*\|/);
+  for (const sku of analysis.skus) {
+    assert.equal(sku.daysUntilAgedThreshold, null);
+    assert.equal(sku.agedSurchargeMonthly, null);
+  }
+});
 
 test('full report contains every section and real numbers', () => {
   const report = formatFullReport(analysis);

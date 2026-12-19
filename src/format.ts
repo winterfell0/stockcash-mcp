@@ -1,4 +1,5 @@
 import { days, money, moneyPrecise, num, pct } from './money.js';
+import { classifyStatus } from './core.js';
 import type { Analysis, BundleIdea, MarkdownRow, ReorderRow, SkuMetrics } from './types.js';
 
 /* -------------------------------------------------------------------------- */
@@ -540,34 +541,17 @@ export function formatBriefReport(analysis: Analysis): string {
 export function downsideScenario(analysis: Analysis, scenarioPct: number): string {
   const { totals, plan, currency, skus, settings } = analysis;
 
-  // A proper stress test: if velocity drops, days of cover increase
-  // => more SKUs become slow/overstock/dead => more cash trapped
-  // Recovery ceiling drops because harder to sell at markdowns
-  // Reorder capital may change (less velocity = longer cover needed)
-
+  if (!Number.isFinite(scenarioPct) || scenarioPct < 0 || scenarioPct > 100) throw new RangeError('Expected a sales decline of 0–100%');
   const velocityFactor = 1 - scenarioPct / 100;
-  const coverFactor = 1 / velocityFactor; // inverse: slower sales = more days of cover
-
-  // Re-estimate sluggish cash: dead stays same, slow/overstock grow by cover factor
-  const newDeadCash = totals.deadCash;
-  const newSlowCash = Math.round(totals.slowCash * coverFactor);
-  const newOverstockCash = Math.round(totals.overstockCash * coverFactor);
-  const newSluggishCash = newDeadCash + newSlowCash + newOverstockCash;
-
-  // Recovery ceiling drops: at same markdown tiers, slower velocity = less likely to clear
-  // We estimate by applying velocity factor to the recovery
-  const newRecoveryCeiling = Math.round(plan.recoveryCeiling * velocityFactor);
-
-  // Reorder capital: with slower velocity, days of cover increase, so reorder point moves
-  // For simplicity, scale by cover factor (more stock needed to cover longer)
-  const newReorderCapital = Math.round(plan.reorderCapital * coverFactor);
-
-  // Aged-inventory deadline check
-  const agedInSkus = skus.filter((s) => s.daysSinceLastSale !== null && s.daysSinceLastSale >= 270);
-  const agedInLines = agedInSkus.map((s) => {
-    const days = s.daysSinceLastSale!;
-    return `${s.sku}: ${days}d since last sale${days >= 271 ? ' — PAST 271d threshold ($5.45/cu ft)' : ' — approaching 271d threshold'}`;
-  });
+  let newSluggishCash = 0;
+  let newReorderCapital = 0;
+  for (const sku of skus) {
+    const velocity = sku.velocity * velocityFactor;
+    const status = classifyStatus(sku.availableUnits, sku.unitsSold, velocity, settings);
+    if (['dead', 'slow', 'overstock'].includes(status)) newSluggishCash += sku.cashTied;
+    const target = velocity * (sku.leadTimeDays + settings.targetCoverDays);
+    newReorderCapital += Math.ceil(Math.max(0, target - sku.availableUnits)) * sku.unitCost;
+  }
 
   return [
     `## Downside scenario (${scenarioPct}% slower sales)`,
@@ -575,15 +559,11 @@ export function downsideScenario(analysis: Analysis, scenarioPct: number): strin
     `| Metric | Current | If sales slow ${scenarioPct}% |`,
     `| --- | --- | --- |`,
     `| Sluggish cash (dead+slow+overstock) | ${money(totals.sluggishCash, currency)} | ${money(newSluggishCash, currency)} |`,
-    `| Recovery ceiling (net of fees) | ${money(plan.recoveryCeiling, currency)} | ${money(newRecoveryCeiling, currency)} |`,
-    `| Reorder capital | ${money(plan.reorderCapital, currency)} | ${money(newReorderCapital, currency)} |`,
-    `| Net cash plan (recovered − reorder) | ${money(plan.netCashPlan, currency)} | ${money(newRecoveryCeiling - newReorderCapital, currency)} |`,
+    `| Reorder capital before budget cap | ${money(plan.reorderCapitalUncapped, currency)} | ${money(newReorderCapital, currency)} |`,
     ``,
-    agedInLines.length > 0
-      ? `**Aged-inventory deadline watch:**\n${agedInLines.join('\n')}`
-      : `No SKUs approaching the 271-day aged-inventory threshold.`,
+    `Check FBA inventory age and fees in Seller Central. Time since last sale cannot establish inventory age.`,
     ``,
-    `> Stress test only — not a forecast. Assumes markdown tiers and fees unchanged.`,
+    `> Stress test at unchanged stock levels. Sales velocity alone cannot predict markdown proceeds.`,
   ].join('\n');
 }
 

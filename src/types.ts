@@ -114,9 +114,9 @@ export type SkuMetrics = {
   /** (onHand + inbound) / velocity. null means "never sells". */
   availableCoverDays: number | null;
 
-  /** If > 0, days until this SKU hits the 271-day aged-inventory threshold (Amazon long-term storage fee). */
+  /** Unavailable without inventory age buckets and applicable fee rules. */
   daysUntilAgedThreshold: number | null;
-  /** Estimated monthly aged-inventory surcharge at $5.45/cu ft for this SKU (rough cubic feet from units on hand). */
+  /** Unavailable without actual age, dimensions and applicable fee rules. */
   agedSurchargeMonthly: number | null;
 };
 

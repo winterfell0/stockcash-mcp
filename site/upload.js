@@ -79,7 +79,12 @@
     });
     dz.addEventListener("drop", (e) => {
       const file = e.dataTransfer.files[0];
-      if (file) handleFile(input, file, preview);
+      if (file) {
+        const selection = new DataTransfer();
+        selection.items.add(file);
+        input.files = selection.files;
+        handleFile(input, file, preview);
+      }
     });
     dz.addEventListener("click", (e) => {
       if (e.target === dz || e.target === inner || e.target.closest(".dropzone-inner")) {
@@ -87,15 +92,22 @@
       }
     });
     input.addEventListener("change", () => {
-      if (input.files[0]) handleFile(input, input.files[0], preview);
+      handleFile(input, input.files[0], preview);
     });
   }
 
   function handleFile(input, file, preview) {
-    if (!file.name.match(/\.(csv|tsv|txt)$/i)) {
+    if (!file || !file.name.match(/\.(csv|tsv|txt)$/i)) {
+      input.value = '';
+      delete input.dataset.filename;
+      preview.textContent = '';
+      preview.classList.add('hidden');
+      input.closest('.dropzone').classList.remove('has-file');
+      checkReady();
       showError("Please upload a .csv, .tsv, or .txt file");
       return;
     }
+    clearError();
     input.dataset.filename = file.name;
     preview.textContent = file.name;
     preview.classList.remove("hidden");
@@ -106,32 +118,36 @@
   function checkReady() {
     const inv = inventoryFile.dataset.filename;
     const ord = ordersFile.dataset.filename;
-    runBtn.disabled = !(inv && ord);
+    runBtn.disabled = sampleBtn.disabled || !(inv && ord);
   }
 
   function showError(msg) {
     errorMsg.textContent = msg;
     errorMsg.hidden = false;
+    document.getElementById('limit-upgrade').hidden = !/5 (free )?reports|\bpro\b|50 skus/i.test(msg);
   }
 
   function clearError() {
     errorMsg.hidden = true;
+    document.getElementById('limit-upgrade').hidden = true;
     errorMsg.textContent = "";
   }
 
   function setLoading(loading) {
-    runBtn.disabled = loading;
+    runBtn.querySelector('.btn-loading').classList.toggle('hidden', !loading);
     runBtn.querySelector(".btn-text").hidden = loading;
     runBtn.querySelector(".btn-loading").hidden = !loading;
     sampleBtn.disabled = loading;
+    checkReady();
+    reportWrap.querySelectorAll('button').forEach(button => button.disabled = loading);
   }
 
   function renderMarkdown(md) {
     // Simple markdown -> HTML: headings, tables, bold, lists, blockquote, hr
     let html = md
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">");
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
 
     // Headings
     html = html.replace(/^### (.+)$/gm, "<h3>$1</h3>");
@@ -145,7 +161,7 @@
     html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 
     // Blockquotes
-    html = html.replace(/^> (.+)$/gm, "<blockquote>$1</blockquote>");
+    html = html.replace(/^&gt; (.+)$/gm, "<blockquote>$1</blockquote>");
 
     // Lists
     html = html.replace(/^- (.+)$/gm, "<li>$1</li>");
@@ -154,7 +170,7 @@
     // Tables
     const tableRegex = /^\|(.+)\|\n\|([-\s|:]+)\|\n((?:\|.+\|\n?)+)/gm;
     html = html.replace(tableRegex, (match, header, sep, rows) => {
-      const th = header.split("|").slice(1, -1).map((h) => `<th>${h.trim()}</th>`).join("");
+      const th = header.split("|").map((h) => `<th>${h.trim()}</th>`).join("");
       const tr = rows.trim().split("\n").map((r) => {
         const cells = r.split("|").slice(1, -1).map((c) => `<td>${c.trim()}</td>`).join("");
         return `<tr>${cells}</tr>`;
@@ -193,6 +209,22 @@
 
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Report failed");
+    // The gateway can wrap a JSON-RPC response or SSE stream in report.
+    const raw = data.report?.trim();
+    if (!raw) throw new Error('Empty report. Please retry.');
+    if (/^data:/m.test(raw) || raw.startsWith('{')) {
+      const frames = raw.startsWith('{') ? [raw] : raw.split(/\r?\n/).filter(line => /^data:\s*\{/.test(line)).map(line => line.slice(5));
+      const rpc = frames.map(line => JSON.parse(line)).find(frame => frame.result || frame.error);
+      const text = rpc?.result?.content?.filter(part => part.type === 'text').map(part => part.text).join('\n');
+      if (rpc?.error || rpc?.result?.isError || !text) throw new Error(rpc?.error?.message || text || 'Report unavailable. Please retry.');
+      data.report = text;
+    }
+    document.getElementById('pro-offer').hidden = data.plan === 'pro';
+    const coverage = data.report.match(/Free plan analyzes the top (\d+) SKUs by cash tied — showing (\d+) of (\d+)/);
+    const note = document.getElementById('coverage-note');
+    note.hidden = !coverage;
+    note.textContent = coverage ? `Partial report: ${coverage[2]} of ${coverage[3]} SKUs. Totals exclude the remaining SKUs. Pro covers your full catalog.` : '';
+    rerunReorder.textContent = data.plan === 'pro' ? 'Reorder plan' : 'Reorder plan · Pro';
     return data;
   }
 
@@ -245,7 +277,7 @@
       btn.addEventListener("click", async () => {
         const token = btn.dataset.token;
         try {
-          await deleteDatasetApi(token);
+          await deleteDatasetApi(token, apiKeyInput.value.trim() || undefined);
           const list = loadDatasetList().filter((d) => d.token !== token);
           saveDatasetList(list);
           renderDatasetList();
@@ -274,7 +306,7 @@
         if (keyData) {
           apiKeyInput.value = keyData;
           apiKeyInput.type = "password";
-          keyHint.textContent = "Using your account: Pro = unlimited, Free = 5 reports a day.";
+          keyHint.textContent = "Using your account: Pro = 500, Free = 5 reports a day.";
           apiKeyRow.hidden = false;
           signinLink.hidden = true;
         }
@@ -304,11 +336,8 @@
     const apiKey = apiKeyInput.value.trim() || undefined;
 
     try {
+      reportWrap.hidden = true;
       datasetId = await uploadFiles(invFile, ordFile, apiKey);
-      const result = await runReport(datasetId, "cash_summary", "brief", "markdown", apiKey);
-      reportContent.innerHTML = renderMarkdown(result.report);
-      reportWrap.hidden = false;
-      noteResultShown();
 
       // Save to localStorage
       const list = loadDatasetList();
@@ -321,6 +350,12 @@
       if (list.length > 10) list.length = 10;
       saveDatasetList(list);
       renderDatasetList();
+      const result = await runReport(datasetId, 'cash_summary', 'brief', 'markdown', apiKey);
+      reportContent.innerHTML = renderMarkdown(result.report);
+      reportWrap.hidden = false;
+      noteResultShown();
+      track('own_report_success');
+      reportWrap.scrollIntoView({block:'start'});
     } catch (e) {
       showError(e.message);
     } finally {
@@ -332,8 +367,8 @@
   async function loadGoldenFixtures() {
     try {
       const [invRes, ordRes] = await Promise.all([
-        fetch("../examples/golden-inventory.csv"),
-        fetch("../examples/golden-orders.csv")
+        fetch("/examples/golden-inventory.csv"),
+        fetch("/examples/golden-orders.csv")
       ]);
       if (!invRes.ok || !ordRes.ok) throw new Error("Failed to load golden fixtures");
       const invText = await invRes.text();
@@ -405,7 +440,14 @@
 
   rerunFull.addEventListener("click", () => rerun("cash_summary", "full"));
   rerunDead.addEventListener("click", () => rerun("dead_stock_report", "full"));
-  rerunReorder.addEventListener("click", () => rerun("reorder_plan", "full"));
+  rerunReorder.addEventListener('click', () => {
+    if (!document.getElementById('pro-offer').hidden) {
+      window.location.href = 'pricing.html';
+      return;
+    }
+    rerun('reorder_plan', 'full');
+  });
+  document.getElementById('pro-link').addEventListener('click', () => track('report_pro_click'));
 
   deleteDataset.addEventListener("click", async () => {
     if (!datasetId || datasetId === "demo") return;
@@ -437,6 +479,7 @@
   });
 
   // Init
+  setLoading(false);
   checkSession();
   renderDatasetList();
 })();

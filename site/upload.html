@@ -41,6 +41,7 @@
       <p class="lead">Drop your inventory + orders CSV exports. Get cash numbers instantly. No install, no API key, no CLI.</p>
       <p class="small dim">Your two CSVs are stored privately for up to 30 days so you can re-run reports without uploading again. Delete them anytime from this page. <a href="privacy.html#uploaded-files">Privacy details</a>. Not ready to upload? <a href="sample-report.html">Read a full example report first →</a></p>
 
+      <p class="small">Free: 5 reports/day, top 50 SKUs by estimated cash tied. <a href="pricing.html">Pro covers all SKUs and reorder planning · $19/month</a>.</p>
       <form id="upload-form" class="card" style="margin-top:1.5rem">
         <div class="dropzone" data-field="inventory">
           <input type="file" id="inventory-file" accept=".csv,.tsv,.txt" hidden />
@@ -68,7 +69,7 @@
           <div class="dropzone-preview hidden"></div>
         </div>
 
-        <div id="api-key-row" class="hidden" style="margin-top:1rem">
+        <div id="api-key-row" hidden style="margin-top:1rem">
           <label class="small" for="api-key">API key (optional)</label>
           <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
             <input type="password" id="api-key" placeholder="sc_live_…" style="flex:1;min-width:200px" autocomplete="off" />
@@ -85,7 +86,8 @@
           <button type="button" id="sample-btn" class="btn btn-ghost">Load sample data</button>
         </div>
 
-        <p id="error-msg" class="small" style="color:#f87171;min-height:1.2rem;margin-top:0.5rem" hidden></p>
+        <p id="error-msg" role="alert" class="small" style="color:#f87171;min-height:1.2rem;margin-top:0.5rem" hidden></p>
+        <a hidden id="limit-upgrade" href="pricing.html">Need more reports or a reorder plan? See Pro · $19/month</a>
       </form>
 
       <div id="report-wrap" class="card" style="margin-top:1.5rem" hidden>
@@ -98,8 +100,13 @@
             <button type="button" id="delete-dataset" class="btn btn-sm btn-ghost" style="color:#f87171;border-color:#f87171">Delete data</button>
           </div>
         </div>
+        <p id="coverage-note" hidden></p>
         <div id="report-content" class="prose" style="max-height:70vh;overflow:auto"></div>
-        <p class="small dim" style="margin-top:1rem">Want to save this dataset, run unlimited analyses, and get weekly digests? <a href="signup.html">Create a free account</a> (5 reports/day) or <a href="pricing.html">upgrade to Pro</a> ($19/mo, unlimited).</p>
+        <div id="pro-offer" style="margin-top:1rem">
+          <p>Planning your next purchase order? Pro calculates reorder quantities across your catalog. Compare fresh exports with the weekly digest via MCP.</p>
+          <a class="btn btn-primary" id="pro-link" href="pricing.html">See Pro · $19/month</a>
+          <p class="small dim">Free: 5 reports/day. <a href="signup.html">Create a free account</a></p>
+        </div>
       </div>
 
       <div id="saved-datasets" class="card" style="margin-top:1.5rem" hidden>

@@ -331,12 +331,9 @@ export function analyze(input: AnalyzeInput): Analysis {
         ? null
         : Math.max(0, Math.floor((referenceDay - lastSaleEpoch) / MS_PER_DAY));
 
-    // Aged-inventory deadline math (Amazon: 271 days = $5.45/cu ft surcharge)
-    // Rough cubic feet estimate: assume 1 unit ≈ 0.05 cu ft for small items, scale by onHand
-    const cuFtPerUnit = 0.05; // configurable via settings later if needed
-    const estCuFt = row.onHand * cuFtPerUnit;
-    const daysUntilAgedThreshold = daysSinceLastSale === null ? null : Math.max(0, 271 - daysSinceLastSale);
-    const agedSurchargeMonthly = daysSinceLastSale === null ? null : (daysSinceLastSale >= 271 ? round2(estCuFt * 5.45) : null);
+    // Sale dates cannot establish inventory receipt dates or dimensions.
+    const daysUntilAgedThreshold = null;
+    const agedSurchargeMonthly = null;
 
     const status = classifyStatus(availableUnits, unitsSold, velocity, settings);
     const trend = classifyTrend({

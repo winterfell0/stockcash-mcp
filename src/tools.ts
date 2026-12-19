@@ -559,7 +559,7 @@ export function registerTools(server: McpServer): void {
     {
       title: 'Dead stock report',
       description:
-        'Focus on dead and slow inventory from inventory.csv + orders.csv: how much cash is trapped, days of cover, break-even discount, and the markdown ladder with cash recovered per step (20% → 25% → 30% → bundle → removal). Includes aged-inventory deadline math (Amazon 271-day threshold = $5.45/cu ft). Use when the seller asks "what is not selling", "how much dead stock do I have", or "how deep should I discount". Set detail:"brief" for 12-line summary. Optional: scenarioPct (e.g. 30) for downside stress test.',
+        'Identify dead and slow stock, cash tied, days of cover, break-even discount and markdown proceeds if all units sell. Inventory age and storage surcharges require separate Seller Central data. Optional: scenarioPct (0–100) tests slower sales against current stock.',
       inputSchema: dataShape,
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -594,7 +594,7 @@ export function registerTools(server: McpServer): void {
     {
       title: 'Weekly digest',
       description:
-        'One page, Monday-morning format: what changed since the last run, the three moves that matter this week, the cash picture, and which SKUs will stock out. Each run saves a snapshot server-side (per account) so the next run has something to compare against. Use it weekly with the same datasetId (or the same CSVs). Optional store label defaults to "default"; set saveSnapshot:false for a dry-run digest.',
+        'Compare changes since the last run, cash exposure and stockout risk. Each run saves a snapshot per account and store. Supply fresh exports or a new datasetId each week and keep the same store label (default: "default"). Set saveSnapshot:false for a dry run.',
       inputSchema: dataShape,
       annotations: { readOnlyHint: false, openWorldHint: false },
     },
