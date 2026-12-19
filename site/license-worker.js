@@ -299,7 +299,7 @@ async function upsertProfile(env, { userId, email, plan, periodEnd, customerId }
     body: JSON.stringify([
       {
         id: userId,
-        email: email || null,
+        ...(email ? { email } : {}),
         plan,
         credits_total: creditsTotal,
         credits_used: 0,
@@ -315,7 +315,7 @@ async function upsertProfile(env, { userId, email, plan, periodEnd, customerId }
     console.error(
       `[license-worker] upsertProfile FAILED: ${resp.status} ${detail} (user=${userId})`,
     );
-    return false;
+    throw new Error('Billing profile sync failed; retry webhook');
   }
   return true;
 }
@@ -549,7 +549,7 @@ export default {
 
     // Subscription ended: issue nothing. The current key expires on its own.
     if (type === "customer.subscription.deleted") {
-      const userId = await env.LICENSES.get(`sub_user:${object.id || ""}`);
+      const userId = object.metadata?.user_id || await env.LICENSES.get(`sub_user:${object.id || ""}`);
       if (userId) {
         await upsertProfile(env, {
           userId,
@@ -571,14 +571,21 @@ export default {
       const email = (object.customer_details?.email || object.customer_email || "").toLowerCase();
       if (userId && sub) {
         await env.LICENSES.put(`sub_user:${sub}`, userId);
+        // A completed Checkout can still be waiting for asynchronous payment.
+        // Preserve the mapping for invoice.paid, without activating early.
+        if (!['paid', 'no_payment_required'].includes(object.payment_status)) {
+          await markDone();
+          return json({ ok: true, action: 'awaiting_payment' });
+        }
+        const existingRaw = await env.LICENSES.get(`lic:${sub}`);
+        const existingPeriod = existingRaw ? JSON.parse(existingRaw).periodEnd : null;
         await upsertProfile(env, {
           userId,
           email,
           plan: "pro",
-          periodEnd: new Date(Date.now() + 31 * DAY).toISOString(),
+          periodEnd: existingPeriod || new Date(Date.now() + 31 * DAY).toISOString(),
           customerId: object.customer || null,
         });
-        const existingRaw = await env.LICENSES.get(`lic:${sub}`);
         if (!existingRaw && email) {
           await issue(env, {
             sub,
@@ -596,6 +603,7 @@ export default {
     if (type === "invoice.paid") {
       const sub = invoiceSubscription(object);
       if (!sub) return json({ ok: true, action: "ignored_invoice" });
+      const invoiceUser = object.parent?.subscription_details?.metadata?.user_id || object.subscription_details?.metadata?.user_id;
 
       const priceIds = invoicePriceIds(object);
       const allowed = planPriceIds(env);
@@ -620,7 +628,7 @@ export default {
         console.log(
           `[license-worker] invoice.paid: key for ${sub} already covers periodEnd ${existing.periodEnd} — skip re-issue (no duplicate email)`,
         );
-        const userId = await env.LICENSES.get(`sub_user:${sub}`);
+        const userId = invoiceUser || await env.LICENSES.get(`sub_user:${sub}`);
         await upsertProfile(env, {
           userId,
           email,
@@ -660,7 +668,7 @@ export default {
         customerId: object.customer || null,
       });
 
-      const userId = await env.LICENSES.get(`sub_user:${sub}`);
+      const userId = invoiceUser || await env.LICENSES.get(`sub_user:${sub}`);
       await upsertProfile(env, {
         userId,
         email,

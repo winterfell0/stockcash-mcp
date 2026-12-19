@@ -101,7 +101,7 @@ function proRuns(userId) {
 const proRunsMap = new Map();
 
 const PLAN_LIMITS = {
-  free: { features: "reports,json", maxSkus: "unlimited", maxStores: "1" },
+  free: { features: "reports,json", maxSkus: "50", maxStores: "1" },
   pro: {
     features: "reports,reorder,digest,json",
     maxSkus: "unlimited",
@@ -455,7 +455,7 @@ export default {
       const uploaderIp = request.headers.get("cf-connecting-ip") || "unknown";
       const uploadAllow = await consumeDaily(env, `upip:${uploaderIp}:${dayKeyNow()}`, GUEST_UPLOAD_DAILY);
       if (!uploadAllow.ok) {
-        return json({ error: "Upload limit reached (10 files/day). Come back tomorrow or email us the files." }, 429, env);
+        return json({ error: "Upload limit reached (10 CSV pairs per IP per day). Try again after midnight Bangkok time." }, 429, env);
       }
 
       const token = randomToken("ds_");
@@ -555,7 +555,7 @@ export default {
           return json(
             {
               error:
-                "You have used all 5 free reports today. Pro ($19/month) is unlimited, or come back after midnight (Bangkok time).",
+                "You have used all 5 free reports today. Pro ($19/month) includes 500 per day, or come back after midnight (Bangkok time).",
             },
             402,
             env,
@@ -626,21 +626,21 @@ export default {
         return json({ error: "datasetId is required" }, 400, env);
       }
 
-      // For authenticated users, verify ownership
+      // Match the owner in the delete itself. Guest uploads remain removable
+      // with their dataset token even if the uploader signs in later.
+      let scope = 'owner_email=is.null';
       if (apiKey) {
         const account = await resolveKey(env, apiKey);
-        if (account) {
-          const check = await supabase(env, `datasets?token=eq.${datasetId}&owner_email=eq.${account.email}&select=id`);
-          if (!check.ok || !check.body?.length) {
-            return json({ error: "Dataset not found or not yours" }, 404, env);
-          }
-        }
+        if (!account?.email) return json({ error: 'Sign in again or check your API key.' }, 401, env);
+        scope = `or=(owner_email.is.null,owner_email.eq.${encodeURIComponent(JSON.stringify(account.email))})`;
       }
-
-      const result = await supabase(env, `datasets?token=eq.${datasetId}`, { method: "DELETE" });
+      const result = await supabase(env, `datasets?token=eq.${encodeURIComponent(datasetId)}&${scope}&select=id`, {
+        method: 'DELETE', headers: { prefer: 'return=representation' },
+      });
       if (!result.ok) {
         return json({ error: "Failed to delete dataset" }, 500, env);
       }
+      if (!result.body?.length) return json({ error: 'Dataset unavailable. For account uploads, sign in with the original account.' }, 404, env);
 
       return json({ ok: true }, 200, env);
     }
@@ -729,7 +729,7 @@ export default {
           rpcError(
             body?.id,
             -32002,
-            `You have used all ${FREE_DAILY} free reports for today. Upgrade to Pro ($19/month, unlimited) in your dashboard, or come back after midnight (Bangkok time). This attempt cost you nothing.`,
+            `You have used all ${FREE_DAILY} free reports for today. Upgrade to Pro ($19/month, 500 daily) in your dashboard, or come back after midnight (Bangkok time). This attempt cost you nothing.`,
           ),
           402,
           env,

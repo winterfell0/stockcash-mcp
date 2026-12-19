@@ -73,6 +73,9 @@
     setValue("[data-snippet-json]", json);
   }
 
+  const upgrade = document.querySelector('[data-upgrade]');
+  const interval = document.querySelector('[data-interval]');
+  let pending = new URLSearchParams(location.search).get('paid') === '1';
   async function load() {
     supabase = await A.client();
     const { data } = await supabase.auth.getSession();
@@ -84,27 +87,32 @@
 
     setText("[data-email]", session.user.email || "Account");
 
-    // Returning from Stripe Checkout: confirm the purchase and count it once.
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("paid") === "1") {
-      toast("Payment received. Pro is activating now; refresh in a minute if it still shows Free.");
-      if (typeof window.plausible === "function") window.plausible("pro_activated");
-      window.history.replaceState({}, "", window.location.pathname);
-    }
-
-    const profileResult = await supabase
+    if (pending) toast('Checking your plan with Stockcash…');
+    const getProfile = () => supabase
       .from("profiles")
-      .select("plan, credits_total, credits_used, period_end, stripe_customer_id")
+      .select("plan, period_end, stripe_customer_id")
       .eq("id", session.user.id)
       .maybeSingle();
-
-    profile = profileResult.data || {
-      plan: "free",
-      credits_total: 5,
-      credits_used: 0,
-      period_end: null,
-      stripe_customer_id: null,
-    };
+    for (let attempt = 0; ; attempt++) {
+      const result = await getProfile();
+      if (result.error || !result.data) throw new Error('Could not verify your plan. Reload before attempting checkout.');
+      profile = result.data;
+      if (!pending || profile.plan === 'pro' || attempt === 5) break;
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+    const isPro = profile.plan === 'pro';
+    if (pending && isPro) {
+      pending = false;
+      window.history.replaceState({}, '', window.location.pathname);
+      toast('Pro is active. You can now run your reorder plan.');
+      window.plausible?.('pro_activated');
+    } else if (pending) {
+      toast('Pro is not confirmed yet. Refresh in a minute. If charged, do not pay again; contact hello@stockcash.bond.', true);
+    }
+    upgrade.disabled = interval.disabled = isPro || pending;
+    if (isPro) { upgrade.style.display = 'none'; interval.style.display = 'none'; }
+    setText('[data-plan-name]', isPro ? 'Pro' : 'Free');
+    setText('[data-credit-text]', isPro ? '500 hosted reports per day' : '5 reports per day · resets at midnight Bangkok time');
 
     const keyResult = await supabase.rpc("ensure_api_key");
     apiKey = keyResult.data || "";
@@ -134,24 +142,11 @@
         : "Pro purchases include a local key, emailed and mirrored here.";
     }
 
-    const isPro = profile.plan === "pro";
-    const total = isPro ? null : 5;
-    const used = profile.credits_used || 0;
-    const left = isPro ? null : Math.max(0, total - used);
-    const pct = isPro ? 100 : total > 0 ? Math.round((left / total) * 100) : 0;
-
-    setText("[data-plan-name]", isPro ? "Pro — $19 / month" : "Free");
     const badge = document.querySelector("[data-plan-badge]");
     if (badge) {
       badge.textContent = profile.plan === "pro" ? "PRO" : "FREE";
       badge.className = profile.plan === "pro" ? "badge ok" : "badge free";
     }
-    setText(
-      "[data-credit-text]",
-      isPro ? "Unlimited analyses" : `${left} of ${total} analyses left this month`,
-    );
-    const bar = document.querySelector("[data-credit-bar]");
-    if (bar) bar.style.width = Math.max(4, pct) + "%";
     setText(
       "[data-period]",
       profile.period_end ? `Period ends ${new Date(profile.period_end).toISOString().slice(0, 10)}` : "—",
@@ -193,14 +188,17 @@
   });
 
   document.querySelector("[data-upgrade]")?.addEventListener("click", async () => {
+    if (!session || !profile || profile.plan !== 'free' || pending || upgrade.disabled) return;
+    upgrade.disabled = interval.disabled = true;
     try {
       const url = await callWorker("/checkout", {
-        interval: "month",
+        interval: interval.value,
         user_id: session?.user?.id,
         email: session?.user?.email,
       });
       window.location.href = url;
     } catch (error) {
+      upgrade.disabled = interval.disabled = false;
       toast(error.message, true);
     }
   });

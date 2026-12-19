@@ -48,10 +48,12 @@
         </div>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
           <a class="btn btn-sm" href="pricing.html">Plans</a>
-          <button class="btn btn-sm btn-primary" data-upgrade>Upgrade</button>
+          <select data-interval aria-label="Pro billing interval" disabled><option value="month">$19 / month</option><option value="year">$190 / year</option></select>
+          <button class="btn btn-sm btn-primary" disabled data-upgrade>Upgrade to Pro</button>
         </div>
       </div>
 
+      <p class="small mt-3" role="status" data-message hidden></p>
       <div class="grid grid-2">
         <div class="cell" style="border:1px solid var(--line);border-radius:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem">
@@ -59,7 +61,6 @@
             <span class="badge free" data-plan-badge>FREE</span>
           </div>
           <h3 class="mt-1" style="font-size:1.2rem" data-plan-name>Free</h3>
-          <div class="meter"><i data-credit-bar style="width:100%"></i></div>
           <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap" class="small">
             <span data-credit-text>— analyses left</span>
             <span class="dim" data-period>—</span>
@@ -143,7 +144,6 @@
         </div>
       </div>
 
-      <p class="small mt-3" data-message hidden></p>
       <p class="small dim mt-3"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refunds.html">Refunds</a> · <a href="docs.html#quickstart">Setup guide</a></p>
     </div>
   </main>

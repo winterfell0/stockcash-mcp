@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pricing — stockcash</title>
-  <meta name="description" content="One plan: Pro at $19/month with unlimited analyses, SKUs and stores, the reorder plan and the weekly digest. Free tier: 5 full reports a day." />
+  <meta name="description" content="Pro at $19/month includes 500 hosted reports per day, reorder planning and weekly digest via MCP. Free: 5 reports a day, top 50 SKUs." />
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
@@ -60,14 +60,14 @@
               <span data-period data-monthly="/ month" data-annual="/ year">/ month</span>
             </div>
             <div class="price-note" data-plan-note>One price. No seat fees, no usage meters.</div>
-            <p class="small mt-3">Unlimited analyses, unlimited SKUs, unlimited stores. All four tools: cash summary, dead stock, reorder plan and weekly digest. Cancel anytime.</p>
+            <p class="small mt-3">500 hosted reports per day, unlimited SKUs and stores. Cash summary, dead stock, reorder plan and weekly digest via MCP. Cancel anytime.</p>
             <a class="btn btn-primary btn-block mt-2" href="signup.html">Get Pro</a>
-            <p class="small dim mt-2">Create your account, then pay with Stripe. Your license key arrives by email.</p>
+            <p class="small dim mt-2">Choose $19 monthly or $190 annually on the <a href="dashboard.html">dashboard</a>, then pay with Stripe. Your license key arrives by email.</p>
           </div>
           <div class="plan-side">
             <h3>What Pro includes</h3>
             <ul class="feature-list">
-              <li class="on">Unlimited analyses</li>
+              <li class="on">500 hosted reports per day</li>
               <li class="on">Unlimited SKUs</li>
               <li class="on">Unlimited stores</li>
               <li class="on">cash_summary — one-screen cash picture</li>
@@ -79,7 +79,7 @@
           </div>
         </div>
         <p class="small dim mt-3">Prices in USD. Checkout and tax are handled by Stripe. Cancel anytime; the current period stays active.</p>
-        <p class="small dim mt-2">Not ready to subscribe? <a href="index.html#free-report" style="color:var(--accent)">Send your two CSVs and get one report free</a> — no card, no signup, no call.</p>
+        <p class="small dim mt-2"><a href="upload.html" style="color:var(--accent)">Try your two CSVs free</a> — top 50 SKUs, no card or signup.</p>
       </div>
     </section>
 
@@ -91,7 +91,7 @@
           <table>
             <thead><tr><th>Capability</th><th>Free</th><th>Pro</th></tr></thead>
             <tbody>
-              <tr><td>Reports per day</td><td>5</td><td>Unlimited</td></tr>
+              <tr><td>Hosted reports per day</td><td>5</td><td>500</td></tr>
               <tr><td>SKUs per analysis</td><td>50</td><td>Unlimited</td></tr>
               <tr><td>Stores</td><td>1</td><td>Unlimited</td></tr>
               <tr><td>cash_summary</td><td>✓</td><td>✓</td></tr>
@@ -110,23 +110,22 @@
       <div class="wrap">
         <div class="eyebrow">Analyses</div>
         <h2 class="mb-2">One analysis per question answered.</h2>
-        <p class="lead mb-3">A file that fails to parse costs you nothing. Pro is unlimited, so there is nothing to count.</p>
+        <p class="lead mb-3">Web uploads have a separate limit: 10 CSV pairs per IP per day, up to 5 MB per request. Run several reports on the same upload.</p>
         <div class="grid grid-2">
           <div class="table-wrap">
             <table>
               <thead><tr><th>What you do</th><th>Free</th><th>Pro</th></tr></thead>
               <tbody>
-                <tr><td>One-screen cash picture (<code>cash_summary</code>)</td><td>5 / day</td><td>Unlimited</td></tr>
-                <tr><td>Ask how much cash is stuck, what to discount, when to reorder</td><td>1 analysis</td><td>Unlimited</td></tr>
-                <tr><td>Reorder plan and weekly digest across stores</td><td>—</td><td>Unlimited</td></tr>
+                <tr><td>Cash summary</td><td>1 analysis</td><td>1 analysis</td></tr>
+                <tr><td>Dead stock and markdowns</td><td>1 analysis</td><td>1 analysis</td></tr>
+                <tr><td>Reorder plan or weekly digest (digest via MCP)</td><td>—</td><td>1 analysis</td></tr>
               </tbody>
             </table>
           </div>
           <div class="cell" style="border:1px solid var(--line);border-radius:12px">
-            <h3 class="mb-2">Why unlimited</h3>
-            <p class="small mb-2">Counting calls punishes you for asking one more question — and the next question is usually the one that finds the money.</p>
-            <p class="small mb-2">So Pro is one flat $19, no meters, no top-ups, no expiry.</p>
-            <p class="small mb-0">One SKU marked down correctly usually pays for a year.</p>
+            <h3 class="mb-2">Flat-rate billing</h3>
+            <p class="small mb-2">Daily allowances reset at midnight Bangkok time. Pro costs $19 per month or $190 per year, with no per-report charges.</p>
+            <p class="small mb-0">Use Pro when you need the full catalog or a reorder plan for your next purchase order.</p>
           </div>
         </div>
       </div>
@@ -136,7 +135,7 @@
       <div class="wrap narrow">
         <div class="eyebrow">Billing</div>
         <h2 class="mb-3">Before you pay.</h2>
-        <details class="faq" open><summary>What happens after I pay?</summary><p>Stripe confirms the payment and calls our webhook. You get an email with your Pro key and your API key, plus three steps to the first analysis. Pro is unlimited from that moment; the dashboard shows the same key any time.</p></details>
+        <details class="faq" open><summary>What happens after I pay?</summary><p>After payment confirmation, check the dashboard for Pro status and your hosted API key. Your separate local license is delivered by email.</p></details>
         <details class="faq"><summary>What if I cancel?</summary><p>Pro stays active until the end of the period you paid for, then drops to Free: 5 full reports a day, top 50 SKUs by cash tied, one store. Nothing is deleted.</p></details>
         <details class="faq"><summary>Can I use one license on two machines?</summary><p>Yes, for the same person. The license is a signed key, not a device lock. Teams should buy a license per person.</p></details>
         <details class="faq"><summary>Refunds?</summary><p>14 days, no questions, if the tool did not produce a usable report on your exports. Reply to the receipt.</p></details>
