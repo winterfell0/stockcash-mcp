@@ -46,6 +46,7 @@ export type LicensePayload = {
 export type Feature =
   | 'reports'
   | 'trend'
+  | 'reorder'
   | 'snapshot'
   | 'digest'
   | 'portfolio'
@@ -83,7 +84,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     monthlyAnalyses: null,
     maxSkus: null,
     maxStores: null,
-    features: ['reports', 'trend', 'snapshot', 'digest', 'portfolio', 'json'],
+    features: ['reports', 'trend', 'reorder', 'snapshot', 'digest', 'portfolio', 'json'],
   },
 };
 
@@ -107,6 +108,7 @@ export function analysisCost(tool: string): number {
 
 export const TOOL_FEATURES: Record<string, Feature> = {
   trend_report: 'trend',
+  reorder_plan: 'reorder',
   snapshot: 'snapshot',
   weekly_digest: 'digest',
   portfolio_digest: 'portfolio',

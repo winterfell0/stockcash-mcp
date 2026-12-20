@@ -509,7 +509,7 @@ function assumptionsBlock(analysis: Analysis): string {
 /* -------------------------------------------------------------------------- */
 
 export function formatBriefReport(analysis: Analysis): string {
-  const { totals, plan, currency, markdownPlan, reorderPlan, settings } = analysis;
+  const { totals, plan, currency, markdownPlan, reorderPlan, settings, dataQuality } = analysis;
 
   const topDead = markdownPlan[0];
   const urgentReorders = reorderPlan.filter(
@@ -528,7 +528,7 @@ export function formatBriefReport(analysis: Analysis): string {
     urgentReorders.length > 0 ? `⚠️ ${urgentReorders.length} urgent reorder(s) — stockout risk today` : `No urgent stockouts.`,
     `Net cash plan (in − out): **${money(plan.netCashPlan, currency)}**`,
     ``,
-    `> Run with \`detail:"full"\` for the markdown ladder, bundle ideas, reorder table, provenance, and data quality.`,
+    `> ${dataQuality.issues.length > 0 ? `⚠️ ${dataQuality.issues.length} parsing note(s) — ` : ''}Run with \`detail:"full"\` for the markdown ladder, bundle ideas, reorder table, provenance, and data quality.`,
   ];
 
   return lines.join('\n');
@@ -624,10 +624,14 @@ export function formatDeadStock(analysis: Analysis): string {
     ``,
     actionsBlock(analysis),
     ``,
+    qualitySection(analysis),
+    ``,
     provenanceBlock(analysis),
     ``,
     assumptionsBlock(analysis),
-  ].join('\n\n');
+  ]
+    .filter((part) => part.trim().length > 0)
+    .join('\n\n');
 }
 
 export function formatReorderPlan(analysis: Analysis): string {
@@ -636,7 +640,15 @@ export function formatReorderPlan(analysis: Analysis): string {
       ? `_Stockout dates assume today's sell-through holds. Reorder point = velocity × (lead time + ${analysis.settings.safetyDays} days of safety stock)._`
       : '';
 
-  return [header(analysis), recoveryReceipt(analysis), reorderSection(analysis), note, provenanceBlock(analysis), assumptionsBlock(analysis)]
+  return [
+    header(analysis),
+    recoveryReceipt(analysis),
+    reorderSection(analysis),
+    note,
+    qualitySection(analysis),
+    provenanceBlock(analysis),
+    assumptionsBlock(analysis),
+  ]
     .filter((part) => part.trim().length > 0)
     .join('\n\n');
 }
@@ -683,7 +695,17 @@ export function formatCashSummary(analysis: Analysis): string {
     `> "Cash in" is revenue received, not profit. Cost already spent is shown as cash tied; profit versus cost is in the markdown table. Recovery is the ceiling if every unit clears, so treat it as a target, not a forecast.`,
   ];
 
-  return [header(analysis), recoveryReceipt(analysis), ...lines, '', provenanceBlock(analysis), '', assumptionsBlock(analysis)].join('\n');
+  const quality = qualitySection(analysis);
+  return [
+    header(analysis),
+    recoveryReceipt(analysis),
+    ...(quality ? [quality] : []),
+    ...lines,
+    '',
+    provenanceBlock(analysis),
+    '',
+    assumptionsBlock(analysis),
+  ].join('\n');
 }
 
 export function formatPortfolioDigest(analysis: Analysis): string {

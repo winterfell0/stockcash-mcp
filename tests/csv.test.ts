@@ -306,3 +306,93 @@ test('parseInventoryCsv recognises item_cost alias', () => {
   assert.equal(report.rows.length, 1);
   assert.equal(report.rows[0].unitCost, 8);
 });
+
+test('parseNumber handles European thousands, scientific notation and trailing minus', () => {
+  assert.equal(parseNumber('1.234.567'), 1234567);
+  assert.equal(parseNumber('-1.234.567,89'), -1234567.89);
+  assert.equal(parseNumber('1e3'), 1000);
+  assert.equal(parseNumber('1.2E+3'), 1200);
+  assert.equal(parseNumber('12.50-'), -12.5);
+  assert.equal(parseNumber('1.234'), 1.234);
+});
+
+test('parseCsv warns about rows that do not match the header width', () => {
+  const { rows, issues } = parseCsv('sku,title,quantity\nA,Mug,10\nB,Bowl\nC,Plate,5,extra\n');
+  assert.equal(rows.length, 3);
+  const message = issues.map((i) => i.message).join(' | ');
+  assert.match(message, /2 row\(s\) do not match the header width/);
+  assert.match(message, /row 2 has 2 of 3/);
+  assert.match(message, /row 3 has 4 of 3/);
+});
+
+test('duplicate SKUs with conflicting cost or price are flagged and use the first row values', () => {
+  const report = parseInventoryCsv(
+    'sku,on_hand,unit_cost,price\nA,10,5,20\nA,5,7,25\nB,4,2,8\n',
+  );
+  const a = report.rows.find((r) => r.sku === 'A');
+  assert.equal(a?.onHand, 15);
+  assert.equal(a?.unitCost, 5);
+  assert.equal(a?.price, 20);
+  assert.ok(report.issues.some((i) => /different unit cost or price/.test(i.message)));
+});
+
+test('negative inventory numbers are clamped with a visible warning', () => {
+  const report = parseInventoryCsv('sku,on_hand,unit_cost,price\nA,-4,5,-20\n');
+  assert.equal(report.rows[0]?.onHand, 0);
+  assert.equal(report.rows[0]?.price, 0);
+  const messages = report.issues.map((i) => i.message).join(' | ');
+  assert.match(messages, /negative quantity/);
+  assert.match(messages, /negative price/);
+});
+
+test('Shopify inventory export headers map to cash fields', () => {
+  const csv =
+    'Handle,Title,Variant SKU,Variant Price,Variant Inventory Qty,Cost per item\n' +
+    'mug,Mechanical Mug,MUG-1,24.00,12,7.50\n';
+  const report = parseInventoryCsv(csv);
+  for (const field of ['sku', 'onHand', 'unitCost', 'price']) assert.equal(report.missing.includes(field), false);
+  assert.equal(report.rows[0]?.sku, 'MUG-1');
+  assert.equal(report.rows[0]?.onHand, 12);
+  assert.equal(report.rows[0]?.unitCost, 7.5);
+  assert.equal(report.rows[0]?.price, 24);
+});
+
+test('Amazon FBA inventory report headers (Your Price, afn quantities) map to cash fields', () => {
+  const csv =
+    'sku\tproduct-name\tafn-fulfillable-quantity\tafn-inbound-working\tafn-inbound-shipped\tyour-price\tunit-cost\n' +
+    'FT-1\tDumbbell\t40\t10\t5\t$89.00\t32.50\n';
+  const report = parseInventoryCsv(csv);
+  for (const field of ['sku', 'onHand', 'inbound', 'unitCost', 'price']) assert.equal(report.missing.includes(field), false);
+  assert.equal(report.rows[0]?.onHand, 40);
+  assert.equal(report.rows[0]?.price, 89);
+  assert.equal(report.rows[0]?.unitCost, 32.5);
+});
+
+test('Shopify line-item orders export imports and derives revenue from lineitem price', () => {
+  const csv =
+    'Name,Created at,Lineitem sku,Lineitem quantity,Lineitem price\n' +
+    '#1001,2026-12-01 10:00:00 +0700,MUG-1,2,19.99\n' +
+    '#1002,2026-12-02 09:00:00 +0700,MUG-1,1,19.99\n';
+  const report = parseOrdersCsv(csv);
+  assert.equal(report.rows.length, 2);
+  assert.equal(report.rows[0]?.orderId, '#1001');
+  assert.equal(report.rows[0]?.sku, 'MUG-1');
+  assert.equal(report.rows[0]?.units, 2);
+  assert.equal(report.rows[0]?.revenue, 39.98);
+});
+
+test('Amazon order report headers map and item-price is multiplied by quantity', () => {
+  const csv =
+    'order-id\torder-purchase-date\tsku\tquantity\titem-price\n' +
+    '111-222\t2026-12-01T08:15:00Z\tFT-1\t3\t12.50\n';
+  const report = parseOrdersCsv(csv);
+  assert.equal(report.rows.length, 1);
+  assert.equal(report.rows[0]?.orderId, '111-222');
+  assert.equal(report.rows[0]?.units, 3);
+  assert.equal(report.rows[0]?.revenue, 37.5);
+});
+
+test('an explicit revenue column wins over unit price', () => {
+  const report = parseOrdersCsv('date,sku,quantity,unit_price,revenue\n2026-12-01,A,2,10,17.50\n');
+  assert.equal(report.rows[0]?.revenue, 17.5);
+});

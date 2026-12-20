@@ -7,6 +7,7 @@ import { buildDemoDataset } from '../src/demo.js';
 import {
   formatBundles,
   downsideScenario,
+  formatBriefReport,
   formatCashSummary,
   formatDeadStock,
   formatFullReport,
@@ -160,4 +161,25 @@ test('demo CSVs reparse into the same dataset', () => {
   for (const required of ['sku', 'units', 'date']) {
     assert.ok(!ordersParse.missing.includes(required), `demo orders missing ${required}`);
   }
+});
+
+test('full tool reports surface parsing issues so bad exports are not silent', () => {
+  const inv = parseInventoryCsv(
+    'sku,title,on_hand,inbound,unit_cost,price\nA,Mug,10,0,5,20\nA,Mug,5,0,7,25\nB,Lid,-2,0,,15\n',
+  );
+  const ords = parseOrdersCsv('date,sku,quantity,revenue\n2026-11-01,A,2,40\n2026-11-02,A,-1,-20\n');
+  const withIssues = analyze({
+    inventory: inv.rows,
+    orders: ords.rows,
+    issues: [...inv.issues, ...ords.issues],
+  });
+  assert.ok(withIssues.dataQuality.issues.length > 0);
+  for (const render of [formatCashSummary, formatDeadStock, formatReorderPlan]) {
+    const text = render(withIssues);
+    assert.match(text, /## Data quality/);
+    assert.match(text, /Parsing notes/);
+  }
+  const brief = formatBriefReport(withIssues);
+  assert.match(brief, /⚠️ \d+ parsing note\(s\)/);
+  assert.ok(brief.split('\n').length <= 12, `brief contract exceeded: ${brief.split('\n').length} lines`);
 });

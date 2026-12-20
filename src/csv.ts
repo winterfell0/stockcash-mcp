@@ -172,8 +172,28 @@ export function parseCsv(text: string, forcedDelimiter?: CsvDelimiter): ParsedCs
   if (field !== '' || row.length > 0) pushRow();
 
   const headers = (rows.shift() ?? []).map((h) => h.trim());
+  while (headers.length > 0 && headers[headers.length - 1] === '') headers.pop();
   if (headers.length === 0) {
     issues.push({ at: 'header', message: 'No header row found' });
+  }
+  if (headers.length > 0) {
+    const ragged: string[] = [];
+    let raggedCount = 0;
+    rows.forEach((row, i) => {
+      if (row.length < headers.length) {
+        raggedCount += 1;
+        if (ragged.length < 5) ragged.push(`row ${i + 1} has ${row.length} of ${headers.length}`);
+      } else if (row.length > headers.length && !row.slice(headers.length).every((v) => v.trim() === '')) {
+        raggedCount += 1;
+        if (ragged.length < 5) ragged.push(`row ${i + 1} has ${row.length} of ${headers.length}`);
+      }
+    });
+    if (raggedCount > 0) {
+      issues.push({
+        at: 'data',
+        message: `${raggedCount} row(s) do not match the header width (${ragged.join('; ')}${raggedCount > ragged.length ? '; …' : ''}). Missing fields are treated as blank — check for truncated or mis-delimited rows.`,
+      });
+    }
   }
   const seen = new Map<string, number>();
   headers.forEach((h, i) => {
@@ -252,6 +272,8 @@ export const INVENTORY_ALIASES = {
     'current_stock',
     'afn_fulfillable_quantity',
     'fulfillable_quantity',
+    'variant_inventory_qty',
+    'afn_available_quantity',
     'total_quantity',
     'total_inventory',
     'units_on_hand',
@@ -308,6 +330,10 @@ export const INVENTORY_ALIASES = {
     'standard_price',
     'msrp',
     'price_usd',
+    'your_price',
+    'your_price_usd',
+    'variant_price',
+    'listing_price',
   ],
   category: [
     'category',
@@ -340,6 +366,7 @@ export const ORDER_ALIASES = {
     'transaction_date',
     'created_at',
     'order_datetime',
+    'order_purchase_date',
     'day',
     'time',
   ],
@@ -357,6 +384,7 @@ export const ORDER_ALIASES = {
     'fnsku',
     'product_id',
     'item_id',
+    'lineitem_sku',
     'identifier',
     'code',
   ],
@@ -372,6 +400,7 @@ export const ORDER_ALIASES = {
     'item_quantity',
     'total_units',
     'items_shipped',
+    'lineitem_quantity',
   ],
   revenue: [
     'revenue',
@@ -387,10 +416,19 @@ export const ORDER_ALIASES = {
     'total',
     'subtotal',
   ],
+  unitPrice: [
+    'item_price',
+    'lineitem_price',
+    'unit_price',
+    'sale_price',
+    'price',
+  ],
   orderId: [
     'order_id',
     'amazon_order_id',
     'order_number',
+    'order_name',
+    'name',
     'order_no',
     'transaction_id',
     'id',
@@ -470,11 +508,19 @@ export function parseNumber(raw: string | undefined | null): number | null {
   if (raw == null) return null;
   let text = String(raw).trim();
   if (!text) return null;
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)[eE][+-]?\d+$/.test(text)) {
+    const scientific = Number(text);
+    return Number.isFinite(scientific) ? scientific : null;
+  }
 
   let negative = false;
   if (/^\(.*\)$/.test(text)) {
     negative = true;
     text = text.slice(1, -1);
+  }
+  if (text.endsWith('-') && !text.startsWith('-')) {
+    negative = !negative;
+    text = text.slice(0, -1).trim();
   }
 
   const cleaned = text.replace(/[^0-9.,+\-]/g, '');
@@ -490,6 +536,12 @@ export function parseNumber(raw: string | undefined | null): number | null {
       normalised = normalised.replace(/\./g, '').replace(/,/g, '.');
     } else {
       normalised = normalised.replace(/,/g, '');
+    }
+  } else if (lastDot >= 0) {
+    // "1.234.567" (European thousands without a decimal comma). A single
+    // dot stays decimal: "1.234" is 1.234, never 1234.
+    if (/^[+-]?\d{1,3}(\.\d{3}){2,}$/.test(normalised)) {
+      normalised = normalised.replace(/\./g, '');
     }
   } else if (lastComma >= 0) {
     const parts = normalised.split(',');
@@ -615,6 +667,7 @@ export function parseInventoryCsv(text: string): InventoryParse {
   const bySku = new Map<string, InventoryRow>();
   const byLower = new Map<string, InventoryRow>();
   const duplicates = new Set<string>();
+  const conflicts = new Set<string>();
   const caseMerges: string[] = [];
   let rowsRead = 0;
 
@@ -645,11 +698,29 @@ export function parseInventoryCsv(text: string): InventoryParse {
     if (map.price !== undefined && price === null) {
       local.push({ at, message: `SKU ${sku}: unreadable price — treated as 0` });
     }
+    if (onHand !== null && onHand < 0) {
+      local.push({ at, message: `SKU ${sku}: negative quantity (${onHand}) — treated as 0` });
+    }
+    if (inbound !== null && inbound < 0) {
+      local.push({ at, message: `SKU ${sku}: negative inbound quantity (${inbound}) — treated as 0` });
+    }
+    if (unitCost !== null && unitCost < 0) {
+      local.push({ at, message: `SKU ${sku}: negative unit cost (${unitCost}) — treated as 0` });
+    }
+    if (price !== null && price < 0) {
+      local.push({ at, message: `SKU ${sku}: negative price (${price}) — treated as 0` });
+    }
 
     const existing = bySku.get(sku) ?? byLower.get(sku.toLowerCase());
     if (existing) {
       duplicates.add(existing.sku);
       if (existing.sku !== sku) caseMerges.push(`${sku} → ${existing.sku}`);
+      if (
+        (unitCost !== null && Math.max(0, unitCost) !== existing.unitCost) ||
+        (price !== null && Math.max(0, price) !== existing.price)
+      ) {
+        conflicts.add(existing.sku);
+      }
       existing.onHand += Math.max(0, onHand ?? 0);
       existing.inbound += Math.max(0, inbound ?? 0);
       return;
@@ -672,6 +743,12 @@ export function parseInventoryCsv(text: string): InventoryParse {
 
   for (const sku of duplicates) {
     local.push({ at: 'data', message: `SKU ${sku} appears more than once — quantities summed` });
+  }
+  for (const sku of conflicts) {
+    local.push({
+      at: 'data',
+      message: `SKU ${sku} appears more than once with different unit cost or price — quantities were summed using the first row's cost and price. Split the rows or fix the cost before relying on cash totals.`,
+    });
   }
   if (caseMerges.length > 0) {
     local.push({
@@ -747,7 +824,12 @@ export function parseOrdersCsv(text: string): OrderParse {
     }
 
     const orderId = (cell(row, map, 'orderId') ?? '').trim() || null;
-    const revenue = parseNumber(cell(row, map, 'revenue'));
+    const directRevenue = parseNumber(cell(row, map, 'revenue'));
+    const unitPrice = parseNumber(cell(row, map, 'unitPrice'));
+    // Line-item exports (Amazon / Shopify) quote a unit price, not a line total.
+    const revenue =
+      directRevenue ??
+      (unitPrice === null ? null : Math.round(unitPrice * units * 100) / 100);
 
     // Re-exporting the same order twice must not double-count it. Only exact
     // duplicate rows are dropped, and only when there is an order id to key on.

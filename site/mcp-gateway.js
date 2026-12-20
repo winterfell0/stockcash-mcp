@@ -429,6 +429,11 @@ export default {
       }
 
       const raw = await request.text();
+      // content-length can be absent (chunked) or understated; enforce the cap
+      // again on the bytes actually read before parsing or storing anything.
+      if (new TextEncoder().encode(raw).byteLength > MAX_UPLOAD) {
+        return json({ error: "Request body too large (max 5MB total). Export fewer rows or email us the files." }, 413, env);
+      }
       let body;
       try {
         body = raw.trim() ? JSON.parse(raw) : null;
@@ -493,6 +498,8 @@ export default {
       const format = body?.format || "markdown";
       const scenarioPct = body?.scenarioPct;
       const availableCash = body?.availableCash;
+      const store = typeof body?.store === "string" ? body.store.trim() : "";
+      const saveSnapshot = body?.saveSnapshot;
       const apiKey = body?.apiKey;
 
       if (!datasetId) {
@@ -571,7 +578,15 @@ export default {
         method: "tools/call",
         params: {
           name: tool,
-          arguments: { datasetId, detail, format, scenarioPct, availableCash },
+          arguments: {
+            datasetId,
+            detail,
+            format,
+            ...(scenarioPct === undefined ? {} : { scenarioPct }),
+            ...(availableCash === undefined ? {} : { availableCash }),
+            ...(store ? { store } : {}),
+            ...(typeof saveSnapshot === "boolean" ? { saveSnapshot } : {}),
+          },
         },
       };
 

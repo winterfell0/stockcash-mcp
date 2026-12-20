@@ -257,6 +257,10 @@ const dataShape = {
     .min(0)
     .optional()
     .describe('Fallback unit cost for SKUs missing cost data. Applied per-row before any math.'),
+  saveSnapshot: z
+    .boolean()
+    .optional()
+    .describe('Set false on weekly_digest for a dry run that compares against the last saved snapshot without overwriting it. Defaults to true.'),
 };
 
 function expandPath(input: string): string {

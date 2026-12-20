@@ -100,6 +100,7 @@ test('free tier is gated by feature and analyses', async () => {
     assert.equal(ent.analysesRemaining, FREE_ANALYSES_PER_MONTH);
 
     assert.equal(checkToolAccess(ent, 'trend_report').ok, true);
+    assert.equal(checkToolAccess(ent, 'reorder_plan').ok, false);
     assert.equal(checkToolAccess(ent, 'snapshot').ok, false);
     assert.equal(checkToolAccess(ent, 'weekly_digest').ok, false);
     assert.equal(checkToolAccess(ent, 'portfolio_digest').ok, false);
@@ -117,6 +118,7 @@ test('an activated license unlocks every feature and is never metered', async ()
     assert.equal(ent.licensed, true);
     assert.equal(ent.analysesTotal, null);
     assert.equal(ent.analysesRemaining, null);
+    assert.equal(checkToolAccess(ent, 'reorder_plan').ok, true);
     assert.equal(checkToolAccess(ent, 'snapshot').ok, true);
     assert.equal(checkToolAccess(ent, 'weekly_digest').ok, true);
     assert.equal(checkToolAccess(ent, 'portfolio_digest').ok, true);

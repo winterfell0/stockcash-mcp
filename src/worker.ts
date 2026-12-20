@@ -27,7 +27,7 @@ type JsonRpcMessage = {
   error?: unknown;
 };
 
-const FEATURES: Feature[] = ['reports', 'trend', 'snapshot', 'digest', 'portfolio', 'json'];
+const FEATURES: Feature[] = ['reports', 'trend', 'reorder', 'snapshot', 'digest', 'portfolio', 'json'];
 
 function parseLimit(value: string): number | null {
   if (!value || value === 'null' || value === 'unlimited') return null;
