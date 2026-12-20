@@ -515,6 +515,7 @@ export default {
 
       if (apiKey) {
         const account = await resolveKey(env, apiKey);
+        if (!account) return json({ error: "Invalid API key" }, 401, env);
         if (account) {
           owner_email = account.email || null;
           userId = account.user_id || null;
@@ -599,6 +600,7 @@ export default {
           "x-internal-token": env.MCP_INTERNAL_TOKEN,
           // CRITICAL: guest x-stockcash-user MUST be the dataset row's real UUID id
           "x-stockcash-user": userId || datasetId,
+          ...(owner_email ? { "x-stockcash-email": owner_email } : {}),
           "x-stockcash-plan": plan,
           "x-stockcash-features": limits.features,
           "x-stockcash-max-skus": limits.maxSkus,

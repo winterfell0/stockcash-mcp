@@ -1,3 +1,4 @@
+import { hostedContext } from './hosted-context.js';
 import type { InventoryRow, OrderRow, CsvIssue } from './types.js';
 
 export type DatasetRecord = {
@@ -24,7 +25,7 @@ export async function loadDataset(
     throw new Error('SUPABASE_URL and SUPABASE_SERVICE_KEY must be set in environment');
   }
 
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/datasets?token=eq.${token}&select=*`, {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/datasets?token=eq.${encodeURIComponent(token)}&select=*`, {
     headers: {
       apikey: SUPABASE_SERVICE_KEY,
       authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
@@ -42,6 +43,11 @@ export async function loadDataset(
   }
 
   const row = rows[0]!;
+  const caller = hostedContext();
+  if (caller && row.owner_email !== null) {
+    const email = caller.email?.trim().toLowerCase();
+    if (!email || email !== row.owner_email?.trim().toLowerCase()) return null;
+  }
   const now = new Date();
   const expires = new Date(row.expires_at);
   if (expires < now) {

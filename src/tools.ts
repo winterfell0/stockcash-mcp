@@ -340,6 +340,9 @@ type Loaded = {
 };
 
 async function runAnalysis(args: ToolArgs): Promise<Loaded> {
+  if (hostedContext() && (args.inventoryPath || args.ordersPath)) {
+    throw new Error('Hosted reports require CSV text or a datasetId.');
+  }
   const storeName =
     typeof args.store === 'string' && args.store.trim().length > 0 ? args.store.trim() : undefined;
   let profile: Awaited<ReturnType<typeof loadStore>> = null;
