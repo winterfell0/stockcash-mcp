@@ -824,12 +824,12 @@ export function parseOrdersCsv(text: string): OrderParse {
     }
 
     const orderId = (cell(row, map, 'orderId') ?? '').trim() || null;
-    const directRevenue = parseNumber(cell(row, map, 'revenue'));
+    // Shopify Total and Subtotal describe the order, not each SKU.
+    const lineItem = map.unitPrice !== undefined && normaliseHeader(headers[map.unitPrice] ?? '') === 'lineitem_price';
+    const orderTotal = map.revenue !== undefined && ['total', 'subtotal', 'order_total'].includes(normaliseHeader(headers[map.revenue] ?? ''));
+    const directRevenue = lineItem && orderTotal ? null : parseNumber(cell(row, map, 'revenue'));
     const unitPrice = parseNumber(cell(row, map, 'unitPrice'));
-    // Line-item exports (Amazon / Shopify) quote a unit price, not a line total.
-    const revenue =
-      directRevenue ??
-      (unitPrice === null ? null : Math.round(unitPrice * units * 100) / 100);
+    const revenue = directRevenue ?? (unitPrice === null ? null : Math.round(unitPrice * units * 100) / 100);
 
     // Re-exporting the same order twice must not double-count it. Only exact
     // duplicate rows are dropped, and only when there is an order id to key on.

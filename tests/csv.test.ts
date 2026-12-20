@@ -396,3 +396,10 @@ test('an explicit revenue column wins over unit price', () => {
   const report = parseOrdersCsv('date,sku,quantity,unit_price,revenue\n2026-12-01,A,2,10,17.50\n');
   assert.equal(report.rows[0]?.revenue, 17.5);
 });
+
+test('Shopify multi-SKU orders do not attribute the entire checkout to one line', () => {
+  const result = parseOrdersCsv(`Name,Created at,Total,Subtotal,Lineitem sku,Lineitem quantity,Lineitem price
+#42,2026-12-01,47,40,A,2,15
+#42,2026-12-01,,,B,1,10`);
+  assert.deepEqual(result.rows.map(row => row.revenue), [30, 10]);
+});
