@@ -350,6 +350,10 @@ scripts/            example generator, stdio smoke test
 examples/           small sample CSVs
 ```
 
+## Also listed on
+
+- [Glama MCP Servers](https://glama.ai/mcp/servers/winterfell0/stockcash-mcp)
+
 ## License
 
 MIT
