@@ -29,6 +29,11 @@
     } catch {
       // analytics must never break the upload flow
     }
+    try {
+      if (typeof window.stockcashTrack === "function") window.stockcashTrack(event, props || {});
+    } catch {
+      // analytics must never break the upload flow
+    }
   }
 
   function noteResultShown() {
@@ -329,6 +334,7 @@
     e.preventDefault();
     clearError();
     setLoading(true);
+    track("upload_start", { source: "own_files" });
     track("upload_run_click", { source: "own_files" });
 
     const invFile = inventoryFile.files[0];
@@ -355,6 +361,7 @@
       reportWrap.hidden = false;
       noteResultShown();
       track('own_report_success');
+      track('upload_complete', { source: 'own_files' });
       reportWrap.scrollIntoView({block:'start'});
     } catch (e) {
       showError(e.message);
@@ -383,6 +390,7 @@
   sampleBtn.addEventListener("click", async () => {
     clearError();
     setLoading(true);
+    track("upload_start", { source: "sample" });
     track("upload_run_click", { source: "sample" });
     const apiKey = apiKeyInput.value.trim() || undefined;
     try {
@@ -403,6 +411,7 @@
       reportContent.innerHTML = renderMarkdown(result.report);
       reportWrap.hidden = false;
       noteResultShown();
+      track("upload_complete", { source: "sample" });
       datasetId = datasetIdResult;
 
       // Save to localStorage

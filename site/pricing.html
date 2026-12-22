@@ -8,7 +8,8 @@
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
-  <script defer data-domain="stockcash.bond" src="https://plausible.io/js/script.js"></script>
+  <script src="track.js"></script>
+<script defer data-domain="stockcash.bond" src="https://plausible.io/js/script.js"></script>
 
   <link rel="canonical" href="https://stockcash.bond/pricing" />
   <meta property="og:url" content="https://stockcash.bond/pricing" />
@@ -163,6 +164,9 @@
       link.addEventListener("click", function () {
         if (typeof window.plausible === "function") {
           window.plausible("checkout_start", { props: { plan: "pro" } });
+        }
+        if (typeof window.stockcashTrack === "function") {
+          window.stockcashTrack("checkout_start", { plan: "pro" });
         }
       });
     });

@@ -8,7 +8,8 @@
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
-  <script defer data-domain="stockcash.bond" src="https://plausible.io/js/script.js"></script>
+  <script src="track.js"></script>
+<script defer data-domain="stockcash.bond" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
   <nav class="nav">
@@ -74,9 +75,11 @@
     const password = document.querySelector("#password");
 
     const redirect = () => { window.location.href = "dashboard.html"; };
+    if (typeof window.stockcashTrack === "function") window.stockcashTrack("signup_view");
 
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (typeof window.stockcashTrack === "function") window.stockcashTrack("signup_start", { method: "password" });
       try {
         const supabase = await A.client();
         const { data, error } = await supabase.auth.signUp({
@@ -85,7 +88,10 @@
           options: { emailRedirectTo: `${window.location.origin}/dashboard.html` },
         });
         if (error) return A.message(error.message, "error");
-        if (data.session) return redirect();
+        if (data.session) {
+          if (typeof window.stockcashTrack === "function") window.stockcashTrack("signup_complete", { method: "password" });
+          return redirect();
+        }
         A.message("Check your email to confirm the account, then sign in.");
       } catch (error) {
         A.message(error.message, "error");
@@ -94,6 +100,7 @@
 
     magic?.addEventListener("click", async () => {
       if (!email.value.trim()) return A.message("Enter your email first.", "error");
+      if (typeof window.stockcashTrack === "function") window.stockcashTrack("signup_start", { method: "magic" });
       try {
         const supabase = await A.client();
         const { error } = await supabase.auth.signInWithOtp({

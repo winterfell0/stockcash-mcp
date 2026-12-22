@@ -18,6 +18,7 @@
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml" />
 <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="styles.css" />
+<script src="track.js"></script>
 <script defer data-domain="stockcash.bond" src="https://plausible.io/js/script.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The 180-Day Cliff: FBA Fee & Surcharge Cheat Sheet 2027","description":"The real 2027 Amazon FBA storage numbers: the February 1 change, the 181-day cliff, the 14th-of-month removal rule and what each age band costs per cubic foot.","author":{"@type":"Organization","name":"stockcash"},"publisher":{"@type":"Organization","name":"stockcash","url":"https://stockcash.bond/"},"mainEntityOfPage":"https://stockcash.bond/cheat-sheet","datePublished":"2026-12-06","dateModified":"2026-12-18"}</script>
 <style>
@@ -148,6 +149,7 @@
     </div>
     <div class="cs-cta">
       <a class="btn btn-primary" href="assets/fba-fee-cheatsheet-2027.pdf" download="fba-fee-cheatsheet-2027.pdf">Download the 1-page PDF</a>
+      <a class="btn btn-ghost" href="upload.html">Find the cash tied in your aged SKUs</a>
       <span class="pill">296 KB · no signup required</span>
     </div>
   </div>
@@ -268,6 +270,9 @@
       <li>Give every SKU above ~90 days of cover one of the four decisions and a date.</li>
       <li>Any removal order under the current surcharge: submit by the <b>14th</b>, 11:59 p.m. PT. For 2027, confirm your account's assessment date in Seller Central first.</li>
     </ol>
+    <div class="callout">
+      <p><strong>The list is step one. The number is step two.</strong> Units on hand × landed cost, per SKU, for every aged bucket is the cash tied up — and it is the number that decides hold vs. coupon vs. remove. A free stockcash report does that from the two CSV exports you already have (inventory + orders): cash trapped by SKU, days of cover, and each SKU's break-even discount. 5 reports a day, 1 store, no card and no signup — <a href="upload.html">upload your two CSVs</a>.</p>
+    </div>
   </div>
 </section>
 
@@ -326,6 +331,7 @@
           form.reset();
           btn.disabled = false;
           say('Done — you are on the list for the 2027 rate update.', 'ok');
+          if (typeof window.stockcashTrack === 'function') window.stockcashTrack('lead_capture', { source: 'cheat-sheet' });
         } else {
           btn.disabled = false;
           say('That did not go through. Try again?', 'bad');

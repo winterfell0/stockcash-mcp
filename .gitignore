@@ -18,3 +18,15 @@ keys/
 
 # local deploy configs (contain real ids/keys)
 site/.deploy.*.toml
+revenue-hunter/metrics/
+revenue-hunter/runtime/
+revenue-hunter/state.json
+revenue-hunter/reports/*.md
+revenue-hunter/outbox/*.md
+revenue-hunter/content-drafts/*.md
+
+# internal growth ops (private working notes, samples, tooling config)
+revenue-hunter/outbox/
+revenue-hunter/content-drafts/
+revenue-hunter/skill/
+.serena/

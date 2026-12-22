@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which of your SKUs are past day 181?</title>
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a1a; max-width: 600px; margin: 0 auto; padding: 20px;">
+
+  <p style="font-size:14px;color:#666;margin-top:0;">The cheat sheet gives the rate. Your inventory export gives the answer.</p>
+
+  <p>Hi,</p>
+
+  <p>The cheat sheet tells you what each age band costs per cubic foot after Feb 1, 2027. It can't tell you which of your SKUs are in the expensive bands — and that's where the money is.</p>
+
+  <p>Here's the 10-minute version:</p>
+  <ol style="padding-left: 20px;">
+    <li><strong>Export two CSVs.</strong> Inventory (SKU, quantity, unit cost, price) and Orders (SKU, quantity, date) from Seller Central or Shopify. Stockcash auto-detects common column names like MSKU, seller_sku and cogs.</li>
+    <li><strong>Upload them</strong> at <a href="https://stockcash.bond/upload">stockcash.bond/upload</a>. No API keys, no OAuth, no scraping. Your files stay private and are deleted from the upload page whenever you want.</li>
+    <li><strong>Read the cash plan.</strong> It ranks your SKUs by cash tied up (dead / slow / overstock), with a markdown ladder that stops at your unit cost, days of cover and the discount that breaks even.</li>
+  </ol>
+
+  <p>Don't want to use your own data yet? Open the <a href="https://stockcash.bond/sample-report">full sample report</a>. It's one demo store: 12 SKUs, 90 days of exports, <strong>$17,188 in trapped cash</strong>, 17 ranked actions — and "cash recovered if everything clears" comes out at $41,389. Every number has a provenance row showing where it came from.</p>
+
+  <p style="margin: 28px 0;">
+    <a href="https://stockcash.bond/upload" style="background: #c6f24e; color: #000; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">Upload your two CSVs →</a>
+  </p>
+
+  <p style="font-size: 14px; color: #555;">Free: 5 reports/day, top 50 SKUs by estimated cash tied, 1 store, no card required. There's also a "Load sample data" button on the upload page if you want to see the flow before exporting.</p>
+
+  <p>Next note (in a few days): the plain version of Free vs Pro, including when Pro is <em>not</em> worth it yet. <a href="{{unsubscribe_url}}">Unsubscribe</a> anytime.</p>
+
+  <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
+  <p style="font-size: 12px; color: #999;">You're getting this because you opted in for the 3-day walkthrough on <a href="https://stockcash.bond/cheat-sheet">stockcash.bond/cheat-sheet</a>. <a href="{{unsubscribe_url}}">Unsubscribe</a> anytime.</p>
+  <p style="font-size: 12px; color: #999;">stockcash · <a href="https://stockcash.bond">stockcash.bond</a> · Not affiliated with Amazon.</p>
+</body>
+</html>

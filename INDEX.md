@@ -1,6 +1,6 @@
 # INDEX — stockcash-mcp
 
-**สถานะล่าสุด:** 2026-11-20 · **version:** 0.7.0 (S1/S2/S3 **เสร็จ · Live production** · S4 **in progress**)
+**สถานะล่าสุด:** 2026-11-20 · **version:** 0.6.0 (S1/S2/S3 **เสร็จ · Live production** · S4 **in progress**)
 **สรุปสั้น:** **S1-S3 เสร็จสิ้นและ LIVE แล้ว** — S1: Parser auto-delimiter + Free/Pro pricing + Gateway + uptime · S2: Recovery Receipt + Provenance + 4 visible tools + downside/aged-inventory · S3: **Web upload page (upload.html) + COGS memory (Shopify `Cost per item`, Amazon `variant_sku`) + datasetId flow + guest 5/day limit + Privacy update** · ทุกตัว production บน Railway/Workers/Pages · **S4: Landing/Marketing assets (Spectre anatomy) — in progress**
 
 ---
@@ -20,8 +20,8 @@
 
 ### Core fixes
 - **Parser**: `parseCsv()` auto-detect `\t` `;` `|` `,` + Excel `sep=X` · `delimiterHint()` เปลี่ยนเป็น auto-fix แทนบอกให้แปลงเอง
-- **Pricing**: Free 5 analyses/month · Pro $19 unlimited · `portfolio_digest` ฟรีใน Pro · ลบ `TOOL_COSTS`/ledger ทั้งหมด
-- **Gateway** (`site/mcp-gateway.js`): Pro ไม่ charge · `?key=` bridge · failed call ไม่นับครั้ง · rate limit 120/min · cron `*/5 * * * *` uptime alert → `petchag7@gmail.com`
+- **Pricing**: Free 5 hosted reports/day (top 50 SKUs, 1 store) · Pro $19/mo หรือ $190/yr (500 reports/day, unlimited SKUs/stores) · `portfolio_digest` ฟรีใน Pro · ลบ `TOOL_COSTS`/ledger ทั้งหมด
+- **Gateway** (`site/mcp-gateway.js`): Pro ไม่ charge · `?key=` bridge · failed call ไม่นับครั้ง · rate limit 120/min · cron `*/5 * * * *` uptime alert → owner alert email (`ALERT_EMAIL`, not published)
 - **Email**: Resend domain `stockcash.bond` **verified** (4 DNS records) · test email delivered
 - **Security**: Exposed API key หมุนใหม่ (SHA-256, show once) · GitHub + Cloudflare token หมุนใหม่แล้ว (เก่าต้อง revoke)
 - **S3**: Upload page (`upload.html`) + `/api/upload` + `/api/report` + `/api/dataset/delete` · Guest 5/day via KV · dataset auto-expire 30 days · COGS fallback (Shopify `cost_per_item`/`item_cost` + Amazon `variant_sku`)

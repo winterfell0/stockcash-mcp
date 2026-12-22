@@ -1,0 +1,11 @@
+{
+  "ai": {
+    "enabled": true,
+    "interval_minutes": 30,
+    "min_seconds_between_runs": 900,
+    "daily_cap_usd": 0.3,
+    "monthly_cap_usd": 3.0,
+    "min_remaining_usd": 0.05,
+    "timeout_seconds": 420
+  }
+}

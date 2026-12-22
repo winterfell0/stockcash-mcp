@@ -144,12 +144,12 @@ are free.
 | | Free | Pro |
 | --- | --- | --- |
 | Price | $0 | $19/mo |
-| Analyses / month | 5 | unlimited |
+| Hosted reports / day | 5 | 500 |
 | SKUs | top 50 by cash tied | unlimited |
 | Store profiles | 1 | unlimited |
 | Weekly digest | — | ✓ |
 
-Only successful calls are charged. The 4 core tools are always available.
+Daily allowances reset at midnight Bangkok time. Only successful calls count. The 4 core tools are always available.
 
 A license is a signed key, verified **offline** — no billing API is called at
 runtime. Stripe handles checkout, invoices and tax; our webhook signs the key.
