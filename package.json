@@ -28,8 +28,6 @@
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "license:issue": "tsx scripts/issue-license.ts",
     "site": "python3 -m http.server 4173 --directory site",
-    "revenue:collect": "node scripts/revenue-hunter/collect.mjs",
-    "revenue:test": "node --test scripts/revenue-hunter/test.mjs",
     "smoke:hosted": "node scripts/smoke-hosted.mjs",
     "smoke:gateway": "node scripts/smoke-gateway.mjs",
     "deploy": "wrangler deploy",

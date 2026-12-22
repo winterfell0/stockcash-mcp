@@ -13,16 +13,16 @@ stockcash = MCP SaaS turning seller inventory + order CSVs into cash-recovery pl
 
 ## 2. Source of truth (highest wins on conflict)
 - Explicit owner instruction in the current conversation.
-- `revenue-hunter/PLAYBOOK.md` — product facts, pricing, ICP, plays, guardrails.
-- Actual code, tests, live site/curl, `revenue-hunter/metrics/latest.json` — verify state and numbers (`npm run revenue:collect` refreshes metrics).
-- `revenue-hunter/state.json` — ledger, backlog, pipeline, experiments.
+- `~/.hermes/revenue-hunter/PLAYBOOK.md` — product facts, pricing, ICP, plays, guardrails.
+- Actual code, tests, live site/curl, `~/.hermes/revenue-hunter/metrics/latest.json` — verify state and numbers (`node ~/.hermes/revenue-hunter/scripts/collect.mjs` refreshes metrics).
+- `~/.hermes/revenue-hunter/state.json` — ledger, backlog, pipeline, experiments.
 - `README.md`, `DEPLOY.md`; `INDEX.md` is historical and may be stale.
 Never invent numbers, customers, testimonials, benchmarks, or savings. Missing data = "unknown". State assumptions.
 
 ## 3. Task routing
 | Task | Read / use | Done means |
 |---|---|---|
-| Growth / revenue | PLAYBOOK, state.json, latest.json, latest report, skill `stockcash-revenue-hunter` | 1–2 highest-value plays; ready drafts in `revenue-hunter/outbox/`; external actions queued in `state.json.pipeline` as `needs_approval`; report in `reports/`; state updated |
+| Growth / revenue | PLAYBOOK, state.json, latest.json, latest report, skill `stockcash-revenue-hunter` | 1–2 highest-value plays; ready drafts in `~/.hermes/revenue-hunter/outbox/`; external actions queued in `state.json.pipeline` as `needs_approval`; report in `~/.hermes/revenue-hunter/reports/`; state updated |
 | Code / bug / feature | affected code + tests + package scripts | typecheck/tests/build pass as relevant; `git status` checked; no unrelated edits |
 | Site / content / SEO | `site/`, sitemap, PLAYBOOK product claims | claims verified; links curl 200; no duplicate sitemap URL; draft/approval flow respected |
 | Product / pricing / strategy | PLAYBOOK, state.json, metrics | recommendation with evidence, downside, and the owner decision needed |
@@ -46,6 +46,6 @@ Never invent numbers, customers, testimonials, benchmarks, or savings. Missing d
 - Separate "what I did" from "what needs your decision". One focused question if blocked.
 
 ## 7. Map & commands
-`src/` core TS · `tests/` · `site/` static pages + workers (`site/*-worker.js`) · `leads-worker/` · `revenue-hunter/` growth loop · `scripts/revenue-hunter/` collector/worker/CRM.
-`npm run dev` · `npm run demo` · `npm run typecheck` · `npm test` · `npm run build` · `npm run revenue:collect`.
+`src/` core TS · `tests/` · `site/` static pages + workers (`site/*-worker.js`) · `leads-worker/`.
+`npm run dev` · `npm run demo` · `npm run typecheck` · `npm test` · `npm run build`.
 Stay lean: goal is MRR ≥ monthly burn; keep tool calls purposeful; stop when the next step needs the owner.
