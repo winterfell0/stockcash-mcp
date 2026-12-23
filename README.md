@@ -352,7 +352,10 @@ examples/           small sample CSVs
 
 ## Also listed on
 
+[![winterfell0/stockcash-mcp MCP server](https://glama.ai/mcp/servers/winterfell0/stockcash-mcp/badges/score.svg)](https://glama.ai/mcp/servers/winterfell0/stockcash-mcp)
+
 - [Glama MCP Servers](https://glama.ai/mcp/servers/winterfell0/stockcash-mcp)
+- [Official MCP Registry](https://registry.modelcontextprotocol.io/servers/io.github.winterfell0%2Fstockcash)
 
 ## License
 

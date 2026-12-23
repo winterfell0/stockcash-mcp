@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.winterfell0/stockcash",
+  "title": "stockcash",
+  "description": "Find cash trapped in e-commerce inventory: dead stock, markdown ladder, reorder plan.",
+  "version": "0.6.0",
+  "websiteUrl": "https://stockcash.bond",
+  "repository": {
+    "url": "https://github.com/winterfell0/stockcash-mcp",
+    "source": "github",
+    "id": "1450726714"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.stockcash.bond/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer token from your stockcash dashboard (free tier: 5 hosted reports/day, no card)",
+          "isRequired": true,
+          "isSecret": true,
+          "placeholder": "Bearer sc_live_..."
+        }
+      ]
+    }
+  ]
+}
